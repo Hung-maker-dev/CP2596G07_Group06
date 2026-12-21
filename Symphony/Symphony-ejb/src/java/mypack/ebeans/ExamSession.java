@@ -24,25 +24,25 @@ public class ExamSession implements Serializable {
     @Column(name = "ExamSessionID")
     private Integer examSessionID;
 
-    @NotNull(message = "Vui lòng chọn exam")
+    @NotNull(message = "Please select: exam")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ExamID", nullable = false)
     private Exam exam;
 
-    @NotNull(message = "SessionDate không được để trống")
+    @NotNull(message = "Session date is required")
     @Column(name = "SessionDate", nullable = false)
     private LocalDate sessionDate;
 
-    @NotNull(message = "StartTime không được để trống")
+    @NotNull(message = "Start time is required")
     @Column(name = "StartTime", nullable = false)
     private LocalTime startTime;
 
-    @NotNull(message = "EndTime không được để trống")
+    @NotNull(message = "End time is required")
     @Column(name = "EndTime", nullable = false)
     private LocalTime endTime;
 
-    @NotNull(message = "Capacity không được để trống")
-    @Min(value = 1, message = "Capacity phải từ 1 trở lên")
+    @NotNull(message = "Capacity is required")
+    @Min(value = 1, message = "Capacity must be at least 1")
     @Column(name = "Capacity", nullable = false)
     private Integer capacity;
 

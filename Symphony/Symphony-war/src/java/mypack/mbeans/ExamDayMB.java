@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -34,6 +35,8 @@ public class ExamDayMB implements Serializable {
     @EJB private ExamApplicationFacade apps;
     @EJB private FacultyFacade faculties;
     @Inject private AuthMB auth;
+    @Inject private AuditService audit;
+    @Inject private AccessMB access;
     private Exam exam;
     private ExamSession session;
     private String roll;
@@ -41,16 +44,16 @@ public class ExamDayMB implements Serializable {
 
     private static LocalDateTime st(ExamSession s) { return s.getSessionDate().atTime(s.getStartTime()); }
     private static LocalDateTime en(ExamSession s) { return s.getSessionDate().atTime(s.getEndTime()); }
-    public List<Exam> getExams() { return exams.findAll().stream().filter(e -> "Offline".equals(e.getMode()) && !"Draft".equals(e.getStatus())).sorted(Comparator.comparing(Exam::getTitle)).toList(); }
+    public List<Exam> getExams() { return access.scope(exams.findAll(), Exam::getBranch).stream().filter(e -> "Offline".equals(e.getMode()) && !"Draft".equals(e.getStatus())).sorted(Comparator.comparing(Exam::getTitle)).toList(); }
     public List<ExamSession> getSessions() { return exam == null ? List.of() : sessions.findBy("exam", exam).stream().sorted(Comparator.comparing(ExamDayMB::st)).toList(); }
     public String pick(ExamSession s) { session = s; return null; }
     public List<ExamApplication> getRows() { return session == null ? List.of() : apps.findBy("examSession", session).stream().filter(a -> "Accepted".equals(a.getStatus())).sorted(Comparator.comparing(a -> a.getSeatNumber() == null ? 9999 : a.getSeatNumber())).toList(); }
     private int cap(ExamSession s) { return s.getRoom() == null ? s.getCapacity() : Math.min(s.getCapacity(), s.getRoom().getCapacity()); }
 
     public String allocate() {
-        if (exam == null || !auth.hasRole("Admin", "Advisor")) { msg(false, "Please Select Exam Offline"); return null; }
+        if (exam == null || !auth.hasRole("Admin", "Advisor") || !getExams().contains(exam)) { msg(false, Lang.t("Please select an offline exam")); return null; }
         List<ExamSession> ss = getSessions();
-        if (ss.isEmpty() || ss.stream().anyMatch(s -> s.getRoom() == null)) { msg(false, "All session Exam must Has Exam Room Before khi Seat Allocation"); return null; }
+        if (ss.isEmpty() || ss.stream().anyMatch(s -> s.getRoom() == null)) { msg(false, Lang.t("Every exam session must have a room before seats are assigned")); return null; }
         List<ExamApplication> acc = apps.findBy("exam", exam).stream().filter(a -> "Accepted".equals(a.getStatus())).toList();
         Map<Integer, List<ExamApplication>> by = new LinkedHashMap<>(); ss.forEach(s -> by.put(s.getExamSessionID(), new ArrayList<>()));
         List<ExamApplication> left = new ArrayList<>();
@@ -61,23 +64,24 @@ public class ExamDayMB implements Serializable {
             if (target == null) { unplaced++; continue; } a.setExamSession(target); by.get(target.getExamSessionID()).add(a);
         }
         by.values().forEach(l -> { l.sort(Comparator.comparing(ExamApplication::getRollNumber)); int seat = 1; for (ExamApplication a : l) { a.setSeatNumber(seat++); apps.edit(a); } });
-        msg(unplaced == 0, unplaced == 0 ? "Completed arrange session Exam, Room and Number seat for " + acc.size() + " candidate Student" : "Completed Seat Allocation information information " + unplaced + " candidate Student No seat (information Capacity All session), information Add session Exam"); return null;
+        audit.record(auth.getUser(), "AllocateSeats", exam, (acc.size() - unplaced) + " candidates placed, " + unplaced + " without a seat");
+        msg(unplaced == 0, unplaced == 0 ? Lang.t("Sessions, rooms, and seats assigned for ") + acc.size() + Lang.t(" candidate(s)") : Lang.t("Seats assigned, but ") + unplaced + Lang.t(" candidates have no seat yet (all sessions are full). Please add another session")); return null;
     }
     public String present() {
-        if (!auth.hasRole("Advisor") || session == null) { msg(false, "Only Advisor Attendance and must Select session Exam"); return null; }
-        if (roll == null || !roll.trim().matches("^[A-Za-z0-9]{3,20}$")) { msg(false, "Candidate Number (QR) Invalid"); return null; }
+        if (!auth.hasRole("Advisor") || session == null) { msg(false, Lang.t("Only an advisor can check candidates in, and an exam session must be selected")); return null; }
+        if (roll == null || !roll.trim().matches("^[A-Za-z0-9]{3,20}$")) { msg(false, Lang.t("The candidate number (QR) is not valid")); return null; }
         ExamApplication a = apps.findBy("rollNumber", roll.trim().toUpperCase()).stream().findFirst().orElse(null);
-        if (a == null || !"Accepted".equals(a.getStatus()) || a.getExamSession() == null || !a.getExamSession().equals(session)) { msg(false, "Candidate Student Not information session Exam This"); return null; }
+        if (a == null || !"Accepted".equals(a.getStatus()) || a.getExamSession() == null || !a.getExamSession().equals(session)) { msg(false, Lang.t("This candidate is not in this exam session")); return null; }
         LocalDateTime now = LocalDateTime.now();
-        if (now.isBefore(st(session).minusMinutes(60)) || now.isAfter(en(session))) { msg(false, "Only Attendance From 60 minutes Before Time Exam To information session Exam"); return null; }
-        if ("Present".equals(a.getAttendanceStatus())) { msg(false, "Candidate Student Completed is Attendance"); return null; }
-        a.setAttendanceStatus("Present"); a.setAttendanceAt(now); apps.edit(a); roll = null; msg(true, "Completed Attendance " + a.getStudent().getUser().getFullName() + " (seat " + a.getSeatNumber() + ")"); return null;
+        if (now.isBefore(st(session).minusMinutes(60)) || now.isAfter(en(session))) { msg(false, Lang.t("Check-in is only open from 60 minutes before the exam until the session ends")); return null; }
+        if ("Present".equals(a.getAttendanceStatus())) { msg(false, Lang.t("This candidate has already been checked in")); return null; }
+        a.setAttendanceStatus("Present"); a.setAttendanceAt(now); apps.edit(a); audit.record(auth.getUser(), "ExamAttendance", a, "Present"); roll = null; msg(true, Lang.t("Checked in: ") + a.getStudent().getUser().getFullName() + Lang.t(" (seat ") + a.getSeatNumber() + ")"); return null;
     }
     public String absent() {
         if (!auth.hasRole("Advisor") || session == null) return null;
-        if (en(session).isAfter(LocalDateTime.now())) { msg(false, "Only ghi Receive Absent After khi session Exam End"); return null; }
-        int n = 0; for (ExamApplication a : getRows()) if (a.getAttendanceStatus() == null) { a.setAttendanceStatus("Absent"); apps.edit(a); n++; }
-        msg(true, "Completed ghi Receive " + n + " candidate Student Absent"); return null;
+        if (en(session).isAfter(LocalDateTime.now())) { msg(false, Lang.t("Absences can only be recorded after the exam session ends")); return null; }
+        int n = 0; for (ExamApplication a : getRows()) if (a.getAttendanceStatus() == null) { a.setAttendanceStatus("Absent"); apps.edit(a); audit.record(auth.getUser(), "ExamAttendance", a, "Absent"); n++; }
+        msg(true, Lang.t("Recorded: ") + n + Lang.t(" absent candidates")); return null;
     }
     /** UC20.11: invigilation sessions of the logged-in faculty member. Row: session, candidates. */
     public List<Object[]> getInvigilation() {

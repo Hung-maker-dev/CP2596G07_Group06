@@ -2,8 +2,8 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Exam Paper completed public published</h1>
-<h:form styleClass="card"><h:dataTable value="#{studentPaperMB.list}" var="a" styleClass="t"><h:column><f:facet name="header">Exam</f:facet>#{a.exam.title}</h:column><h:column><f:facet name="header">submit Info</f:facet>#{a.submittedAt}</h:column><h:column><h:commandButton value="View paper and answer case" action="#{studentPaperMB.open(a)}" styleClass="btn sec"/></h:column></h:dataTable></h:form>
-<ui:repeat value="#{studentPaperMB.rows}" var="r"><div class="card"><b>Question #{r[0]}</b> <span class="badge">#{r[4] ? 'Correct' : 'Incorrect'}</span><p>#{r[1]}</p>
-<ui:repeat value="#{r[2]}" var="o"><div style="#{o.isCorrect ? 'font-weight:700;color:#006879' : ''}">#{o.isCorrect ? '✔' : '•'} #{o.optionText} #{String.valueOf(o.optionID) eq r[3] ? '(your choice)' : ''}</div></ui:repeat></div></ui:repeat>
+<h1>#{langMB.tr('Published exam papers')}</h1>
+<h:form styleClass="card"><h:dataTable value="#{studentPaperMB.list}" var="a" styleClass="t"><h:column><f:facet name="header">#{langMB.tr('Exam')}</f:facet>#{a.exam.title}</h:column><h:column><f:facet name="header">#{langMB.tr('Submitted at')}</f:facet>#{langMB.time(a.submittedAt)}</h:column><h:column><h:commandButton value="#{langMB.tr('View paper and answers')}" action="#{studentPaperMB.open(a)}" styleClass="btn sec"/></h:column></h:dataTable></h:form>
+<ui:repeat value="#{studentPaperMB.rows}" var="r"><div class="card"><b>#{langMB.tr('Question')} #{r[0]}</b> <span class="badge">#{r[4] ? langMB.tr('You answered correctly') : langMB.tr('You answered incorrectly')}</span><p>#{r[1]}</p>
+<ui:repeat value="#{r[2]}" var="o"><div style="#{o.isCorrect ? 'font-weight:700;color:#006879' : ''}">#{o.isCorrect ? '✔' : '•'} #{o.optionText} #{r[3].isSelected(o.optionID) ? langMB.tr('(your choice)') : ''}</div></ui:repeat></div></ui:repeat>
 </ui:define></ui:composition></html>

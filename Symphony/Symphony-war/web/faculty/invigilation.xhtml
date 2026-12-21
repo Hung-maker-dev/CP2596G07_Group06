@@ -2,6 +2,6 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>My Proctoring Schedule</h1>
-<div class="card"><h:dataTable value="#{examDayMB.invigilation}" var="r" styleClass="t"><h:column><f:facet name="header">Exam</f:facet>#{r[0].exam.title}</h:column><h:column><f:facet name="header">Date</f:facet>#{r[0].sessionDate}</h:column><h:column><f:facet name="header">time</f:facet>#{r[0].startTime}-#{r[0].endTime}</h:column><h:column><f:facet name="header">room</f:facet>#{r[0].room.roomName}</h:column><h:column><f:facet name="header">number candidate student</f:facet>#{r[1]}</h:column></h:dataTable></div>
+<h1>#{langMB.tr('My proctoring schedule')}</h1>
+<div class="card"><h:dataTable value="#{examDayMB.invigilation}" var="r" styleClass="t"><h:column><f:facet name="header">#{langMB.tr('Exam')}</f:facet>#{r[0].exam.title}</h:column><h:column><f:facet name="header">#{langMB.tr('Date')}</f:facet>#{r[0].sessionDate}</h:column><h:column><f:facet name="header">#{langMB.tr('Time')}</f:facet>#{langMB.time(r[0].startTime)}-#{langMB.time(r[0].endTime)}</h:column><h:column><f:facet name="header">#{langMB.tr('Room')}</f:facet>#{r[0].room.roomName}</h:column><h:column><f:facet name="header">#{langMB.tr('Number of candidates')}</f:facet>#{r[1]}</h:column></h:dataTable></div>
 </ui:define></ui:composition></html>

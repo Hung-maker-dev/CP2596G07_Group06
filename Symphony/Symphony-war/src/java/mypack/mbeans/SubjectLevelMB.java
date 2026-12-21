@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
@@ -36,7 +37,7 @@ public class SubjectLevelMB extends CrudBase<SubjectLevel> {
 
     @Override protected void beforeSave(SubjectLevel l) {
         for (SubjectLevel o : facade.findBy("subject", l.getSubject()))
-            if (o.getLevel().equals(l.getLevel()) && !o.getSubjectLevelID().equals(l.getSubjectLevelID())) throw new IllegalArgumentException("Course This Completed Has Configuration for Level " + l.getLevel());
-        if (l.getMinPlacementScore().compareTo(new java.math.BigDecimal("100")) > 0) throw new IllegalArgumentException("Score Class Placement Maximum 100");
+            if (o.getLevel().equals(l.getLevel()) && !o.getSubjectLevelID().equals(l.getSubjectLevelID())) throw new IllegalArgumentException(Lang.t("This course already has settings for the level ") + l.getLevel());
+        if (l.getMinPlacementScore().compareTo(new java.math.BigDecimal("100")) > 0) throw new IllegalArgumentException(Lang.t("The placement score can be up to 100"));
     }
 }

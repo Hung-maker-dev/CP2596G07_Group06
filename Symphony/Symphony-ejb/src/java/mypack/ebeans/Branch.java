@@ -24,27 +24,27 @@ public class Branch implements Serializable {
     @Column(name = "BranchID")
     private Integer branchID;
 
-    @NotBlank(message = "BranchName không được để trống")
-    @Size(max = 100, message = "BranchName tối đa 100 ký tự")
+    @NotBlank(message = "Branch name is required")
+    @Size(max = 100, message = "Branch name can have up to 100 characters")
     @Column(name = "BranchName", nullable = false, length = 100)
     private String branchName;
 
-    @NotBlank(message = "Address không được để trống")
-    @Size(max = 255, message = "Address tối đa 255 ký tự")
+    @NotBlank(message = "Address is required")
+    @Size(max = 255, message = "Address can have up to 255 characters")
     @Column(name = "Address", nullable = false, length = 255)
     private String address;
 
-    @NotBlank(message = "Phone không được để trống")
-    @Size(max = 30, message = "Phone tối đa 30 ký tự")
+    @NotBlank(message = "Phone is required")
+    @Size(max = 30, message = "Phone can have up to 30 characters")
     @Column(name = "Phone", nullable = false, length = 30)
     private String phone;
 
-    @Size(max = 100, message = "Email tối đa 100 ký tự")
-    @Email(message = "Email không hợp lệ")
+    @Size(max = 100, message = "Email can have up to 100 characters")
+    @Email(message = "The email is not valid")
     @Column(name = "Email", nullable = true, length = 100)
     private String email;
 
-    @Size(max = 100, message = "OpeningHours tối đa 100 ký tự")
+    @Size(max = 100, message = "Opening hours can have up to 100 characters")
     @Column(name = "OpeningHours", nullable = true, length = 100)
     private String openingHours;
 
@@ -54,8 +54,8 @@ public class Branch implements Serializable {
     @Column(name = "Longitude", nullable = true)
     private BigDecimal longitude;
 
-    @Size(max = 10, message = "Status tối đa 10 ký tự")
-    @Pattern(regexp = "^(Active|Inactive)$", message = "Status không hợp lệ")
+    @Size(max = 10, message = "Status can have up to 10 characters")
+    @Pattern(regexp = "^(Active|Inactive)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 10)
     private String status = "Active";
 

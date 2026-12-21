@@ -8,6 +8,8 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
+import mypack.util.AuditService;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -34,6 +36,7 @@ public class ExamApplyMB implements Serializable {
     @EJB private PaymentFacade payments;
     @EJB private StudentFacade students;
     @Inject private AuthMB auth;
+    @Inject private AuditService audit;
     private Exam exam;
     private ExamSession session;
     private ExamApplication target;
@@ -60,49 +63,49 @@ public class ExamApplyMB implements Serializable {
 
     public String apply() {
         Student s = me();
-        if (s == null || exam == null) { msg(false, "Please Select Exam"); return null; }
+        if (s == null || exam == null) { msg(false, Lang.t("Please select an exam")); return null; }
         Exam e = exam.getExamID() == null ? null : exams.find(exam.getExamID()); LocalDateTime now = LocalDateTime.now();
         if (e == null || !"Open".equals(e.getStatus()) || e.getRegistrationStart() == null || e.getRegistrationEnd() == null
-                || now.isBefore(e.getRegistrationStart()) || now.isAfter(e.getRegistrationEnd())) { msg(false, "Exam Not information in Time Registration"); return null; }
+                || now.isBefore(e.getRegistrationStart()) || now.isAfter(e.getRegistrationEnd())) { msg(false, Lang.t("This exam is outside its registration period")); return null; }
         List<ExamApplication> old = apps.findBy("student", s).stream().filter(a -> a.getExam().equals(e)).toList();
-        if (old.stream().anyMatch(ExamApplyMB::live)) { msg(false, "You Completed Registration Exam This"); return null; }
-        if ("Offline".equals(e.getMode()) && session == null) { msg(false, "Please Select session Exam"); return null; }
+        if (old.stream().anyMatch(ExamApplyMB::live)) { msg(false, Lang.t("You have already registered for this exam")); return null; }
+        if ("Offline".equals(e.getMode()) && session == null) { msg(false, Lang.t("Please select an exam session")); return null; }
         if ("Offline".equals(e.getMode())) {
             ExamSession selectedSession = session == null || session.getExamSessionID() == null ? null : sessions.find(session.getExamSessionID());
-            if (selectedSession == null || selectedSession.getExam() == null || !e.equals(selectedSession.getExam())) { msg(false, "Session Exam Invalid with Exam Completed Select"); return null; }
+            if (selectedSession == null || selectedSession.getExam() == null || !e.equals(selectedSession.getExam())) { msg(false, Lang.t("The exam session does not belong to the selected exam")); return null; }
             session = selectedSession;
-            if (left(selectedSession) <= 0) { msg(false, "Session Exam Completed information seat"); return null; }
-        } else if (session != null) { msg(false, "Exam online online Not use information session Exam information Room"); return null; }
+            if (left(selectedSession) <= 0) { msg(false, Lang.t("The exam session is full")); return null; }
+        } else if (session != null) { msg(false, Lang.t("An online exam does not use exam sessions in a room")); return null; }
         ExamApplication a = old.isEmpty() ? new ExamApplication() : old.get(0);
-        a.setExam(e); a.setStudent(s); a.setClazz(null); a.setExamSession(session); a.setRejectReason(null); a.setStatus("PendingPayment");
+        a.setExam(e); a.setStudent(s); a.setClazz(null); a.setExamSession(session); a.setRejectReason(null); a.setReviewedBy(null); a.setStatus("PendingPayment"); a.setCreatedAt(now);
         if (a.getApplicationID() == null) apps.create(a); else a = apps.edit(a);
         if (e.getExamType().getExamFee().signum() == 0) {
             a.setStatus("Accepted"); a.setRollNumber(String.format("R%03d%05d", e.getExamID(), a.getApplicationID())); apps.edit(a);
-            msg(true, "Exam information Fee: Completed Accepted, Candidate Number " + a.getRollNumber());
-        } else msg(true, "Completed Submit application. Please submit Fee Exam " + e.getExamType().getExamFee() + " USD");
+            msg(true, Lang.t("This exam is free: accepted, candidate number ") + a.getRollNumber());
+        } else msg(true, Lang.t("Application sent. Please pay the exam fee of ") + e.getExamType().getExamFee() + " USD");
         exam = null; session = null; return null;
     }
 
     public String pay() {
         Student s = me();
-        if (s == null || target == null) { msg(false, "Please Select application need submit Fee"); return null; }
+        if (s == null || target == null) { msg(false, Lang.t("Please select the application to pay for")); return null; }
         ExamApplication a = apps.find(target.getApplicationID());
-        if (!a.getStudent().equals(s) || !"PendingPayment".equals(a.getStatus())) { msg(false, "Application This Not can submit Fee"); return null; }
-        if (payments.findBy("application", a).stream().anyMatch(p -> "Pending".equals(p.getStatus()) || "Confirmed".equals(p.getStatus()))) { msg(false, "Completed Has Payment Currently pending or Confirmed"); return null; }
-        if (!"Cash".equals(method) && (ref == null || ref.isBlank() || bank == null || bank.isBlank())) { msg(false, "Payment DD/Cheque need Number tham Information and Bank"); return null; }
-        if (ref != null && !ref.isBlank() && !ref.matches("^[A-Za-z0-9-]{3,50}$")) { msg(false, "Number tham Information only including characters, Number, information information ngang (3-50 registration auto)"); return null; }
+        if (!a.getStudent().equals(s) || !"PendingPayment".equals(a.getStatus())) { msg(false, Lang.t("The fee for this application cannot be paid")); return null; }
+        if (payments.findBy("application", a).stream().anyMatch(p -> "Pending".equals(p.getStatus()) || "Confirmed".equals(p.getStatus()))) { msg(false, Lang.t("There is already a payment that is pending or confirmed")); return null; }
+        if (!"Cash".equals(method) && (ref == null || ref.isBlank() || bank == null || bank.isBlank())) { msg(false, Lang.t("A DD/cheque payment needs a reference number and a bank")); return null; }
+        if (ref != null && !ref.isBlank() && !ref.matches("^[A-Za-z0-9-]{3,50}$")) { msg(false, Lang.t("The reference number can only contain letters, digits, and hyphens (3-50 characters)")); return null; }
         Payment p = new Payment(); p.setStudent(s); p.setBranch(a.getExam().getBranch()); p.setFeeType("ExamFee"); p.setApplication(a);
         p.setAmount(a.getExam().getExamType().getExamFee()); p.setMethod(method); p.setReferenceNo(ref == null || ref.isBlank() ? null : ref); p.setBankName(bank == null || bank.isBlank() ? null : bank);
         String storedProof = null;
-        try { storedProof = FileStore.saveProof(proofFile); p.setProofUrl(storedProof); payments.create(p); }
-        catch (IOException | RuntimeException ex) { FileStore.delete(storedProof); msg(false, "Not can Submit Proof of Payment: " + ex.getMessage()); return null; }
-        target = null; ref = bank = null; proofFile = null; method = "Cash"; msg(true, "Completed Submit Information Fee, pending Advising student Confirm"); return null;
+        try { storedProof = FileStore.saveProof(proofFile); p.setProofUrl(storedProof); payments.create(p); audit.record(auth.getUser(), "Create", p, "FeeType=" + p.getFeeType() + "; Amount=" + p.getAmount()); }
+        catch (IOException | RuntimeException ex) { FileStore.delete(storedProof); msg(false, Lang.t("The payment proof could not be sent: ") + ex.getMessage()); return null; }
+        target = null; ref = bank = null; proofFile = null; method = "Cash"; msg(true, Lang.t("Payment details sent, waiting for an advisor to confirm")); return null;
     }
 
     public String cancel(ExamApplication x) {
         ExamApplication a = apps.find(x.getApplicationID());
-        if (!a.getStudent().equals(me()) || !"PendingPayment".equals(a.getStatus()) || payments.findBy("application", a).stream().anyMatch(p -> "Confirmed".equals(p.getStatus()))) { msg(false, "Not can Cancel application This"); return null; }
-        a.setStatus("Cancelled"); apps.edit(a); msg(true, "Completed Cancel application Registration"); return null;
+        if (!a.getStudent().equals(me()) || !"PendingPayment".equals(a.getStatus()) || payments.findBy("application", a).stream().anyMatch(p -> "Confirmed".equals(p.getStatus()))) { msg(false, Lang.t("This application cannot be cancelled")); return null; }
+        a.setStatus("Cancelled"); apps.edit(a); msg(true, Lang.t("Application cancelled")); return null;
     }
     public Exam getExam() { return exam; } public void setExam(Exam v) { exam = v; session = null; }
     public ExamSession getSession() { return session; } public void setSession(ExamSession v) { session = v; }

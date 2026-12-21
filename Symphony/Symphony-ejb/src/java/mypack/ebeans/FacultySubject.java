@@ -21,12 +21,12 @@ import java.util.Objects;
 public class FacultySubject implements Serializable {
 
     @Id
-    @NotNull(message = "FacultyID không được để trống")
+    @NotNull(message = "Instructor is required")
     @Column(name = "FacultyID", nullable = false)
     private Integer facultyID;
 
     @Id
-    @NotNull(message = "SubjectID không được để trống")
+    @NotNull(message = "Course is required")
     @Column(name = "SubjectID", nullable = false)
     private Integer subjectID;
 

@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
-<ui:composition template="/template.xhtml"><ui:define name="title">Frequently Asked Questions</ui:define><ui:define name="content">
-<header class="feed-header"><span class="section-kicker">Student Support</span><h1>#{langMB.t('faqTitle')}</h1><p>Find answers about courses, exam registration, and tuition.</p></header>
+<ui:composition template="/template.xhtml"><ui:define name="title">#{langMB.tr('Frequently asked questions')}</ui:define><ui:define name="content">
+<header class="feed-header"><span class="section-kicker">#{langMB.tr('Student support')}</span><h1>#{langMB.tr('Frequently asked questions')}</h1><p>#{langMB.tr('Find answers about courses, exam registration, and tuition.')}</p></header>
 <h:form styleClass="faq-search">
-  <h:inputText value="#{publicMB.keyword}" pt:placeholder="Search questions, answers, or categories" pt:aria-label="Keyword search FAQ"/>
-  <h:commandButton value="#{langMB.t('search')}" styleClass="btn"/>
+  <h:inputText value="#{publicMB.keyword}" pt:placeholder="#{langMB.tr('Search questions, answers, or categories')}" pt:aria-label="#{langMB.tr('Keyword')}"/>
+  <h:commandButton value="#{langMB.tr('Search')}" styleClass="btn"/>
 </h:form>
 <section class="faq-list">
   <ui:repeat value="#{publicMB.faqs}" var="q"><details>
-    <summary>#{langMB.pick(q.titleEn, q.titleVi)} <span class="badge">#{q.category}</span></summary>
+    <summary>#{langMB.pick(q.titleEn, q.titleVi)} <h:panelGroup styleClass="badge" rendered="#{not empty q.category}">#{langMB.tr(q.category)}</h:panelGroup></summary>
     <p>#{langMB.pick(q.bodyEn, q.bodyVi)}</p>
   </details></ui:repeat>
 </section>
-<h:panelGroup layout="block" rendered="#{empty publicMB.faqs}" styleClass="empty-state"><h2>No answers found</h2><p>Try another search term or contact an advisor for help.</p><h:link outcome="/inquiry" value="contact system advising advising" styleClass="btn sec"/></h:panelGroup>
+<h:panelGroup layout="block" rendered="#{empty publicMB.faqs}" styleClass="empty-state"><h2>#{langMB.tr('No answers found')}</h2><p>#{langMB.tr('Try another keyword or send an advising request for help.')}</p><h:link outcome="/inquiry" value="#{langMB.tr('Contact an advisor')}" styleClass="btn sec"/></h:panelGroup>
 </ui:define></ui:composition></html>

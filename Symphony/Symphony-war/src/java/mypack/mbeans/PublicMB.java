@@ -62,7 +62,7 @@ public class PublicMB {
     public String imageSrc(ContentItem item) {
         if (item == null || item.getImageUrl() == null || item.getImageUrl().isBlank()) return null;
         if (item.getImageUrl().startsWith("https://") || item.getImageUrl().startsWith("http://")) return item.getImageUrl();
-        return FacesContext.getCurrentInstance().getExternalContext().getRequestContextPath() + "/content-image?id=" + item.getContentID();
+        return "/content-image?id=" + item.getContentID();
     }
     public List<mypack.ebeans.Branch> getBranches() { return branchFacade.findBy("status", "Active"); }
     public List<Subject> getSubjects() {
@@ -86,9 +86,17 @@ public class PublicMB {
         Object[] summary = getBasicSummaries().get(subjectID);
         return summary == null ? null : (Integer) summary[2];
     }
-    public List<Clazz> getOpenClasses() {
-        return classFacade.findBy("status", "Open").stream()
-                .limit(8).toList();
+    /** Courses for the cards of the home page. */
+    public List<Subject> getFeatured() { return getSubjects().stream().limit(6).toList(); }
+    private List<Clazz> openClasses;
+    private List<Clazz> open() { if (openClasses == null) openClasses = classFacade.findBy("status", "Open"); return openClasses; }
+    /** The next open classes that have not started yet. */
+    public List<Clazz> getNextClasses() {
+        java.time.LocalDate today = java.time.LocalDate.now();
+        return open().stream().filter(c -> !c.getStartDate().isBefore(today)).sorted(Comparator.comparing(Clazz::getStartDate)).limit(5).toList();
     }
+    public int getSubjectCount() { return subjectFacade.findBy("status", "Published").size(); }
+    public int getOpenClassCount() { return open().size(); }
+    public int getOpenSeatCount() { return open().stream().mapToInt(Clazz::getCapacity).sum(); }
     public String getKeyword() { return keyword; } public void setKeyword(String k) { keyword = k; }
 }

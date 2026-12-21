@@ -1,0 +1,4 @@
+﻿SubjectCode,Topic,Type,Difficulty,Content,OptionA,OptionB,OptionC,OptionD,Correct,a,b,c
+SUB99,Test,SingleChoice,Easy,Course code does not exist,A1,B1,,,A
+SUB01,Test,Wrong,Easy,Question type is not valid,A1,B1,,,A
+SUB01,Test,SingleChoice,Easy,No correct answer,A1,B1,,,

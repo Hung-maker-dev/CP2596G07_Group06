@@ -1,14 +1,15 @@
 <?xml version='1.0' encoding='UTF-8' ?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
-<ui:composition template="/template.xhtml"><ui:define name="metadata"><f:metadata><f:viewParam name="next" value="#{authMB.next}"/><f:viewParam name="reason" value="#{authMB.reason}"/><f:event type="preRenderView" listener="#{authMB.redirectIfLoggedIn}"/></f:metadata></ui:define><ui:define name="title">Log In</ui:define><ui:define name="content">
-<div class="card auth"><h1>Log In</h1><h:outputText rendered="#{authMB.reason eq 'locked'}" value="Your session has expired or your account is no longer active." styleClass="badge"/>
-<h:form id="loginForm"><h:panelGrid columns="1" style="width:100%" cellspacing="10">
-  <h:outputLabel for="em" value="email"/>
-  <h:inputText id="em" value="#{authMB.email}" required="true" requiredMessage="Please enter your email address."/><h:message for="em" styleClass="msg"/>
-  <h:outputLabel for="pw" value="Password"/>
-  <h:inputSecret id="pw" value="#{authMB.password}" required="true" requiredMessage="Please enter your password."/><h:message for="pw"/>
-  <h:commandButton value="Log In" action="#{authMB.login}" styleClass="btn"/>
-</h:panelGrid></h:form>
-<p><h:link outcome="/forgot" value="Forgot password?"/></p><p>Don't have an account? <h:link outcome="/register" value="Register"/></p></div>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
+<ui:composition template="/WEB-INF/auth-template.xhtml"><ui:define name="metadata"><f:metadata><f:viewParam name="next" value="#{authMB.next}"/><f:viewParam name="reason" value="#{authMB.reason}"/><f:event type="preRenderView" listener="#{authMB.redirectIfLoggedIn}"/></f:metadata></ui:define><ui:define name="title">#{langMB.tr('Log in')}</ui:define><ui:define name="content">
+<h1>#{langMB.tr('Log in to your account')}</h1><h:outputText rendered="#{authMB.reason eq 'locked'}" value="#{langMB.tr('Your session has expired or your account is no longer active')}" styleClass="badge"/>
+<h:form id="loginForm">
+  <div class="field"><h:inputText id="em" value="#{authMB.email}" required="true" requiredMessage="#{langMB.tr('Please enter your email')}" pt:placeholder=" " autocomplete="username" pt:inputmode="email"/><h:outputLabel for="em" value="#{langMB.tr('Email')}"/><h:message for="em" styleClass="msg"/></div>
+  <div class="field"><h:inputSecret id="pw" value="#{authMB.password}" required="true" requiredMessage="#{langMB.tr('Please enter your password')}" pt:placeholder=" " autocomplete="current-password"/><h:outputLabel for="pw" value="#{langMB.tr('Password')}"/><h:message for="pw" styleClass="msg"/></div>
+  <div class="auth-row"><div class="keep"><h:selectBooleanCheckbox id="keep" value="#{authMB.keep}"/><h:outputLabel for="keep" value="#{langMB.tr('Keep me logged in')}"/></div>
+  <p class="auth-side"><h:link outcome="/forgot" value="#{langMB.tr('Forgot password?')}"/></p>
+  <small class="keep-note">#{langMB.tr('For 30 days on this device. Do not use it on a shared computer.')}</small></div>
+  <h:commandButton value="#{langMB.tr('Log in')}" action="#{authMB.login}" styleClass="btn"/>
+</h:form>
+<p class="auth-foot">#{langMB.tr('Don\'t have an account?')}&#160;<h:link outcome="/register" value="#{langMB.tr('Register')}"/></p>
 </ui:define></ui:composition></html>

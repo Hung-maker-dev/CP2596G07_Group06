@@ -8,6 +8,8 @@
 
 package mypack.mbeans;
 
+import mypack.util.Chart;
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -42,7 +44,18 @@ public class LabStatsMB implements Serializable {
         });
         return out;
     }
-    public String show() { if (from == null || to == null || to.isBefore(from)) msg(false, "Range Date Invalid"); return null; }
+    public String show() { if (from == null || to == null || to.isBefore(from)) msg(false, Lang.t("The date range is not valid")); return null; }
     public LocalDate getFrom() { return from; } public void setFrom(LocalDate d) { from = d; }
     public LocalDate getTo() { return to; } public void setTo(LocalDate d) { to = d; }
+    /** Share of booked seats, and what happened to the bookings, for every lab. */
+    public List<Chart> getCharts() {
+        List<Object[]> rows = getRows();
+        if (rows.isEmpty()) return List.of();
+        Chart use = new Chart(Lang.t("Use rate")).scale("%", 100), seats = new Chart(Lang.t("Bookings by lab"), Lang.code("Present"), Lang.code("Absent"), Lang.t("Not taken yet"));
+        for (Object[] r : rows) {
+            long booked = (Long) r[3], here = (Long) r[4], away = (Long) r[5];
+            use.add((String) r[0], Chart.number((String) r[6])); seats.add((String) r[0], here, away, booked - here - away);
+        }
+        return List.of(use, seats);
+    }
 }

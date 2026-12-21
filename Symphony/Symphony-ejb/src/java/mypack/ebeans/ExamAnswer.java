@@ -21,23 +21,23 @@ import java.util.Objects;
 public class ExamAnswer implements Serializable {
 
     @Id
-    @NotNull(message = "ApplicationID không được để trống")
+    @NotNull(message = "Application is required")
     @Column(name = "ApplicationID", nullable = false)
     private Integer applicationID;
 
     @Id
-    @NotNull(message = "QuestionID không được để trống")
+    @NotNull(message = "Question is required")
     @Column(name = "QuestionID", nullable = false)
     private Integer questionID;
 
-    @Size(max = 100, message = "SelectedOptionIds tối đa 100 ký tự")
+    @Size(max = 100, message = "Selected answers can have up to 100 characters")
     @Column(name = "SelectedOptionIds", nullable = true, length = 100)
     private String selectedOptionIds;
 
     @Column(name = "IsCorrect", nullable = true)
     private Boolean isCorrect;
 
-    @DecimalMin(value = "0", inclusive = true, message = "MarkAwarded không hợp lệ")
+    @DecimalMin(value = "0", inclusive = true, message = "Score awarded is not valid")
     @Column(name = "MarkAwarded", nullable = true)
     private BigDecimal markAwarded;
 
@@ -76,4 +76,6 @@ public class ExamAnswer implements Serializable {
         @Override public int hashCode() { return Objects.hash(applicationID, questionID); }
         @Override public boolean equals(Object o) { if (!(o instanceof Pk x)) return false; return Objects.equals(applicationID, x.applicationID) && Objects.equals(questionID, x.questionID); }
     }
+    /** True when the option is one of the chosen ones (ids are stored as "12" or "12,14"). */
+    public boolean isSelected(Integer optionId) { return selectedOptionIds != null && java.util.Arrays.asList(selectedOptionIds.split(",")).contains(String.valueOf(optionId)); }
 }

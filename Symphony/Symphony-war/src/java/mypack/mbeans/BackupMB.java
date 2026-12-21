@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -41,19 +42,20 @@ public class BackupMB implements Serializable {
     public String getFolder() { return dir(); }
 
     public String backup() {
-        String name = BackupService.DB + "_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".bak", path = dir() + "\\" + name;
-        try { service.backup(path); audit.log(auth.getUser(), "Backup", "Database", null, path); msg(true, "Completed Backup: " + path); }
-        catch (Exception e) { Throwable t = e; while (t.getCause() != null) t = t.getCause(); msg(false, "Not can Backup (check tra Folder and permission of SQL Server): " + t.getMessage()); }
+        try {
+            String path = dir() + "\\" + service.databaseName() + "_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".bak";
+            service.backup(path); audit.log(auth.getUser(), "Backup", "Database", null, path); msg(true, Lang.t("Backup created: ") + path); }
+        catch (Exception e) { Throwable t = e; while (t.getCause() != null) t = t.getCause(); msg(false, Lang.t("The backup failed (check the folder and the SQL Server permissions): ") + t.getMessage()); }
         return null;
     }
     public List<String> getBackups() {
         return logs.findBy("action", "Backup").stream().sorted(Comparator.comparing(AuditLog::getLogID).reversed()).map(AuditLog::getNewValue).filter(Objects::nonNull).limit(30).toList();
     }
     public String restore() {
-        if (selected == null || !getBackups().contains(selected)) { msg(false, "Please Select One Version Backup in List book"); return null; }
-        if (!"RESTORE".equals(confirm == null ? "" : confirm.trim())) { msg(false, "Enter Correct characters RESTORE to Confirm Restore"); return null; }
-        try { service.restore(selected); confirm = null; msg(true, "Completed Restore Data From " + selected + ". Information Log In again."); }
-        catch (Exception e) { Throwable t = e; while (t.getCause() != null) t = t.getCause(); msg(false, "Not can Restore: " + t.getMessage()); }
+        if (selected == null || !getBackups().contains(selected)) { msg(false, Lang.t("Please select a backup from the list")); return null; }
+        if (!"RESTORE".equals(confirm == null ? "" : confirm.trim())) { msg(false, Lang.t("Type RESTORE exactly to confirm the restore")); return null; }
+        try { service.restore(selected); confirm = null; msg(true, Lang.t("Data restored from ") + selected + Lang.t(". Please log in again.")); }
+        catch (Exception e) { Throwable t = e; while (t.getCause() != null) t = t.getCause(); msg(false, Lang.t("The restore failed: ") + t.getMessage()); }
         return null;
     }
     public String getSelected() { return selected; } public void setSelected(String s) { selected = s; }

@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.model.SelectItem;
 import jakarta.faces.view.ViewScoped;
@@ -23,6 +24,7 @@ import mypack.util.*;
 @Named("finalMB")
 @ViewScoped
 public class FinalFeedbackMB extends LearningBase {
+    @Inject private AuditService audit;
     @EJB private CourseReportService report;
     @EJB private StudentFeedbackFacade feedbacks;
     private Student student;
@@ -37,15 +39,16 @@ public class FinalFeedbackMB extends LearningBase {
     public String edit(Student s) { student = s; StudentFeedback f = existing(s); improve = f == null ? null : f.getImprovementAreas(); extra = f == null ? null : f.getExtraPractice(); materials = f == null ? null : f.getRecommendedMaterials(); return null; }
     public String save() {
         Faculty fac = meFaculty();
-        if (!auth.hasRole("Faculty") || fac == null || !classOk() || student == null || getRows().stream().noneMatch(r -> r[0].equals(student))) { msg(false, "Please Select Class of You and One Student"); return null; }
-        if (report.finalResult(student, cls) == null) { msg(false, "Student No Exam Results final Course"); return null; }
-        if (improve == null || improve.trim().length() < 5) { msg(false, "Please enter All present Needs Improvement (Few least 5 registration auto)"); return null; }
-        if (improve.length() > 1000 || (extra != null && extra.length() > 1000) || (materials != null && materials.length() > 1000)) { msg(false, "Each item Maximum 1000 registration auto"); return null; }
+        if (!auth.hasRole("Faculty") || fac == null || !classOk() || student == null || getRows().stream().noneMatch(r -> r[0].equals(student))) { msg(false, Lang.t("Please select one of your classes and a student")); return null; }
+        if (report.finalResult(student, cls) == null) { msg(false, Lang.t("The student has no final exam result yet")); return null; }
+        if (improve == null || improve.trim().length() < 5) { msg(false, Lang.t("Please enter what needs improvement (at least 5 characters)")); return null; }
+        if (improve.length() > 1000 || (extra != null && extra.length() > 1000) || (materials != null && materials.length() > 1000)) { msg(false, Lang.t("Each field can have up to 1000 characters")); return null; }
         StudentFeedback f = existing(student); boolean isNew = f == null;
         if (isNew) { f = new StudentFeedback(); f.setClazz(cls); f.setStudent(student); f.setFaculty(fac); f.setFeedbackType("Final"); }
         f.setImprovementAreas(improve.trim()); f.setExtraPractice(extra == null || extra.isBlank() ? null : extra.trim()); f.setRecommendedMaterials(materials == null || materials.isBlank() ? null : materials.trim());
         if (isNew) feedbacks.create(f); else feedbacks.edit(f);
-        student = null; improve = extra = materials = null; msg(true, "Completed Save Final Feedback"); return null;
+        audit.record(auth.getUser(), isNew ? "Create" : "Update", f, "Final feedback for " + student.getStudentCode());
+        student = null; improve = extra = materials = null; msg(true, Lang.t("Final feedback saved")); return null;
     }
     /** Student view of the forsen class: final result and feedback. */
     public Object[] getMine() {

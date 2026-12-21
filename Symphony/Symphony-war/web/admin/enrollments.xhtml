@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='UTF-8' ?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
-<ui:composition template="/template.xhtml"><ui:define name="title">list book enrollment</ui:define><ui:define name="content">
-<h1>list book enrollment</h1>
+<html xmlns:pt="jakarta.faces.passthrough" xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="title">#{langMB.tr('Enrollment list')}</ui:define><ui:define name="content">
+<h1>#{langMB.tr('Enrollment list')}</h1>
 
-<h:form id="fs" styleClass="card"><h:inputText value="#{enrollMB.keyword}" style="max-width:300px"/> <h:commandButton value="Search" action="#{enrollMB.reload}" styleClass="btn sec"/></h:form>
+<h:form id="fs" styleClass="card search-bar"><h:inputText value="#{enrollMB.keyword}" pt:placeholder="#{langMB.tr('Search')}"/> <h:commandButton value="#{langMB.tr('Search')}" action="#{enrollMB.reload}" styleClass="btn sec"/></h:form>
 
-<h:form id="fl" styleClass="card"><h:dataTable value="#{enrollMB.list}" var="i" styleClass="t"><h:column><f:facet name="header">Student</f:facet>#{i.student.user.fullName}</h:column><h:column><f:facet name="header">class</f:facet>#{i.clazz.classCode}</h:column><h:column><f:facet name="header">Info</f:facet>#{i.clazz.subject.subjectName}</h:column><h:column><f:facet name="header">Level</f:facet>#{i.clazz.level}</h:column><h:column><f:facet name="header">Tuition</f:facet>#{i.tuitionFee}</h:column><h:column><f:facet name="header">Payment Deadline</f:facet>#{i.paymentDeadline}</h:column><h:column><f:facet name="header">Status</f:facet>#{i.status}</h:column><h:column><f:facet name="header">user verify receive</f:facet>#{i.confirmedBy.fullName}</h:column>
-<h:column><f:facet name="header">Actions</f:facet> 
+<h:form id="fl" styleClass="card"><h:dataTable value="#{enrollMB.list}" var="i" styleClass="t"><h:column><f:facet name="header">#{langMB.tr('Student')}</f:facet>#{i.student.user.fullName}</h:column><h:column><f:facet name="header">#{langMB.tr('Class')}</f:facet>#{i.clazz.classCode}</h:column><h:column><f:facet name="header">#{langMB.tr('Course')}</f:facet>#{i.clazz.subject.subjectName}</h:column><h:column><f:facet name="header">#{langMB.tr('Level')}</f:facet>#{langMB.code(i.clazz.level)}</h:column><h:column><f:facet name="header">#{langMB.tr('Tuition')}</f:facet>#{langMB.money(i.tuitionFee)}</h:column><h:column><f:facet name="header">#{langMB.tr('Payment due date')}</f:facet>#{langMB.time(i.paymentDeadline)}</h:column><h:column><f:facet name="header">#{langMB.tr('Status')}</f:facet><span class="badge st-#{i.status}">#{langMB.code(i.status)}</span></h:column><h:column><f:facet name="header">#{langMB.tr('Confirmed by')}</f:facet>#{i.confirmedBy.fullName}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Actions')}</f:facet> 
 </h:column></h:dataTable></h:form>
 </ui:define></ui:composition></html>

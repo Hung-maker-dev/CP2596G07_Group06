@@ -24,22 +24,22 @@ public class LabBooking implements Serializable {
     @Column(name = "BookingID")
     private Integer bookingID;
 
-    @NotNull(message = "Vui lòng chọn labSlot")
+    @NotNull(message = "Please select: lab time slot")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "LabSlotID", nullable = false)
     private LabSlot labSlot;
 
-    @NotNull(message = "Vui lòng chọn student")
+    @NotNull(message = "Please select: student")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "StudentID", nullable = false)
     private Student student;
 
-    @Min(value = 1, message = "SeatNo phải từ 1 trở lên")
+    @Min(value = 1, message = "Seat number must be at least 1")
     @Column(name = "SeatNo", nullable = true)
     private Integer seatNo;
 
-    @Size(max = 10, message = "Status tối đa 10 ký tự")
-    @Pattern(regexp = "^(Booked|Cancelled|Attended|NoShow)$", message = "Status không hợp lệ")
+    @Size(max = 10, message = "Status can have up to 10 characters")
+    @Pattern(regexp = "^(Booked|Cancelled|Attended|NoShow)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 10)
     private String status = "Booked";
 
@@ -49,8 +49,8 @@ public class LabBooking implements Serializable {
     @Column(name = "CheckOutAt", nullable = true)
     private LocalDateTime checkOutAt;
 
-    @Column(name = "CreatedAt", nullable = false, insertable = false, updatable = false)
-    private LocalDateTime createdAt;
+    @Column(name = "CreatedAt", nullable = false, updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     public LabBooking() {}
 

@@ -38,13 +38,13 @@ public class StudentPaperMB implements Serializable {
     private Student me() { return students.findBy("user", auth.getUser()).stream().findFirst().orElse(null); }
     public List<ExamApplication> getList() { Student s = me(); return s == null ? List.of() : apps.findBy("student", s).stream().filter(a -> a.getSubmittedAt() != null && Boolean.TRUE.equals(a.getExam().getPaper().getIsPublished())).toList(); }
     public String open(ExamApplication a) { app = getList().contains(a) ? a : null; return null; }
-    /** Row: order, content, options, forsen option id, answered correctly. */
+    /** Row: order, content, options, answer, answered correctly. */
     public List<Object[]> getRows() {
         if (app == null) return List.of();
         Map<Integer, ExamAnswer> ans = answers.findBy("applicationID", app.getApplicationID()).stream().collect(Collectors.toMap(ExamAnswer::getQuestionID, x -> x));
         return paperQs.findBy("paperID", app.getExam().getPaper().getPaperID()).stream().sorted(Comparator.comparing(ExamPaperQuestion::getSortOrder)).filter(p -> ans.containsKey(p.getQuestionID())).map(p -> {
             Question q = questions.find(p.getQuestionID()); ExamAnswer x = ans.get(p.getQuestionID());
-            return new Object[]{p.getSortOrder(), q.getContent(), options.findBy("question", q).stream().sorted(Comparator.comparing(QuestionOption::getSortOrder)).toList(), x.getSelectedOptionIds(), x.getIsCorrect()}; }).toList();
+            return new Object[]{p.getSortOrder(), q.getContent(), options.findBy("question", q).stream().sorted(Comparator.comparing(QuestionOption::getSortOrder)).toList(), x, x.getIsCorrect()}; }).toList();
     }
     public ExamApplication getApp() { return app; }
 }

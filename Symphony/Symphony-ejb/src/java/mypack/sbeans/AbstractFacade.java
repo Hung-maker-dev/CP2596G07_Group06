@@ -8,6 +8,7 @@
 
 package mypack.sbeans;
 
+import mypack.util.Lang;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import java.util.List;
@@ -20,6 +21,8 @@ public abstract class AbstractFacade<T> {
     protected abstract EntityManager getEntityManager();
 
     public void create(T e) { getEntityManager().persist(e); }
+    /** Creates the record and gives it its id at once, for a method that then stores rows that point to it. */
+    public void createWithId(T e) { getEntityManager().persist(e); getEntityManager().flush(); }
     public T edit(T e) { return getEntityManager().merge(e); }
     public void remove(T e) { EntityManager em = getEntityManager(); em.remove(em.merge(e)); }
     public T find(Object id) { return getEntityManager().find(entityClass, id); }
@@ -45,9 +48,9 @@ public abstract class AbstractFacade<T> {
     /** Returns null when deleted, otherwise a message explaining why it cannot be deleted. */
     public String deleteSafely(Object id) {
         T e = find(id);
-        if (e == null) return "Bản ghi không tồn tại";
+        if (e == null) return Lang.t("This record no longer exists");
         long n = countReferences(id);
-        if (n > 0) return "Không thể xóa: còn " + n + " bản ghi liên quan";
+        if (n > 0) return Lang.t("Cannot delete: ") + n + Lang.t(" related records still use it");
         remove(e);
         return null;
     }

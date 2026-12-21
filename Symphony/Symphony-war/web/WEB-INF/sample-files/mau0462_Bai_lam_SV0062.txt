@@ -1,0 +1,3 @@
+Bài 1 - Lê Hoàng Trang
+Trang giới thiệu gồm: tiêu đề, giới thiệu, dự án và liên hệ.
+Màn hình dưới 600px: các khối xếp một cột, chữ 16px.

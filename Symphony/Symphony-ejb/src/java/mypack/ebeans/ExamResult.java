@@ -24,18 +24,18 @@ public class ExamResult implements Serializable {
     @Column(name = "ResultID")
     private Integer resultID;
 
-    @NotNull(message = "Vui lòng chọn application")
+    @NotNull(message = "Please select: application")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ApplicationID", nullable = false)
     private ExamApplication application;
 
-    @NotNull(message = "Score không được để trống")
-    @DecimalMin(value = "0", inclusive = true, message = "Score không hợp lệ")
+    @NotNull(message = "Score is required")
+    @DecimalMin(value = "0", inclusive = true, message = "Score is not valid")
     @Column(name = "Score", nullable = false)
     private BigDecimal score;
 
-    @Size(max = 10, message = "SuggestedLevel tối đa 10 ký tự")
-    @Pattern(regexp = "^(Basic|Advanced)$", message = "SuggestedLevel không hợp lệ")
+    @Size(max = 10, message = "Recommended level can have up to 10 characters")
+    @Pattern(regexp = "^(Basic|Advanced)$", message = "Recommended level is not valid")
     @Column(name = "SuggestedLevel", nullable = true, length = 10)
     private String suggestedLevel;
 
@@ -46,19 +46,19 @@ public class ExamResult implements Serializable {
     @JoinColumn(name = "EnteredBy", nullable = true)
     private AppUser enteredBy;
 
-    @Size(max = 10, message = "RecheckStatus tối đa 10 ký tự")
-    @Pattern(regexp = "^(None|Pending|Updated|Rejected)$", message = "RecheckStatus không hợp lệ")
+    @Size(max = 10, message = "Recheck status can have up to 10 characters")
+    @Pattern(regexp = "^(None|Pending|Updated|Rejected)$", message = "Recheck status is not valid")
     @Column(name = "RecheckStatus", nullable = false, length = 10)
     private String recheckStatus = "None";
 
-    @Size(max = 255, message = "RecheckReason tối đa 255 ký tự")
+    @Size(max = 255, message = "Recheck reason can have up to 255 characters")
     @Column(name = "RecheckReason", nullable = true, length = 255)
     private String recheckReason;
 
     @Column(name = "OldScore", nullable = true)
     private BigDecimal oldScore;
 
-    @Size(max = 255, message = "RecheckNote tối đa 255 ký tự")
+    @Size(max = 255, message = "Recheck note can have up to 255 characters")
     @Column(name = "RecheckNote", nullable = true, length = 255)
     private String recheckNote;
 

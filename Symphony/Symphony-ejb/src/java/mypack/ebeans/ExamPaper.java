@@ -24,18 +24,18 @@ public class ExamPaper implements Serializable {
     @Column(name = "PaperID")
     private Integer paperID;
 
-    @NotNull(message = "Vui lòng chọn subject")
+    @NotNull(message = "Please select: course")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "SubjectID", nullable = false)
     private Subject subject;
 
-    @NotNull(message = "Vui lòng chọn examType")
+    @NotNull(message = "Please select: exam type")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ExamTypeID", nullable = false)
     private ExamType examType;
 
-    @NotBlank(message = "Title không được để trống")
-    @Size(max = 150, message = "Title tối đa 150 ký tự")
+    @NotBlank(message = "Title is required")
+    @Size(max = 150, message = "Title can have up to 150 characters")
     @Column(name = "Title", nullable = false, length = 150)
     private String title;
 
@@ -46,8 +46,8 @@ public class ExamPaper implements Serializable {
     @JoinColumn(name = "CreatedBy", nullable = true)
     private AppUser createdBy;
 
-    @Column(name = "CreatedAt", nullable = false, insertable = false, updatable = false)
-    private LocalDateTime createdAt;
+    @Column(name = "CreatedAt", nullable = false, updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     public ExamPaper() {}
 

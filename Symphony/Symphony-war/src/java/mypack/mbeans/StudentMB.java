@@ -26,6 +26,7 @@ public class StudentMB extends CrudBase<Student> {
     @Override protected Student create() { return new Student(); }
     @Override protected Object idOf(Student t) { return t.getStudentID(); }
     @Override protected String idField() { return "studentID"; }
+    @Override protected Branch branchOf(Student t) { return t.getUser().getBranch(); }
     @Override protected String[] searchFields() { return new String[]{"studentCode","user.fullName","address"}; }
 
     @Override public List<?> options(String key) {

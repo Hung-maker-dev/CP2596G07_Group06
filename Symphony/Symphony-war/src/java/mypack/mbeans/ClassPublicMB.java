@@ -13,6 +13,7 @@ import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import mypack.ebeans.*;
@@ -25,9 +26,14 @@ public class ClassPublicMB implements Serializable {
     @EJB private ClazzFacade classes;
     @EJB private SubjectLevelFacade levels;
     @EJB private BranchFacade branches;
+    @EJB private ExamClassFacade examClasses;
+    @EJB private ExamFacade exams;
     private String keyword, level;
     private Branch branch;
     private LocalDate startFrom;
+
+    /** ?q= comes from the search box and the class list of the home page. */
+    @jakarta.annotation.PostConstruct public void init() { keyword = jakarta.faces.context.FacesContext.getCurrentInstance().getExternalContext().getRequestParameterMap().get("q"); }
 
     public List<Clazz> getClasses() {
         String k = keyword == null ? "" : keyword.trim().toLowerCase();
@@ -39,6 +45,13 @@ public class ClassPublicMB implements Serializable {
                 .sorted(Comparator.comparing(Clazz::getStartDate)).toList();
     }
     public SubjectLevel fee(Clazz c) { return levels.findBy("subject", c.getSubject()).stream().filter(l -> l.getLevel().equals(c.getLevel())).findFirst().orElse(null); }
+    /** Last day to register for an open entrance exam of the class, null when no exam is open. */
+    public LocalDateTime deadline(Clazz c) {
+        LocalDateTime now = LocalDateTime.now();
+        return examClasses.findBy("classID", c.getClassID()).stream().map(x -> exams.find(x.getExamID()))
+                .filter(e -> e != null && "Open".equals(e.getStatus()) && "Entrance".equals(e.getExamType().getTypeName()) && e.getRegistrationEnd() != null && e.getRegistrationEnd().isAfter(now))
+                .map(Exam::getRegistrationEnd).min(Comparator.naturalOrder()).orElse(null);
+    }
     public List<Branch> getBranches() { return branches.findBy("status", "Active"); }
     public String search() { return null; }
     public String getKeyword() { return keyword; } public void setKeyword(String v) { keyword = v; }

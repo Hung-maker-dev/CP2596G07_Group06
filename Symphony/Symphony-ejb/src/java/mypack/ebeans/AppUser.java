@@ -24,30 +24,30 @@ public class AppUser implements Serializable {
     @Column(name = "UserID")
     private Integer userID;
 
-    @NotBlank(message = "Email không được để trống")
-    @Size(max = 100, message = "Email tối đa 100 ký tự")
-    @Email(message = "Email không hợp lệ")
+    @NotBlank(message = "Email is required")
+    @Size(max = 100, message = "Email can have up to 100 characters")
+    @Email(message = "The email is not valid")
     @Column(name = "Email", nullable = false, length = 100)
     private String email;
 
-    @NotBlank(message = "PasswordHash không được để trống")
-    @Size(max = 255, message = "PasswordHash tối đa 255 ký tự")
+    @NotBlank(message = "Password is required")
+    @Size(max = 255, message = "Password can have up to 255 characters")
     @Column(name = "PasswordHash", nullable = false, length = 255)
     private String passwordHash;
 
-    @NotBlank(message = "FullName không được để trống")
-    @Size(max = 100, message = "FullName tối đa 100 ký tự")
+    @NotBlank(message = "Full name is required")
+    @Size(max = 100, message = "Full name can have up to 100 characters")
     @Column(name = "FullName", nullable = false, length = 100)
     private String fullName;
 
-    @Size(max = 20, message = "Phone tối đa 20 ký tự")
-    @Pattern(regexp = "^[0-9]{9,11}$", message = "Số điện thoại phải gồm 9-11 chữ số")
+    @Size(max = 20, message = "Phone can have up to 20 characters")
+    @Pattern(regexp = "^[0-9]{9,11}$", message = "The phone number must have 9-11 digits")
     @Column(name = "Phone", nullable = true, length = 20)
     private String phone;
 
-    @NotBlank(message = "Role không được để trống")
-    @Size(max = 10, message = "Role tối đa 10 ký tự")
-    @Pattern(regexp = "^(Student|Faculty|Advisor|Admin)$", message = "Role không hợp lệ")
+    @NotBlank(message = "Role is required")
+    @Size(max = 10, message = "Role can have up to 10 characters")
+    @Pattern(regexp = "^(Student|Faculty|Advisor|Admin)$", message = "Role is not valid")
     @Column(name = "Role", nullable = false, length = 10)
     private String role;
 
@@ -55,31 +55,31 @@ public class AppUser implements Serializable {
     @JoinColumn(name = "BranchID", nullable = true)
     private Branch branch;
 
-    @Size(max = 255, message = "PhotoUrl tối đa 255 ký tự")
+    @Size(max = 255, message = "Photo can have up to 255 characters")
     @Column(name = "PhotoUrl", nullable = true, length = 255)
     private String photoUrl;
 
-    @Size(max = 10, message = "Status tối đa 10 ký tự")
-    @Pattern(regexp = "^(Active|Locked)$", message = "Status không hợp lệ")
+    @Size(max = 10, message = "Status can have up to 10 characters")
+    @Pattern(regexp = "^(Active|Locked)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 10)
     private String status = "Active";
 
     @Column(name = "IsEmailVerified", nullable = false)
     private Boolean isEmailVerified = false;
 
-    @Size(max = 10, message = "VerifyCode tối đa 10 ký tự")
+    @Size(max = 10, message = "Confirmation code can have up to 10 characters")
     @Column(name = "VerifyCode", nullable = true, length = 10)
     private String verifyCode;
 
-    @Size(max = 100, message = "ResetToken tối đa 100 ký tự")
+    @Size(max = 100, message = "Reset code can have up to 100 characters")
     @Column(name = "ResetToken", nullable = true, length = 100)
     private String resetToken;
 
     @Column(name = "ResetTokenExpiry", nullable = true)
     private LocalDateTime resetTokenExpiry;
 
-    @Column(name = "CreatedAt", nullable = false, insertable = false, updatable = false)
-    private LocalDateTime createdAt;
+    @Column(name = "CreatedAt", nullable = false, updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     public AppUser() {}
 

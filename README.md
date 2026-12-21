@@ -28,7 +28,7 @@ Hai quy trình nghiệp vụ chính:
 | Nghiệp vụ        | EJB 4 (Stateless session bean), CDI                              |
 | Truy cập dữ liệu | JPA 3.2 (EclipseLink), Bean Validation                           |
 | Giao diện        | Jakarta Faces 4.1 (XHTML), CSS thuần                             |
-| Cơ sở dữ liệu    | Microsoft SQL Server (40 bảng, index, ràng buộc, dữ liệu mẫu)    |
+| Cơ sở dữ liệu    | Microsoft SQL Server (41 bảng, index, ràng buộc, dữ liệu mẫu)    |
 | IDE / build      | NetBeans, Ant (Enterprise Application = EJB module + WAR module) |
 
 ---
@@ -54,7 +54,7 @@ Hai quy trình nghiệp vụ chính:
 | UC      | Chức năng                                | Ghi chú                                                                                     |
 | ------- | ---------------------------------------- | ------------------------------------------------------------------------------------------- |
 | UC01    | Đăng ký, xác nhận email                  | Mật khẩu mạnh, mã xác nhận 6 số                                                             |
-| UC02    | Đăng nhập, phân quyền, quên mật khẩu     | Chặn truy cập theo vai trò và ma trận quyền, khóa sau 5 lần sai, đổi mã phiên khi đăng nhập |
+| UC02    | Đăng nhập, phân quyền, quên mật khẩu     | Chặn truy cập theo vai trò và ma trận quyền, khóa sau 5 lần sai, đổi mã phiên khi đăng nhập, duy trì đăng nhập 30 ngày |
 | UC03    | Tài khoản và quyền truy cập              | CRUD người dùng, khóa/mở khóa, hồ sơ cá nhân, ma trận phân quyền, nhật ký hệ thống          |
 | UC04    | Hồ sơ sinh viên                          | Tạo/sửa/xóa, thẻ sinh viên QR, thống kê, xuất CSV                                           |
 | UC05-07 | Banner, FAQ, Tin tức và trang giới thiệu | Một bảng `ContentItem`, nháp/xuất bản, song ngữ Việt - Anh                                  |
@@ -119,7 +119,7 @@ Hai quy trình nghiệp vụ chính:
 
 ## 4. Cơ sở dữ liệu (class diagram)
 
-CSDL `cp2596g07_g06_symphony` gồm **40 bảng** theo Form 6, chia 7 nhóm. Ngoài Form 6 có thêm các cột cho thi thích ứng: `Question.IrtA/IrtB/IrtC`, `Exam.IsAdaptive/MinItems/MaxItems/TargetSE/Estimator`, `ExamApplication.Theta/ThetaSE`, `ExamAnswer.SortOrder/ThetaAfter`.
+CSDL `cp2596g07_g06_symphony` gồm **41 bảng** (40 bảng theo Form 6 và `LoginToken` cho chức năng duy trì đăng nhập), chia 7 nhóm. Ngoài Form 6 có thêm các cột cho thi thích ứng: `Question.IrtA/IrtB/IrtC`, `Exam.IsAdaptive/MinItems/MaxItems/TargetSE/Estimator`, `ExamApplication.Theta/ThetaSE`, `ExamAnswer.SortOrder/ThetaAfter`.
 
 Mỗi sơ đồ chỉ liệt kê khóa chính (PK), khóa ngoại (FK) và các cột trạng thái chính. `||--o{` là quan hệ 1 - nhiều bắt buộc, `|o--o{` là khóa ngoại cho phép rỗng, `||--o|` là quan hệ 1 - 1.
 
@@ -512,7 +512,7 @@ flowchart LR
 | Điều khiển     | `mypack.mbeans`                              | Managed bean (`@Named`): nhận thao tác, kiểm tra nghiệp vụ, gọi facade           |
 | Lọc và servlet | `mypack.filter`, `mypack.servlet`            | Kiểm soát truy cập; tải tệp, xuất CSV, xuất iCal                                 |
 | Nghiệp vụ      | `mypack.sbeans`, `mypack.util`               | Facade `@Stateless` (CRUD, tìm kiếm, kiểm tra tham chiếu khi xóa) và các dịch vụ |
-| Dữ liệu        | `mypack.ebeans`                              | 40 entity JPA tương ứng 40 bảng                                                  |
+| Dữ liệu        | `mypack.ebeans`                              | 41 entity JPA tương ứng 41 bảng                                                  |
 | Cấu hình       | `persistence.xml`, `glassfish-resources.xml` | Persistence unit `SymphonyPU`, JNDI `cp2596g07_g06_datasource`                   |
 
 ### 5.3 Quy trình thi
@@ -550,7 +550,9 @@ Symphony/
 ├── README.md                       Tài liệu này
 ├── HUONG_DAN_CAI_DAT.md            Hướng dẫn cài đặt và tài khoản mẫu
 ├── database/
-│   └── symphony_db.sql             Tạo CSDL, bảng, index, ràng buộc, dữ liệu mẫu (một file duy nhất)
+│   ├── symphony_db.sql             Bản dùng chung: CSDL, bảng, index, ràng buộc và đầy đủ dữ liệu ban đầu
+│   └── symphony_db_goc.sql         Bản gốc đầu tiên, chỉ để xem lại, không cần chạy
+├── sample_files/                   Tệp mẫu để thử chức năng tải lên (đọc DOC_TRUOC.txt)
 ├── Symphony-ejb/
 │   └── src/
 │       ├── conf/                   persistence.xml, glassfish-resources.xml
@@ -582,6 +584,22 @@ Khu vực `staff/` dùng chung cho Admin và Advisor.
 ---
 
 ## 6. Bắt đầu nhanh
+
+**Tạo cơ sở dữ liệu**
+
+1. Nếu máy đã có CSDL `cp2596g07_g06_symphony` cũ thì đổi tên hoặc xóa trước (file SQL không ghi đè lên CSDL đã có bảng).
+2. Chạy `database/symphony_db.sql` một lần trong SQL Server Management Studio. Không cần chạy thêm file nào khác.
+3. Ngày tháng được tính từ ngày chạy file, nên kỳ thi, lớp học và hạn nộp luôn còn hiệu lực.
+
+**Tài khoản mẫu** (mật khẩu chung `Symphony@123`)
+
+| Vai trò | Tài khoản | Ghi chú |
+| ------- | --------- | ------- |
+| Admin | `admin1@symphony.edu.vn` | `admin1`, `admin2` |
+| Advisor | `advisor6@symphony.edu.vn` | `advisor3` đến `advisor7`, mỗi người một chi nhánh; advisor6 thuộc Cần Thơ |
+| Faculty | `faculty8@symphony.edu.vn` | `faculty8` đến `faculty19`; faculty8 dạy Java, faculty10 dạy SQL Server |
+| Student | `student60@symphony.edu.vn` | `student20` đến `student139`; student60 đang học lớp C17, student20 đã có chứng chỉ, student139 chưa đăng ký gì |
+
 
 Xem **[HUONG_DAN_CAI_DAT.md](HUONG_DAN_CAI_DAT.md)** để cài đặt, chạy dự án và dùng các tài khoản mẫu.
 

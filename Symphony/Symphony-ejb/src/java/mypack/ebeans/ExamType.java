@@ -24,26 +24,26 @@ public class ExamType implements Serializable {
     @Column(name = "ExamTypeID")
     private Integer examTypeID;
 
-    @NotBlank(message = "TypeName không được để trống")
-    @Size(max = 20, message = "TypeName tối đa 20 ký tự")
+    @NotBlank(message = "Type name is required")
+    @Size(max = 20, message = "Type name can have up to 20 characters")
     @Column(name = "TypeName", nullable = false, length = 20)
     private String typeName;
 
-    @NotNull(message = "DurationMinutes không được để trống")
-    @Min(value = 1, message = "DurationMinutes phải từ 1 trở lên")
+    @NotNull(message = "Duration (minutes) is required")
+    @Min(value = 1, message = "Duration (minutes) must be at least 1")
     @Column(name = "DurationMinutes", nullable = false)
     private Integer durationMinutes;
 
-    @NotNull(message = "MaxScore không được để trống")
-    @DecimalMin(value = "1", inclusive = true, message = "MaxScore không hợp lệ")
+    @NotNull(message = "Maximum score is required")
+    @DecimalMin(value = "1", inclusive = true, message = "Maximum score is not valid")
     @Column(name = "MaxScore", nullable = false)
     private BigDecimal maxScore;
 
-    @DecimalMin(value = "0", inclusive = true, message = "PassMark không hợp lệ")
+    @DecimalMin(value = "0", inclusive = true, message = "Passing score is not valid")
     @Column(name = "PassMark", nullable = true)
     private BigDecimal passMark;
 
-    @DecimalMin(value = "0", inclusive = true, message = "ExamFee không hợp lệ")
+    @DecimalMin(value = "0", inclusive = true, message = "Exam fee is not valid")
     @Column(name = "ExamFee", nullable = false)
     private BigDecimal examFee = new BigDecimal("0");
 

@@ -24,19 +24,19 @@ public class Payment implements Serializable {
     @Column(name = "PaymentID")
     private Integer paymentID;
 
-    @NotNull(message = "Vui lòng chọn student")
+    @NotNull(message = "Please select: student")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "StudentID", nullable = false)
     private Student student;
 
-    @NotNull(message = "Vui lòng chọn branch")
+    @NotNull(message = "Please select: branch")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "BranchID", nullable = false)
     private Branch branch;
 
-    @NotBlank(message = "FeeType không được để trống")
-    @Size(max = 12, message = "FeeType tối đa 12 ký tự")
-    @Pattern(regexp = "^(ExamFee|Tuition|LabPackage)$", message = "FeeType không hợp lệ")
+    @NotBlank(message = "Fee type is required")
+    @Size(max = 12, message = "Fee type can have up to 12 characters")
+    @Pattern(regexp = "^(ExamFee|Tuition|LabPackage)$", message = "Fee type is not valid")
     @Column(name = "FeeType", nullable = false, length = 12)
     private String feeType;
 
@@ -48,40 +48,40 @@ public class Payment implements Serializable {
     @JoinColumn(name = "EnrollmentID", nullable = true)
     private Enrollment enrollment;
 
-    @NotNull(message = "Amount không được để trống")
-    @DecimalMin(value = "0", inclusive = false, message = "Amount không hợp lệ")
+    @NotNull(message = "Amount is required")
+    @DecimalMin(value = "0", inclusive = false, message = "Amount is not valid")
     @Column(name = "Amount", nullable = false)
     private BigDecimal amount;
 
-    @NotBlank(message = "Method không được để trống")
-    @Size(max = 10, message = "Method tối đa 10 ký tự")
-    @Pattern(regexp = "^(Cash|DD|Cheque)$", message = "Method không hợp lệ")
+    @NotBlank(message = "Payment method is required")
+    @Size(max = 10, message = "Payment method can have up to 10 characters")
+    @Pattern(regexp = "^(Cash|DD|Cheque)$", message = "Payment method is not valid")
     @Column(name = "Method", nullable = false, length = 10)
     private String method;
 
-    @Size(max = 50, message = "ReferenceNo tối đa 50 ký tự")
+    @Size(max = 50, message = "Reference number can have up to 50 characters")
     @Column(name = "ReferenceNo", nullable = true, length = 50)
     private String referenceNo;
 
-    @Size(max = 100, message = "BankName tối đa 100 ký tự")
+    @Size(max = 100, message = "Bank name can have up to 100 characters")
     @Column(name = "BankName", nullable = true, length = 100)
     private String bankName;
 
-    @Size(max = 255, message = "ProofUrl tối đa 255 ký tự")
+    @Size(max = 255, message = "Payment proof can have up to 255 characters")
     @Column(name = "ProofUrl", nullable = true, length = 255)
     private String proofUrl;
 
-    @Size(max = 10, message = "Status tối đa 10 ký tự")
-    @Pattern(regexp = "^(Pending|Confirmed|Rejected)$", message = "Status không hợp lệ")
+    @Size(max = 10, message = "Status can have up to 10 characters")
+    @Pattern(regexp = "^(Pending|Confirmed|Rejected)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 10)
     private String status = "Pending";
 
-    @Size(max = 255, message = "RejectReason tối đa 255 ký tự")
+    @Size(max = 255, message = "Rejection reason can have up to 255 characters")
     @Column(name = "RejectReason", nullable = true, length = 255)
     private String rejectReason;
 
-    @Column(name = "SubmittedAt", nullable = false, insertable = false, updatable = false)
-    private LocalDateTime submittedAt;
+    @Column(name = "SubmittedAt", nullable = false, updatable = false)
+    private LocalDateTime submittedAt = LocalDateTime.now();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ConfirmedBy", nullable = true)
@@ -90,7 +90,7 @@ public class Payment implements Serializable {
     @Column(name = "ConfirmedAt", nullable = true)
     private LocalDateTime confirmedAt;
 
-    @Size(max = 30, message = "ReceiptNo tối đa 30 ký tự")
+    @Size(max = 30, message = "Receipt number can have up to 30 characters")
     @Column(name = "ReceiptNo", nullable = true, length = 30)
     private String receiptNo;
 

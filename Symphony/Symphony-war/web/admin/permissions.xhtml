@@ -2,11 +2,11 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Permission Matrix</h1>
-<h:form styleClass="card"><h:selectOneMenu value="#{permMB.role}" onchange="submit()" valueChangeListener="#{permMB.roleChanged}" style="max-width:240px"><f:selectItems value="#{permMB.roles}"/></h:selectOneMenu>
-<h:dataTable value="#{permMB.rows}" var="p" styleClass="t"><h:column><f:facet name="header">function capability</f:facet><strong>#{permMB.functionName(p.functionCode)}</strong></h:column>
-<h:column><f:facet name="header">View</f:facet><h:selectBooleanCheckbox value="#{p.canView}"/></h:column><h:column><f:facet name="header">Create</f:facet><h:selectBooleanCheckbox value="#{p.canCreate}"/></h:column>
-<h:column><f:facet name="header">Edit</f:facet><h:selectBooleanCheckbox value="#{p.canUpdate}"/></h:column><h:column><f:facet name="header">Delete</f:facet><h:selectBooleanCheckbox value="#{p.canDelete}"/></h:column>
-<h:column><f:facet name="header">only data materials branch</f:facet><h:selectBooleanCheckbox value="#{p.branchScoped}"/></h:column></h:dataTable><br/>
-<h:commandButton value="Save ma matrix" action="#{permMB.save}" styleClass="btn"/></h:form>
+<h1>#{langMB.tr('Permission matrix')}</h1>
+<h:form styleClass="card"><h:selectOneMenu value="#{permMB.role}" onchange="submit()" valueChangeListener="#{permMB.roleChanged}" style="max-width:240px"><f:selectItems value="#{permMB.roles}" var="o" itemValue="#{o}" itemLabel="#{langMB.code(o)}"/></h:selectOneMenu>
+<h:dataTable value="#{permMB.rows}" var="p" styleClass="t"><h:column><f:facet name="header">#{langMB.tr('Function')}</f:facet><strong>#{permMB.functionName(p.functionCode)}</strong></h:column>
+<h:column><f:facet name="header">#{langMB.tr('View')}</f:facet><h:selectBooleanCheckbox value="#{p.canView}"/></h:column><h:column><f:facet name="header">#{langMB.tr('Create')}</f:facet><h:selectBooleanCheckbox value="#{p.canCreate}"/></h:column>
+<h:column><f:facet name="header">#{langMB.tr('Edit')}</f:facet><h:selectBooleanCheckbox value="#{p.canUpdate}"/></h:column><h:column><f:facet name="header">#{langMB.tr('Delete')}</f:facet><h:selectBooleanCheckbox value="#{p.canDelete}"/></h:column>
+<h:column><f:facet name="header">#{langMB.tr('Own branch data only')}</f:facet><h:selectBooleanCheckbox value="#{p.branchScoped}"/></h:column></h:dataTable><br/>
+<h:commandButton value="#{langMB.tr('Save matrix')}" action="#{permMB.save}" styleClass="btn"/></h:form>
 </ui:define></ui:composition></html>

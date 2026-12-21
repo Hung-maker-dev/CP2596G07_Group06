@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -31,6 +32,7 @@ public class ExamTakeMB implements Serializable {
     @EJB private StudentFacade students;
     @EJB private ExamApplicationFacade apps;
     @EJB private ExamAnswerFacade answers;
+    @EJB private ExamResultFacade results;
     @EJB private ExamPaperQuestionFacade paperQs;
     @EJB private QuestionFacade questions;
     @EJB private QuestionOptionFacade options;
@@ -40,6 +42,7 @@ public class ExamTakeMB implements Serializable {
     private ExamApplication app;
     private Question current;
     private Integer choice;
+    private Integer[] picked = new Integer[0];
     private int number;
     private void msg(boolean ok, String m) { FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(ok ? FacesMessage.SEVERITY_INFO : FacesMessage.SEVERITY_ERROR, m, null)); }
 
@@ -48,13 +51,14 @@ public class ExamTakeMB implements Serializable {
         Student s = me(); if (s == null) return List.of();
         return apps.findBy("student", s).stream().filter(a -> "Accepted".equals(a.getStatus()) && "Online".equals(a.getExam().getMode())).toList();
     }
-    public boolean canStart(ExamApplication a) { return a.getSubmittedAt() == null && "Open".equals(a.getExam().getStatus()); }
+    public boolean canStart(ExamApplication a) { return a.getSubmittedAt() == null && "Open".equals(a.getExam().getStatus()) && results.findBy("application", a).isEmpty(); }
 
     public String start(ExamApplication a) {
         ExamApplication x = apps.find(a.getApplicationID()); Student s = me();
-        if (s == null || !x.getStudent().equals(s) || !"Accepted".equals(x.getStatus())) { msg(false, "You Not Has permission Exam Assignment This"); return null; }
-        if (x.getSubmittedAt() != null) { msg(false, "You Submitted Exam This"); return null; }
-        if (!"Open".equals(x.getExam().getStatus())) { msg(false, "Exam No Open or Completed Close"); return null; }
+        if (s == null || !x.getStudent().equals(s) || !"Accepted".equals(x.getStatus())) { msg(false, Lang.t("You are not allowed to take this exam")); return null; }
+        if (x.getSubmittedAt() != null) { msg(false, Lang.t("You have already submitted this exam")); return null; }
+        if (!results.findBy("application", x).isEmpty()) { msg(false, Lang.t("This exam already has a result.")); return null; }
+        if (!"Open".equals(x.getExam().getStatus())) { msg(false, Lang.t("The exam is not open yet or is closed")); return null; }
         if (x.getStartedAt() == null) { x.setStartedAt(LocalDateTime.now()); x = apps.edit(x); }
         app = x; return next();
     }
@@ -68,7 +72,7 @@ public class ExamTakeMB implements Serializable {
     private List<ExamPaperQuestion> paper() { return paperQs.findBy("paperID", app.getExam().getPaper().getPaperID()); }
 
     private String next() {
-        if (LocalDateTime.now().isAfter(deadline())) { msg(false, "Completed information Time ism Assignment"); return finish(); }
+        if (LocalDateTime.now().isAfter(deadline())) { msg(false, Lang.t("The exam time is over")); return finish(); }
         List<ExamAnswer> g = given(); Exam ex = app.getExam();
         Set<Integer> used = g.stream().map(ExamAnswer::getQuestionID).collect(Collectors.toSet());
         List<ExamPaperQuestion> left = paper().stream().filter(p -> !used.contains(p.getQuestionID())).sorted(Comparator.comparing(ExamPaperQuestion::getSortOrder)).toList();
@@ -78,7 +82,7 @@ public class ExamTakeMB implements Serializable {
             List<AdaptiveEngine.Item> pool = left.stream().map(p -> item(questions.find(p.getQuestionID()))).toList();
             current = questions.find(AdaptiveEngine.next(theta(), pool).id());
         } else current = questions.find(left.get(0).getQuestionID());
-        choice = null; number = g.size() + 1; return null;
+        choice = null; picked = new Integer[0]; number = g.size() + 1; return null;
     }
 
     public List<QuestionOption> getChoices() {
@@ -87,17 +91,20 @@ public class ExamTakeMB implements Serializable {
 
     public String submit() {
         if (current == null) return null;
-        if (choice == null) { msg(false, "Please Select One answer case"); return null; }
-        if (LocalDateTime.now().isAfter(deadline())) { msg(false, "Completed information Time ism Assignment"); return finish(); }
-        QuestionOption sel = getChoices().stream().filter(o -> o.getOptionID().equals(choice)).findFirst().orElse(null);
-        if (sel == null) { msg(false, "Answer case Invalid"); return null; }
-        boolean ok = Boolean.TRUE.equals(sel.getIsCorrect()); Integer qid = current.getQuestionID();
+        Set<Integer> chosen = new TreeSet<>();
+        if (isMulti()) { if (picked != null) chosen.addAll(Arrays.asList(picked)); } else if (choice != null) chosen.add(choice);
+        if (chosen.isEmpty()) { msg(false, Lang.t("Please choose an answer")); return null; }
+        if (LocalDateTime.now().isAfter(deadline())) { msg(false, Lang.t("The exam time is over")); return finish(); }
+        List<QuestionOption> all = getChoices();
+        if (!all.stream().map(QuestionOption::getOptionID).collect(Collectors.toSet()).containsAll(chosen)) { msg(false, Lang.t("The answer is not valid")); return null; }
+        boolean ok = all.stream().filter(o -> Boolean.TRUE.equals(o.getIsCorrect())).map(QuestionOption::getOptionID).collect(Collectors.toSet()).equals(chosen);   // every correct option and no other
+        Integer qid = current.getQuestionID();
         BigDecimal mark = ok ? paper().stream().filter(p -> p.getQuestionID().equals(qid)).findFirst().get().getMark() : BigDecimal.ZERO;
         List<AdaptiveEngine.Response> rs = new ArrayList<>();
         for (ExamAnswer a : given()) rs.add(new AdaptiveEngine.Response(item(questions.find(a.getQuestionID())), Boolean.TRUE.equals(a.getIsCorrect())));
         rs.add(new AdaptiveEngine.Response(item(current), ok));
         AdaptiveEngine.Estimate e = AdaptiveEngine.estimate(rs, app.getExam().getEstimator());
-        ExamAnswer ea = new ExamAnswer(); ea.setApplicationID(app.getApplicationID()); ea.setQuestionID(qid); ea.setSelectedOptionIds(String.valueOf(choice));
+        ExamAnswer ea = new ExamAnswer(); ea.setApplicationID(app.getApplicationID()); ea.setQuestionID(qid); ea.setSelectedOptionIds(chosen.stream().map(String::valueOf).collect(Collectors.joining(",")));
         ea.setIsCorrect(ok); ea.setMarkAwarded(mark); ea.setSortOrder(rs.size()); ea.setThetaAfter(BigDecimal.valueOf(e.theta()).setScale(6, RoundingMode.HALF_UP));
         answers.create(ea);
         app.setTheta(ea.getThetaAfter()); app.setThetaSE(BigDecimal.valueOf(Math.min(e.se(), 99.0)).setScale(6, RoundingMode.HALF_UP)); app = apps.edit(app);
@@ -121,10 +128,12 @@ public class ExamTakeMB implements Serializable {
         submissionWorkflow.submit(app.getApplicationID(), sc, suggestedLevel, passed);
         boolean entranceOnline = "Online".equals(ex.getMode()) && "Entrance".equals(ex.getExamType().getTypeName());
         current = null; app = null;
-        msg(true, entranceOnline ? "Submitted Assignment. Score and Recommended Level Completed ready filter in item Enrollment."
-                : "Submitted Assignment. Results will display display khi is publish information.");
+        msg(true, entranceOnline ? Lang.t("Exam submitted. Your score and recommended level are ready in Enrollment.")
+                : Lang.t("Exam submitted. Your result will appear when it is published."));
         return null;
     }
+    public boolean isMulti() { return current != null && "MultiChoice".equals(current.getQuestionType()); }
+    public Integer[] getPicked() { return picked; } public void setPicked(Integer[] p) { picked = p; }
     public Question getCurrent() { return current; }
     public int getNumber() { return number; }
     public Integer getChoice() { return choice; } public void setChoice(Integer c) { choice = c; }

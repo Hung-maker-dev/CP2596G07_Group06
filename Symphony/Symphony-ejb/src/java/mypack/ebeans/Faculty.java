@@ -24,17 +24,17 @@ public class Faculty implements Serializable {
     @Column(name = "FacultyID")
     private Integer facultyID;
 
-    @NotNull(message = "Vui lòng chọn user")
+    @NotNull(message = "Please select: user")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "UserID", nullable = false)
     private AppUser user;
 
-    @Size(max = 255, message = "Expertise tối đa 255 ký tự")
+    @Size(max = 255, message = "Expertise can have up to 255 characters")
     @Column(name = "Expertise", nullable = true, length = 255)
     private String expertise;
 
-    @Size(max = 10, message = "TeachingStatus tối đa 10 ký tự")
-    @Pattern(regexp = "^(Active|OnLeave|Inactive)$", message = "TeachingStatus không hợp lệ")
+    @Size(max = 10, message = "Teaching status can have up to 10 characters")
+    @Pattern(regexp = "^(Active|OnLeave|Inactive)$", message = "Teaching status is not valid")
     @Column(name = "TeachingStatus", nullable = false, length = 10)
     private String teachingStatus = "Active";
 

@@ -24,33 +24,33 @@ public class Question implements Serializable {
     @Column(name = "QuestionID")
     private Integer questionID;
 
-    @NotNull(message = "Vui lòng chọn subject")
+    @NotNull(message = "Please select: course")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "SubjectID", nullable = false)
     private Subject subject;
 
-    @Size(max = 100, message = "Topic tối đa 100 ký tự")
+    @Size(max = 100, message = "Topic can have up to 100 characters")
     @Column(name = "Topic", nullable = true, length = 100)
     private String topic;
 
-    @NotBlank(message = "QuestionType không được để trống")
-    @Size(max = 15, message = "QuestionType tối đa 15 ký tự")
-    @Pattern(regexp = "^(SingleChoice|MultiChoice|TrueFalse)$", message = "QuestionType không hợp lệ")
+    @NotBlank(message = "Question type is required")
+    @Size(max = 15, message = "Question type can have up to 15 characters")
+    @Pattern(regexp = "^(SingleChoice|MultiChoice|TrueFalse)$", message = "Question type is not valid")
     @Column(name = "QuestionType", nullable = false, length = 15)
     private String questionType;
 
-    @NotBlank(message = "Difficulty không được để trống")
-    @Size(max = 10, message = "Difficulty tối đa 10 ký tự")
-    @Pattern(regexp = "^(Easy|Medium|Hard)$", message = "Difficulty không hợp lệ")
+    @NotBlank(message = "Difficulty is required")
+    @Size(max = 10, message = "Difficulty can have up to 10 characters")
+    @Pattern(regexp = "^(Easy|Medium|Hard)$", message = "Difficulty is not valid")
     @Column(name = "Difficulty", nullable = false, length = 10)
     private String difficulty;
 
-    @NotBlank(message = "Content không được để trống")
+    @NotBlank(message = "Content is required")
     @Column(name = "Content", nullable = false)
     private String content;
 
-    @Size(max = 10, message = "Status tối đa 10 ký tự")
-    @Pattern(regexp = "^(Active|Inactive)$", message = "Status không hợp lệ")
+    @Size(max = 10, message = "Status can have up to 10 characters")
+    @Pattern(regexp = "^(Active|Inactive)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 10)
     private String status = "Active";
 
@@ -58,17 +58,17 @@ public class Question implements Serializable {
     @JoinColumn(name = "CreatedBy", nullable = true)
     private AppUser createdBy;
 
-    @DecimalMin(value = "0", inclusive = false, message = "IrtA không hợp lệ")
+    @DecimalMin(value = "0", inclusive = false, message = "IRT a is not valid")
     @Column(name = "IrtA", nullable = false)
     private BigDecimal irtA = new BigDecimal("1");
 
-    @DecimalMin(value = "-4", inclusive = true, message = "IrtB không hợp lệ")
-    @DecimalMax(value = "4", message = "IrtB tối đa 4")
+    @DecimalMin(value = "-4", inclusive = true, message = "IRT b is not valid")
+    @DecimalMax(value = "4", message = "IRT b can be at most 4")
     @Column(name = "IrtB", nullable = false)
     private BigDecimal irtB = new BigDecimal("0");
 
-    @DecimalMin(value = "0", inclusive = true, message = "IrtC không hợp lệ")
-    @DecimalMax(value = "0.5", message = "IrtC tối đa 0.5")
+    @DecimalMin(value = "0", inclusive = true, message = "IRT c is not valid")
+    @DecimalMax(value = "0.5", message = "IRT c can be at most 0.5")
     @Column(name = "IrtC", nullable = false)
     private BigDecimal irtC = new BigDecimal("0.25");
 

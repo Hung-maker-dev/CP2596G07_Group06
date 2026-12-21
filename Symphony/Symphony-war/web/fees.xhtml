@@ -2,8 +2,8 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Tuition and Fees</h1>
-<div class="card"><h3>Exam Fees</h3><h:dataTable value="#{feeMB.examTypes}" var="t" styleClass="t"><h:column><f:facet name="header">Exam Type</f:facet>#{t.typeName}</h:column><h:column><f:facet name="header">Fee (USD)</f:facet>#{t.examFee}</h:column></h:dataTable></div>
-<div class="card"><h3>Tuition by Level</h3><h:dataTable value="#{feeMB.levels}" var="l" styleClass="t"><h:column><f:facet name="header">Info</f:facet>#{l.subject.subjectName}</h:column><h:column><f:facet name="header">Level</f:facet>#{l.level}</h:column><h:column><f:facet name="header">Tuition (USD)</f:facet>#{l.tuitionFee}</h:column><h:column><f:facet name="header">Duration (month)</f:facet>#{l.durationMonths}</h:column></h:dataTable></div>
-<div class="card"><h3>Additional Lab Package</h3><p>Khi registration: <b>#{feeMB.labAtRegistration}</b> USD &#160;|&#160; Sau course: <b>#{feeMB.labAfterCourse}</b> USD</p></div>
+<h1>#{langMB.tr('Tuition and fees')}</h1>
+<div class="card"><h3>#{langMB.tr('Exam fee')}</h3><h:dataTable value="#{feeMB.examTypes}" var="t" styleClass="t"><h:column><f:facet name="header">#{langMB.tr('Exam type')}</f:facet>#{langMB.code(t.typeName)}</h:column><h:column><f:facet name="header">#{langMB.tr('Fee (USD)')}</f:facet>#{langMB.money(t.examFee)}</h:column></h:dataTable></div>
+<div class="card"><h3>#{langMB.tr('Tuition by level')}</h3><h:dataTable value="#{feeMB.levels}" var="l" styleClass="t"><h:column><f:facet name="header">#{langMB.tr('Course')}</f:facet><h:link outcome="/course" value="#{l.subject.subjectName}"><f:param name="id" value="#{l.subject.subjectID}"/></h:link></h:column><h:column><f:facet name="header">#{langMB.tr('Level')}</f:facet>#{langMB.code(l.level)}</h:column><h:column><f:facet name="header">#{langMB.tr('Tuition (USD)')}</f:facet>#{langMB.money(l.tuitionFee)}</h:column><h:column><f:facet name="header">#{langMB.tr('Duration (months)')}</f:facet>#{l.durationMonths}</h:column></h:dataTable></div>
+<div class="card"><h3>#{langMB.tr('Additional lab package')}</h3><p>#{langMB.tr('When registering:')} <b>#{langMB.money(feeMB.labAtRegistration)}</b> USD &#160;|&#160; #{langMB.tr('After the course:')} <b>#{langMB.money(feeMB.labAfterCourse)}</b> USD</p></div>
 </ui:define></ui:composition></html>

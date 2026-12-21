@@ -24,21 +24,21 @@ public class QuestionOption implements Serializable {
     @Column(name = "OptionID")
     private Integer optionID;
 
-    @NotNull(message = "Vui lòng chọn question")
+    @NotNull(message = "Please select: question")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "QuestionID", nullable = false)
     private Question question;
 
-    @NotBlank(message = "OptionText không được để trống")
-    @Size(max = 500, message = "OptionText tối đa 500 ký tự")
+    @NotBlank(message = "Answer text is required")
+    @Size(max = 500, message = "Answer text can have up to 500 characters")
     @Column(name = "OptionText", nullable = false, length = 500)
     private String optionText;
 
     @Column(name = "IsCorrect", nullable = false)
     private Boolean isCorrect = false;
 
-    @NotNull(message = "SortOrder không được để trống")
-    @Min(value = 1, message = "SortOrder phải từ 1 trở lên")
+    @NotNull(message = "Order is required")
+    @Min(value = 1, message = "Order must be at least 1")
     @Column(name = "SortOrder", nullable = false)
     private Integer sortOrder;
 

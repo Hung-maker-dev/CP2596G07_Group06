@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition>
+<!-- Questions of js/ui.js, with their texts in the language of the visitor -->
+<dialog id="ask" class="ask" aria-labelledby="askTitle"
+  data-delete="#{langMB.tr('Delete')}"
+  data-final="#{langMB.tr('You cannot undo this.')}"
+  data-keep="#{langMB.tr('No, keep it')}"
+  data-back="#{langMB.tr('Go back')}"
+  data-close="#{langMB.tr('Close')}"
+  data-error="#{langMB.tr('Error')}"
+  data-choose="#{langMB.tr('Choose a file')}"
+  data-nofile="#{langMB.tr('No file chosen')}"
+  data-size="#{langMB.tr('up to')}"
+  data-big="#{langMB.tr('This file is larger than')}"
+  data-show="#{langMB.tr('Show')}"
+  data-hide="#{langMB.tr('Hide')}"
+  data-leave="#{langMB.tr('Leave without saving?')}"
+  data-lost="#{langMB.tr('What you typed on this page will be lost.')}"
+  data-leaveyes="#{langMB.tr('Leave the page')}"
+  data-stay="#{langMB.tr('Keep editing')}"
+  data-ending="#{langMB.tr('You will be logged out soon')}"
+  data-endingnote="#{langMB.tr('For your safety, the session ends in 2 minutes without activity.')}"
+  data-stayin="#{langMB.tr('Stay logged in')}"
+  data-ended="#{langMB.tr('Your session has ended')}"
+  data-endednote="#{langMB.tr('Log in again to continue. Copy any text you still need from this page first.')}"
+  data-login="#{langMB.tr('Log in')}"
+  data-session="#{authMB.loggedIn ? session.maxInactiveInterval : 0}" data-ping="#{request.contextPath}/profile.xhtml">
+  <h2 id="askTitle"></h2><p class="ask-detail"></p><p class="ask-note"></p>
+  <div class="ask-actions"><button type="button" class="btn sec ask-no"></button><button type="button" class="btn ask-yes"></button></div>
+</dialog>
+</ui:composition></html>

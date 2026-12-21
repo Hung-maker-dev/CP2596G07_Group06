@@ -24,32 +24,32 @@ public class SubjectLevel implements Serializable {
     @Column(name = "SubjectLevelID")
     private Integer subjectLevelID;
 
-    @NotNull(message = "Vui lòng chọn subject")
+    @NotNull(message = "Please select: course")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "SubjectID", nullable = false)
     private Subject subject;
 
-    @NotBlank(message = "Level không được để trống")
-    @Size(max = 10, message = "Level tối đa 10 ký tự")
-    @Pattern(regexp = "^(Basic|Advanced)$", message = "Level không hợp lệ")
+    @NotBlank(message = "Level is required")
+    @Size(max = 10, message = "Level can have up to 10 characters")
+    @Pattern(regexp = "^(Basic|Advanced)$", message = "Level is not valid")
     @Column(name = "Level", nullable = false, length = 10)
     private String level;
 
-    @NotNull(message = "TuitionFee không được để trống")
-    @DecimalMin(value = "0", inclusive = false, message = "TuitionFee không hợp lệ")
+    @NotNull(message = "Tuition is required")
+    @DecimalMin(value = "0", inclusive = false, message = "Tuition is not valid")
     @Column(name = "TuitionFee", nullable = false)
     private BigDecimal tuitionFee;
 
-    @NotNull(message = "DurationMonths không được để trống")
-    @Min(value = 1, message = "DurationMonths phải từ 1 trở lên")
+    @NotNull(message = "Duration (months) is required")
+    @Min(value = 1, message = "Duration (months) must be at least 1")
     @Column(name = "DurationMonths", nullable = false)
     private Integer durationMonths;
 
-    @DecimalMin(value = "0", inclusive = true, message = "MinPlacementScore không hợp lệ")
+    @DecimalMin(value = "0", inclusive = true, message = "Minimum placement score is not valid")
     @Column(name = "MinPlacementScore", nullable = false)
     private BigDecimal minPlacementScore = new BigDecimal("0");
 
-    @NotNull(message = "EffectiveDate không được để trống")
+    @NotNull(message = "Effective date is required")
     @Column(name = "EffectiveDate", nullable = false)
     private LocalDate effectiveDate;
 

@@ -24,32 +24,32 @@ public class LearningMaterial implements Serializable {
     @Column(name = "MaterialID")
     private Integer materialID;
 
-    @NotNull(message = "Vui lòng chọn class")
+    @NotNull(message = "Please select: class")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ClassID", nullable = false)
     private Clazz clazz;
 
-    @NotBlank(message = "Title không được để trống")
-    @Size(max = 150, message = "Title tối đa 150 ký tự")
+    @NotBlank(message = "Title is required")
+    @Size(max = 150, message = "Title can have up to 150 characters")
     @Column(name = "Title", nullable = false, length = 150)
     private String title;
 
-    @Size(max = 100, message = "Topic tối đa 100 ký tự")
+    @Size(max = 100, message = "Topic can have up to 100 characters")
     @Column(name = "Topic", nullable = true, length = 100)
     private String topic;
 
-    @NotBlank(message = "FileUrl không được để trống")
-    @Size(max = 255, message = "FileUrl tối đa 255 ký tự")
+    @NotBlank(message = "File is required")
+    @Size(max = 255, message = "File can have up to 255 characters")
     @Column(name = "FileUrl", nullable = false, length = 255)
     private String fileUrl;
 
-    @NotNull(message = "Vui lòng chọn uploadedBy")
+    @NotNull(message = "Please select: uploader")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "UploadedBy", nullable = false)
     private Faculty uploadedBy;
 
-    @Column(name = "UploadedAt", nullable = false, insertable = false, updatable = false)
-    private LocalDateTime uploadedAt;
+    @Column(name = "UploadedAt", nullable = false, updatable = false)
+    private LocalDateTime uploadedAt = LocalDateTime.now();
 
     public LearningMaterial() {}
 

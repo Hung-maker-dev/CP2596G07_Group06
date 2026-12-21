@@ -24,12 +24,12 @@ public class Enrollment implements Serializable {
     @Column(name = "EnrollmentID")
     private Integer enrollmentID;
 
-    @NotNull(message = "Vui lòng chọn student")
+    @NotNull(message = "Please select: student")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "StudentID", nullable = false)
     private Student student;
 
-    @NotNull(message = "Vui lòng chọn class")
+    @NotNull(message = "Please select: class")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ClassID", nullable = false)
     private Clazz clazz;
@@ -38,20 +38,20 @@ public class Enrollment implements Serializable {
     @JoinColumn(name = "ApplicationID", nullable = true)
     private ExamApplication application;
 
-    @NotNull(message = "TuitionFee không được để trống")
-    @DecimalMin(value = "0", inclusive = false, message = "TuitionFee không hợp lệ")
+    @NotNull(message = "Tuition is required")
+    @DecimalMin(value = "0", inclusive = false, message = "Tuition is not valid")
     @Column(name = "TuitionFee", nullable = false)
     private BigDecimal tuitionFee;
 
-    @Size(max = 10, message = "Status tối đa 10 ký tự")
-    @Pattern(regexp = "^(Reserved|Enrolled|Cancelled|Completed)$", message = "Status không hợp lệ")
+    @Size(max = 10, message = "Status can have up to 10 characters")
+    @Pattern(regexp = "^(Reserved|Enrolled|Cancelled|Completed)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 10)
     private String status = "Reserved";
 
-    @Column(name = "ReservedAt", nullable = false, insertable = false, updatable = false)
-    private LocalDateTime reservedAt;
+    @Column(name = "ReservedAt", nullable = false)
+    private LocalDateTime reservedAt = LocalDateTime.now();
 
-    @NotNull(message = "PaymentDeadline không được để trống")
+    @NotNull(message = "Payment due date is required")
     @Column(name = "PaymentDeadline", nullable = false)
     private LocalDateTime paymentDeadline;
 
@@ -62,19 +62,19 @@ public class Enrollment implements Serializable {
     @Column(name = "EnrolledAt", nullable = true)
     private LocalDateTime enrolledAt;
 
-    @Size(max = 30, message = "CertificateCode tối đa 30 ký tự")
+    @Size(max = 30, message = "Certificate code can have up to 30 characters")
     @Column(name = "CertificateCode", nullable = true, length = 30)
     private String certificateCode;
 
-    @Size(max = 10, message = "CertificateStatus tối đa 10 ký tự")
-    @Pattern(regexp = "^(Valid|Revoked)$", message = "CertificateStatus không hợp lệ")
+    @Size(max = 10, message = "Certificate status can have up to 10 characters")
+    @Pattern(regexp = "^(Valid|Revoked)$", message = "Certificate status is not valid")
     @Column(name = "CertificateStatus", nullable = true, length = 10)
     private String certificateStatus;
 
     @Column(name = "CertificateIssuedAt", nullable = true)
     private LocalDate certificateIssuedAt;
 
-    @Size(max = 255, message = "CertificateRevokeReason tối đa 255 ký tự")
+    @Size(max = 255, message = "Reason for revoking can have up to 255 characters")
     @Column(name = "CertificateRevokeReason", nullable = true, length = 255)
     private String certificateRevokeReason;
 
@@ -93,6 +93,7 @@ public class Enrollment implements Serializable {
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     public LocalDateTime getReservedAt() { return reservedAt; }
+    public void setReservedAt(LocalDateTime reservedAt) { this.reservedAt = reservedAt; }
     public LocalDateTime getPaymentDeadline() { return paymentDeadline; }
     public void setPaymentDeadline(LocalDateTime paymentDeadline) { this.paymentDeadline = paymentDeadline; }
     public AppUser getConfirmedBy() { return confirmedBy; }

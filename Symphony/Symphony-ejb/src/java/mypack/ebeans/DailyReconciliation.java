@@ -24,35 +24,35 @@ public class DailyReconciliation implements Serializable {
     @Column(name = "ReconID")
     private Integer reconID;
 
-    @NotNull(message = "Vui lòng chọn branch")
+    @NotNull(message = "Please select: branch")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "BranchID", nullable = false)
     private Branch branch;
 
-    @NotNull(message = "ReconDate không được để trống")
+    @NotNull(message = "Reconciliation date is required")
     @Column(name = "ReconDate", nullable = false)
     private LocalDate reconDate;
 
-    @NotNull(message = "SystemTotal không được để trống")
-    @DecimalMin(value = "0", inclusive = true, message = "SystemTotal không hợp lệ")
+    @NotNull(message = "System total is required")
+    @DecimalMin(value = "0", inclusive = true, message = "System total is not valid")
     @Column(name = "SystemTotal", nullable = false)
     private BigDecimal systemTotal;
 
-    @NotNull(message = "ActualCashTotal không được để trống")
-    @DecimalMin(value = "0", inclusive = true, message = "ActualCashTotal không hợp lệ")
+    @NotNull(message = "Actual cash is required")
+    @DecimalMin(value = "0", inclusive = true, message = "Actual cash is not valid")
     @Column(name = "ActualCashTotal", nullable = false)
     private BigDecimal actualCashTotal;
 
-    @NotNull(message = "ActualBankTotal không được để trống")
-    @DecimalMin(value = "0", inclusive = true, message = "ActualBankTotal không hợp lệ")
+    @NotNull(message = "Actual bank amount is required")
+    @DecimalMin(value = "0", inclusive = true, message = "Actual bank amount is not valid")
     @Column(name = "ActualBankTotal", nullable = false)
     private BigDecimal actualBankTotal;
 
-    @NotNull(message = "Difference không được để trống")
+    @NotNull(message = "Difference is required")
     @Column(name = "Difference", nullable = false)
     private BigDecimal difference;
 
-    @Size(max = 255, message = "Note tối đa 255 ký tự")
+    @Size(max = 255, message = "Note can have up to 255 characters")
     @Column(name = "Note", nullable = true, length = 255)
     private String note;
 

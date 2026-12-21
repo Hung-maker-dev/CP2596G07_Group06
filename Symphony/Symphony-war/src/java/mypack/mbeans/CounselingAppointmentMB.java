@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
@@ -28,6 +29,7 @@ public class CounselingAppointmentMB extends CrudBase<CounselingAppointment> {
     @Override protected CounselingAppointment create() { return new CounselingAppointment(); }
     @Override protected Object idOf(CounselingAppointment t) { return t.getAppointmentID(); }
     @Override protected String idField() { return "appointmentID"; }
+    @Override protected Branch branchOf(CounselingAppointment t) { return t.getBranch(); }
     @Override protected String[] searchFields() { return new String[]{"status","counselingNote"}; }
 
     @Override public List<?> options(String key) {
@@ -37,11 +39,11 @@ public class CounselingAppointmentMB extends CrudBase<CounselingAppointment> {
     }
 
     @Override protected void beforeSave(CounselingAppointment a) {
-        if (!a.getEndTime().isAfter(a.getStartTime())) throw new IllegalArgumentException("Time End must After Time Start");
-        if (a.getAppointmentID() == null && a.getStartTime().isBefore(java.time.LocalDateTime.now())) throw new IllegalArgumentException("Not can Create Time Slot in Over past");
+        if (!a.getEndTime().isAfter(a.getStartTime())) throw new IllegalArgumentException(Lang.t("The end time must be after the start time"));
+        if (a.getAppointmentID() == null && a.getStartTime().isBefore(java.time.LocalDateTime.now())) throw new IllegalArgumentException(Lang.t("You cannot create a time slot in the past"));
     }
     @Override public String delete(CounselingAppointment a) {
-        if ("Booked".equals(a.getStatus())) { msg(false, "Not can Delete Schedule Completed Has Student book"); return null; }
+        if ("Booked".equals(a.getStatus())) { msg(false, Lang.t("A slot that a student has booked cannot be deleted")); return null; }
         return super.delete(a);
     }
 }

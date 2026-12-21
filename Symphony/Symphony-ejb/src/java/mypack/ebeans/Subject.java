@@ -24,17 +24,17 @@ public class Subject implements Serializable {
     @Column(name = "SubjectID")
     private Integer subjectID;
 
-    @NotBlank(message = "SubjectCode không được để trống")
-    @Size(max = 20, message = "SubjectCode tối đa 20 ký tự")
+    @NotBlank(message = "Course code is required")
+    @Size(max = 20, message = "Course code can have up to 20 characters")
     @Column(name = "SubjectCode", nullable = false, length = 20)
     private String subjectCode;
 
-    @NotBlank(message = "SubjectName không được để trống")
-    @Size(max = 150, message = "SubjectName tối đa 150 ký tự")
+    @NotBlank(message = "Course name is required")
+    @Size(max = 150, message = "Course name can have up to 150 characters")
     @Column(name = "SubjectName", nullable = false, length = 150)
     private String subjectName;
 
-    @Size(max = 50, message = "Category tối đa 50 ký tự")
+    @Size(max = 50, message = "Category can have up to 50 characters")
     @Column(name = "Category", nullable = true, length = 50)
     private String category;
 
@@ -47,8 +47,8 @@ public class Subject implements Serializable {
     @Column(name = "Roadmap", nullable = true)
     private String roadmap;
 
-    @Size(max = 10, message = "Status tối đa 10 ký tự")
-    @Pattern(regexp = "^(Draft|Published|Archived)$", message = "Status không hợp lệ")
+    @Size(max = 10, message = "Status can have up to 10 characters")
+    @Pattern(regexp = "^(Draft|Published|Archived)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 10)
     private String status = "Draft";
 

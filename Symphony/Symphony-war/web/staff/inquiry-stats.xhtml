@@ -2,8 +2,6 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Statistics request request advising advising</h1><div class="card"><b>total:</b> #{inquiryStatsMB.total} &#160; <b>rate fee convert complete candidate student:</b> #{inquiryStatsMB.rate}%</div>
-<div class="card"><h:dataTable value="#{inquiryStatsMB.byStatus}" var="r" styleClass="t"><h:column><f:facet name="header">Status</f:facet>#{r.key}</h:column><h:column><f:facet name="header">Quantity</f:facet>#{r.value}</h:column></h:dataTable></div>
-<div class="card"><h:dataTable value="#{inquiryStatsMB.byBranch}" var="r" styleClass="t"><h:column><f:facet name="header">Branch</f:facet>#{r.key}</h:column><h:column><f:facet name="header">Quantity</f:facet>#{r.value}</h:column></h:dataTable></div>
-<div class="card"><h:dataTable value="#{inquiryStatsMB.byMonth}" var="r" styleClass="t"><h:column><f:facet name="header">month</f:facet>#{r.key}</h:column><h:column><f:facet name="header">Quantity</f:facet>#{r.value}</h:column></h:dataTable></div>
+<h1>#{langMB.tr('Advising request statistics')}</h1><div class="card"><b>#{langMB.tr('Total:')}</b> #{inquiryStatsMB.total} &#160; <b>#{langMB.tr('Conversion rate to candidates:')}</b> #{inquiryStatsMB.rate}%</div>
+<ui:include src="/WEB-INF/charts.xhtml"><ui:param name="charts" value="#{inquiryStatsMB.charts}"/></ui:include>
 </ui:define></ui:composition></html>

@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -26,6 +27,8 @@ import mypack.util.*;
 @Named("timetableMB")
 @ViewScoped
 public class TimetableMB implements Serializable {
+    @Inject private AuthMB auth;
+    @Inject private AuditService audit;
     @EJB private ClazzFacade classes;
     @EJB private ClassSessionFacade sessions;
     @EJB private AttendanceFacade attendance;
@@ -46,16 +49,16 @@ public class TimetableMB implements Serializable {
     public void classChanged(jakarta.faces.event.ValueChangeEvent e) { cls = (Clazz) e.getNewValue(); room = cls == null ? null : cls.getRoom(); sel = null; }
 
     private String generate(boolean fromToday) {
-        if (cls == null || days.isEmpty() || start == null || end == null) { msg(false, "Please Select Class, All day in week and Time Learning"); return null; }
-        if (!end.isAfter(start)) { msg(false, "Time End must After Time Start"); return null; }
-        if (room != null && !getRooms().contains(room)) { msg(false, "Room Invalid or Not enough Capacity"); return null; }
+        if (cls == null || days.isEmpty() || start == null || end == null) { msg(false, Lang.t("Please select a class, the days of the week, and the class time")); return null; }
+        if (!end.isAfter(start)) { msg(false, Lang.t("The end time must be after the start time")); return null; }
+        if (room != null && !getRooms().contains(room)) { msg(false, Lang.t("The room is not valid or too small")); return null; }
         List<ClassSession> old = sessions.findBy("clazz", cls);
-        if (!fromToday && !old.isEmpty()) { msg(false, "Class Completed Has Timetable, information User \"Create again From Date mai\""); return null; }
+        if (!fromToday && !old.isEmpty()) { msg(false, Lang.t("The class already has a timetable, use \"Recreate from tomorrow\"")); return null; }
         LocalDate from = fromToday ? (LocalDate.now().plusDays(1).isAfter(cls.getStartDate()) ? LocalDate.now().plusDays(1) : cls.getStartDate()) : cls.getStartDate();
-        if (from.isAfter(cls.getEndDate())) { msg(false, "Class Completed information Time Learning"); return null; }
+        if (from.isAfter(cls.getEndDate())) { msg(false, Lang.t("The class period has ended")); return null; }
         List<LocalDate> dates = new ArrayList<>();
         for (LocalDate d = from; !d.isAfter(cls.getEndDate()); d = d.plusDays(1)) if (days.contains(d.getDayOfWeek().name())) dates.add(d);
-        if (dates.isEmpty() || dates.size() > 200) { msg(false, dates.isEmpty() ? "Not Has Date Learning which in range Time of Class" : "Over Multiple session Learning (Maximum 200)"); return null; }
+        if (dates.isEmpty() || dates.size() > 200) { msg(false, dates.isEmpty() ? Lang.t("There are no class days within the class period") : Lang.t("Too many class sessions (up to 200)")); return null; }
         Set<LocalDate> preservedDates = new HashSet<>();
         for (ClassSession s : old) {
             if ((fromToday && s.getSessionDate().isBefore(from)) || !attendance.findBy("session", s).isEmpty()) preservedDates.add(s.getSessionDate());
@@ -72,7 +75,7 @@ public class TimetableMB implements Serializable {
             conflicts.addAll(candidateConflicts);
         }
         if (assigned == null) {
-            if (conflicts.isEmpty()) msg(false, "Not Found Room information valid for Class This");
+            if (conflicts.isEmpty()) msg(false, Lang.t("No suitable room was found for this class"));
             else conflicts.stream().limit(5).forEach(m -> msg(false, m));
             return null;
         }
@@ -86,35 +89,37 @@ public class TimetableMB implements Serializable {
         int created = 0;
         for (LocalDate d : dates) {
             if (preservedDates.contains(d)) continue;
-            ClassSession s = new ClassSession(); s.setClazz(cls); s.setSessionDate(d); s.setStartTime(start); s.setEndTime(end); s.setFaculty(cls.getFaculty()); s.setRoom(room); s.setTopic("Session Learning " + (++n)); sessions.create(s); created++;
+            ClassSession s = new ClassSession(); s.setClazz(cls); s.setSessionDate(d); s.setStartTime(start); s.setEndTime(end); s.setFaculty(cls.getFaculty()); s.setRoom(room); s.setTopic("Session " + (++n)); sessions.create(s); created++;
         }
-        msg(true, "Completed Create " + created + " session New; hold again " + keep + " session Completed Has Attendance or Completed information ra"); return null;
+        audit.record(auth.getUser(), fromToday ? "RegenerateTimetable" : "CreateTimetable", cls, created + " sessions created, " + keep + " kept");
+        msg(true, Lang.t("Sessions created: ") + created + Lang.t(" ; kept ") + keep + Lang.t(" sessions that have attendance or have already taken place")); return null;
     }
     public String create() { return generate(false); }
     public String regenerate() { return generate(true); }
     public String deleteAll() {
-        if (cls == null || !cls.getStartDate().isAfter(LocalDate.now())) { msg(false, "Only Delete is Timetable of Class Not Started"); return null; }
+        if (cls == null || !cls.getStartDate().isAfter(LocalDate.now())) { msg(false, Lang.t("Only the timetable of a class that has not started can be deleted")); return null; }
         List<ClassSession> l = sessions.findBy("clazz", cls);
-        if (l.stream().anyMatch(s -> !attendance.findBy("session", s).isEmpty())) { msg(false, "Completed Has Data Attendance, Not can Delete"); return null; }
-        l.forEach(sessions::remove); msg(true, "Completed Delete Timetable of Class"); return null;
+        if (l.stream().anyMatch(s -> !attendance.findBy("session", s).isEmpty())) { msg(false, Lang.t("There is attendance data, so it cannot be deleted")); return null; }
+        l.forEach(sessions::remove); audit.record(auth.getUser(), "DeleteTimetable", cls, l.size() + " sessions deleted"); msg(true, Lang.t("The class timetable was deleted")); return null;
     }
     public String select(ClassSession s) { sel = s; newDate = s.getSessionDate(); newStart = s.getStartTime(); newEnd = s.getEndTime(); return null; }
     public String move() {
-        if (cls == null || sel == null || newDate == null || newStart == null || newEnd == null) { msg(false, "Please Select Class, session Learning and enter enough Date Time New"); return null; }
-        if (!newEnd.isAfter(newStart)) { msg(false, "Time End must After Time Start"); return null; }
-        if (newDate.isBefore(LocalDate.now()) || newDate.isBefore(cls.getStartDate()) || newDate.isAfter(cls.getEndDate())) { msg(false, "Date New must From information nay and information in Time of Class"); return null; }
+        if (cls == null || sel == null || newDate == null || newStart == null || newEnd == null) { msg(false, Lang.t("Please select a class and a session, and enter the new date and time")); return null; }
+        if (!newEnd.isAfter(newStart)) { msg(false, Lang.t("The end time must be after the start time")); return null; }
+        if (newDate.isBefore(LocalDate.now()) || newDate.isBefore(cls.getStartDate()) || newDate.isAfter(cls.getEndDate())) { msg(false, Lang.t("The new date must be today or later and within the class period")); return null; }
         ClassSession s = sessions.find(sel.getSessionID());
-        if (s == null || !s.getClazz().equals(cls) || "Cancelled".equals(s.getStatus())) { msg(false, "Session Learning Not information Class Currently Select or Completed is Cancel"); return null; }
-        if (!attendance.findBy("session", s).isEmpty()) { msg(false, "Session Learning Completed Attendance, Not can move"); return null; }
+        if (s == null || !s.getClazz().equals(cls) || "Cancelled".equals(s.getStatus())) { msg(false, Lang.t("The session is not in the selected class or was cancelled")); return null; }
+        if (!attendance.findBy("session", s).isEmpty()) { msg(false, Lang.t("Attendance has been taken for this session, so it cannot be moved")); return null; }
         List<String> cf = checker.conflicts(s.getSessionID(), cls.getClassID(), newDate, newStart, newEnd, s.getFaculty(), s.getRoom());
         if (!cf.isEmpty()) { cf.forEach(m -> msg(false, m)); return null; }
-        s.setSessionDate(newDate); s.setStartTime(newStart); s.setEndTime(newEnd); sessions.edit(s); sel = null; msg(true, "Completed move session Learning"); return null;
+        Map<String, String> before = AuditService.values(s);
+        s.setSessionDate(newDate); s.setStartTime(newStart); s.setEndTime(newEnd); sessions.edit(s); audit.logChange(auth.getUser(), "ClassSession", s.getSessionID(), before, AuditService.values(s)); sel = null; msg(true, Lang.t("Class session moved")); return null;
     }
     public String cancelSession() {
-        if (cls == null || sel == null) { msg(false, "Please Select Class and session Learning need Cancel"); return null; } ClassSession s = sessions.find(sel.getSessionID());
-        if (s == null || !s.getClazz().equals(cls) || "Cancelled".equals(s.getStatus())) { msg(false, "Session Learning Not information Class Currently Select or Completed is Cancel"); return null; }
-        if (!attendance.findBy("session", s).isEmpty()) { msg(false, "Session Learning Completed Attendance, Not can Cancel"); return null; }
-        s.setStatus("Cancelled"); sessions.edit(s); sel = null; msg(true, "Completed Cancel session Learning"); return null;
+        if (cls == null || sel == null) { msg(false, Lang.t("Please select the class and session to cancel")); return null; } ClassSession s = sessions.find(sel.getSessionID());
+        if (s == null || !s.getClazz().equals(cls) || "Cancelled".equals(s.getStatus())) { msg(false, Lang.t("The session is not in the selected class or was cancelled")); return null; }
+        if (!attendance.findBy("session", s).isEmpty()) { msg(false, Lang.t("Attendance has been taken for this session, so it cannot be cancelled")); return null; }
+        s.setStatus("Cancelled"); sessions.edit(s); audit.record(auth.getUser(), "Cancel", s, "Session on " + s.getSessionDate()); sel = null; msg(true, Lang.t("Class session cancelled")); return null;
     }
     public Clazz getCls() { return cls; } public void setCls(Clazz c) { cls = c; }
     public List<String> getDays() { return days; } public void setDays(List<String> d) { days = d; }

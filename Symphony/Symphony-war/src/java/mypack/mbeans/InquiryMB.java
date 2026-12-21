@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
@@ -27,7 +28,10 @@ public class InquiryMB extends CrudBase<Inquiry> {
     @Override protected Inquiry create() { return new Inquiry(); }
     @Override protected Object idOf(Inquiry t) { return t.getInquiryID(); }
     @Override protected String idField() { return "inquiryID"; }
+    @Override protected Branch branchOf(Inquiry t) { return t.getBranch(); }
     @Override protected String[] searchFields() { return new String[]{"fullName","email","status"}; }
+
+    @Override protected java.util.Comparator<Inquiry> order() { return waitingFirst(p -> "New".equals(p.getStatus()), Inquiry::getCreatedAt, Inquiry::getInquiryID); }
 
     @Override public List<?> options(String key) {
         if ("advisor".equals(key)) return advisorFacade.findBy("role", "Advisor");
@@ -39,16 +43,16 @@ public class InquiryMB extends CrudBase<Inquiry> {
     public String convert(Inquiry i) {
         try {
             Inquiry c = facade.find(i.getInquiryID());
-            if (c.getStudent() != null) { msg(false, "Request request This Completed is convert tAction candidate Student"); return null; }
+            if (c.getStudent() != null) { msg(false, Lang.t("This request has already been converted to a candidate")); return null; }
             String em = c.getEmail().trim().toLowerCase();
-            if (advisorFacade.existsBy("email", em, "userID", null)) { msg(false, "Email Completed Has Account"); return null; }
+            if (advisorFacade.existsBy("email", em, "userID", null)) { msg(false, Lang.t("This email already has an account")); return null; }
             String pw = "Symphony@" + String.format("%04d", new java.security.SecureRandom().nextInt(10000));
-            AppUser u = new AppUser(); u.setEmail(em); u.setFullName(c.getFullName()); u.setPhone(c.getPhone()); u.setRole("Student");
+            AppUser u = new AppUser(); u.setEmail(em); u.setFullName(c.getFullName()); u.setPhone(c.getPhone()); u.setRole("Student"); u.setBranch(c.getBranch());
             u.setPasswordHash(PasswordUtil.hash(pw)); u.setIsEmailVerified(true); advisorFacade.create(u);
             Student s = new Student(); s.setUser(u); s.setStudentCode("SV" + String.format("%06d", u.getUserID())); studentFacade.create(s);
-            c.setStudent(s); c.setStatus("Converted"); facade.edit(c);
-            msg(true, "Completed Create Profile candidate Student. Password information Time: " + pw);
-        } catch (Exception e) { Throwable t = e; while (t.getCause() != null) t = t.getCause(); msg(false, "Not can convert: " + t.getMessage()); }
+            c.setStudent(s); c.setStatus("Converted"); facade.edit(c); audit("Convert", c, "Student=" + s.getStudentCode());
+            msg(true, Lang.t("Candidate profile created. Temporary password: ") + pw);
+        } catch (Exception e) { Throwable t = e; while (t.getCause() != null) t = t.getCause(); msg(false, Lang.t("The conversion failed: ") + t.getMessage()); }
         reload(); return null;
     }
 }

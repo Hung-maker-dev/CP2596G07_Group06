@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>System Audit Log</h1>
-<h:form styleClass="card"><h:inputText value="#{auditMB.keyword}" style="max-width:320px"/> <h:commandButton value="Search" action="#{auditMB.reload}" styleClass="btn sec"/></h:form>
+<h1>#{langMB.tr('System audit log')}</h1>
+<h:form styleClass="card"><h:inputText value="#{auditMB.from}" type="date" title="#{langMB.tr('From date')}" converterMessage="#{langMB.tr('The from date must be yyyy-MM-dd')}" style="max-width:160px"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText>
+<h:inputText value="#{auditMB.to}" type="date" title="#{langMB.tr('To date')}" converterMessage="#{langMB.tr('The to date must be yyyy-MM-dd')}" style="max-width:160px"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText>
+<h:selectOneMenu value="#{auditMB.userId}" title="#{langMB.tr('User')}" style="max-width:220px"><f:selectItem itemLabel="#{langMB.tr('All users')}" itemValue="#{null}"/><f:selectItems value="#{auditMB.actors}" var="u" itemValue="#{u.userID}" itemLabel="#{u.fullName} (#{langMB.code(u.role)})"/></h:selectOneMenu>
+<h:selectOneMenu value="#{auditMB.action}" title="#{langMB.tr('Action')}" style="max-width:200px"><f:selectItem itemLabel="#{langMB.tr('All actions')}" itemValue=""/><f:selectItems value="#{auditMB.actions}" var="a" itemValue="#{a}" itemLabel="#{langMB.code(a)}"/></h:selectOneMenu>
+<h:inputText value="#{auditMB.keyword}" pt:placeholder="#{langMB.tr('Table or value')}" title="#{langMB.tr('Table or value')}" style="max-width:220px"/> <h:commandButton value="#{langMB.tr('Search')}" action="#{auditMB.reload}" styleClass="btn sec"/></h:form>
 <div class="card"><h:dataTable value="#{auditMB.list}" var="i" styleClass="t">
-<h:column><f:facet name="header">time session</f:facet>#{i.createdAt}</h:column><h:column><f:facet name="header">User</f:facet>#{i.user.fullName}</h:column>
-<h:column><f:facet name="header">Actions</f:facet>#{i.action}</h:column><h:column><f:facet name="header">table</f:facet>#{i.entityName}</h:column>
-<h:column><f:facet name="header">ID</f:facet>#{i.entityID}</h:column><h:column><f:facet name="header">price management</f:facet>#{i.newValue}</h:column></h:dataTable></div>
+<h:column><f:facet name="header">#{langMB.tr('Time')}</f:facet>#{langMB.time(i.createdAt)}</h:column><h:column><f:facet name="header">#{langMB.tr('User')}</f:facet>#{i.user.fullName}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Action')}</f:facet>#{langMB.code(i.action)}</h:column><h:column><f:facet name="header">#{langMB.tr('Table')}</f:facet>#{i.entityName}</h:column>
+<h:column><f:facet name="header">ID</f:facet>#{i.entityID}</h:column><h:column><f:facet name="header">#{langMB.tr('Old value')}</f:facet>#{i.oldValue}</h:column><h:column><f:facet name="header">#{langMB.tr('New value')}</f:facet>#{i.newValue}</h:column></h:dataTable></div>
 </ui:define></ui:composition></html>

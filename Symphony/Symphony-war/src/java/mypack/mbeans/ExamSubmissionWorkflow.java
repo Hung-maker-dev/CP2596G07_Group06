@@ -1,5 +1,6 @@
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import java.math.BigDecimal;
@@ -19,11 +20,11 @@ public class ExamSubmissionWorkflow {
         ExamApplication application = applications.find(applicationId);
         if (application == null || !"Accepted".equals(application.getStatus())
                 || !"Online".equals(application.getExam().getMode())) {
-            throw new IllegalStateException("Application Exam Invalid or No Accepted");
+            throw new IllegalStateException(Lang.t("The exam application is not valid or not accepted yet"));
         }
         if (application.getSubmittedAt() != null) {
             return results.findBy("application", application).stream().findFirst()
-                    .orElseThrow(() -> new IllegalStateException("Exam Submitted information No Results; Please contact system Advising student"));
+                    .orElseThrow(() -> new IllegalStateException(Lang.t("The exam was submitted but has no result yet; please contact an advisor")));
         }
 
         ExamResult result = new ExamResult();

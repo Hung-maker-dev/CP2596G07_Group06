@@ -21,15 +21,15 @@ import java.util.Objects;
 public class RolePermission implements Serializable {
 
     @Id
-    @NotBlank(message = "Role không được để trống")
-    @Size(max = 10, message = "Role tối đa 10 ký tự")
-    @Pattern(regexp = "^(Student|Faculty|Advisor|Admin)$", message = "Role không hợp lệ")
+    @NotBlank(message = "Role is required")
+    @Size(max = 10, message = "Role can have up to 10 characters")
+    @Pattern(regexp = "^(Student|Faculty|Advisor|Admin)$", message = "Role is not valid")
     @Column(name = "Role", nullable = false, length = 10)
     private String role;
 
     @Id
-    @NotBlank(message = "FunctionCode không được để trống")
-    @Size(max = 10, message = "FunctionCode tối đa 10 ký tự")
+    @NotBlank(message = "Function code is required")
+    @Size(max = 10, message = "Function code can have up to 10 characters")
     @Column(name = "FunctionCode", nullable = false, length = 10)
     private String functionCode;
 

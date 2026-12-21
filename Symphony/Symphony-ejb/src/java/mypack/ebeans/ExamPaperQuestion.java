@@ -21,22 +21,22 @@ import java.util.Objects;
 public class ExamPaperQuestion implements Serializable {
 
     @Id
-    @NotNull(message = "PaperID không được để trống")
+    @NotNull(message = "Exam paper is required")
     @Column(name = "PaperID", nullable = false)
     private Integer paperID;
 
     @Id
-    @NotNull(message = "QuestionID không được để trống")
+    @NotNull(message = "Question is required")
     @Column(name = "QuestionID", nullable = false)
     private Integer questionID;
 
-    @NotNull(message = "Mark không được để trống")
-    @DecimalMin(value = "0", inclusive = false, message = "Mark không hợp lệ")
+    @NotNull(message = "Score is required")
+    @DecimalMin(value = "0", inclusive = false, message = "Score is not valid")
     @Column(name = "Mark", nullable = false)
     private BigDecimal mark;
 
-    @NotNull(message = "SortOrder không được để trống")
-    @Min(value = 1, message = "SortOrder phải từ 1 trở lên")
+    @NotNull(message = "Order is required")
+    @Min(value = 1, message = "Order must be at least 1")
     @Column(name = "SortOrder", nullable = false)
     private Integer sortOrder;
 

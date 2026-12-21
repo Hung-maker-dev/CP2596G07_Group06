@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
@@ -41,17 +42,17 @@ public class LabSlotMB extends CrudBase<LabSlot> {
     @Override protected void beforeSave(LabSlot l) {
         SystemParameter p = params.find("LabClosingTime");
         java.time.LocalTime closing = java.time.LocalTime.parse(p == null ? "21:00" : p.getParamValue().trim());
-        if (!"Lab".equals(l.getRoom().getRoomType())) throw new IllegalArgumentException("Room is Select Not must Lab");
-        if (!l.getEndTime().isAfter(l.getStartTime())) throw new IllegalArgumentException("Time End must After Time Start");
-        if (l.getEndTime().isAfter(closing)) throw new IllegalArgumentException("Time End Not is information information Time Close door lab (" + closing + ")");
-        if (l.getLabSlotID() == null && l.getSlotDate().isBefore(java.time.LocalDate.now())) throw new IllegalArgumentException("Date Not is information Over past");
-        if (l.getSeats() > l.getRoom().getCapacity()) throw new IllegalArgumentException("Number seat exceeds Capacity of lab (" + l.getRoom().getCapacity() + ")");
+        if (!"Lab".equals(l.getRoom().getRoomType())) throw new IllegalArgumentException(Lang.t("The selected room is not a lab room"));
+        if (!l.getEndTime().isAfter(l.getStartTime())) throw new IllegalArgumentException(Lang.t("The end time must be after the start time"));
+        if (l.getEndTime().isAfter(closing)) throw new IllegalArgumentException(Lang.t("The end time cannot be later than the lab closing time (") + closing + ")");
+        if (l.getLabSlotID() == null && l.getSlotDate().isBefore(java.time.LocalDate.now())) throw new IllegalArgumentException(Lang.t("The date cannot be in the past"));
+        if (l.getSeats() > l.getRoom().getCapacity()) throw new IllegalArgumentException(Lang.t("The number of seats is larger than the lab capacity (") + l.getRoom().getCapacity() + ")");
         for (LabSlot o : facade.findBy("slotDate", l.getSlotDate())) {
             if (java.util.Objects.equals(o.getLabSlotID(), l.getLabSlotID()) || !(o.getStartTime().isBefore(l.getEndTime()) && l.getStartTime().isBefore(o.getEndTime()))) continue;
-            if (o.getRoom().equals(l.getRoom())) throw new IllegalArgumentException("Lab Completed Has Time Slot duplicate Time This");
-            if (l.getSupervisor() != null && l.getSupervisor().equals(o.getSupervisor())) throw new IllegalArgumentException("Instructor Completed guide guide Time Slot lab information with information");
+            if (o.getRoom().equals(l.getRoom())) throw new IllegalArgumentException(Lang.t("The lab already has a slot at this time"));
+            if (l.getSupervisor() != null && l.getSupervisor().equals(o.getSupervisor())) throw new IllegalArgumentException(Lang.t("The instructor already supervises another lab slot at this time"));
         }
         java.util.List<String> cf = checker.conflicts(null, null, l.getSlotDate(), l.getStartTime(), l.getEndTime(), l.getSupervisor(), l.getRoom());
-        if (!cf.isEmpty()) throw new IllegalArgumentException("Duplicate Schedule: " + String.join("; ", cf));
+        if (!cf.isEmpty()) throw new IllegalArgumentException(Lang.t("Schedule conflict: ") + String.join("; ", cf));
     }
 }

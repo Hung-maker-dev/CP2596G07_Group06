@@ -29,16 +29,25 @@ public class RosterMB implements Serializable {
     @EJB private AttendanceFacade attendance;
     @EJB private FacultyFacade faculties;
     @Inject private AuthMB auth;
+    @Inject private AccessMB access;
     private Clazz cls;
+
+    /** An instructor sees the class that is running now; the staff choose a class. */
+    @jakarta.annotation.PostConstruct
+    protected void openFirstClass() {
+        if (!auth.hasRole("Faculty")) return;
+        List<Clazz> mine = getClasses();
+        cls = mine.stream().filter(c -> "InProgress".equals(c.getStatus())).findFirst().orElse(mine.isEmpty() ? null : mine.get(0));
+    }
 
     public List<Clazz> getClasses() {
         List<Clazz> l = auth.hasRole("Faculty")
                 ? faculties.findBy("user", auth.getUser()).stream().findFirst().map(f -> classes.findBy("faculty", f)).orElse(List.of())
                 : classes.findAll();
-        return l.stream().sorted(Comparator.comparing(Clazz::getClassCode)).toList();
+        return access.scope(l, Clazz::getBranch).stream().sorted(Comparator.comparing(Clazz::getClassCode)).toList();
     }
     public List<Enrollment> getRows() {
-        if (cls == null) return List.of();
+        if (cls == null || !getClasses().contains(cls)) return List.of();
         return enrollments.findBy("clazz", cls).stream().filter(e -> !"Cancelled".equals(e.getStatus())).sorted(Comparator.comparing(e -> e.getStudent().getStudentCode())).toList();
     }
     private long count(Enrollment e, String st) {

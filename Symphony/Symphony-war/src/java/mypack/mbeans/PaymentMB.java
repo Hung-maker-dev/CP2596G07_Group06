@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
@@ -26,7 +27,10 @@ public class PaymentMB extends CrudBase<Payment> {
     @Override protected Payment create() { return new Payment(); }
     @Override protected Object idOf(Payment t) { return t.getPaymentID(); }
     @Override protected String idField() { return "paymentID"; }
+    @Override protected Branch branchOf(Payment t) { return t.getBranch(); }
     @Override protected String[] searchFields() { return new String[]{"student.user.fullName","feeType","status","receiptNo","referenceNo"}; }
+
+    @Override protected java.util.Comparator<Payment> order() { return waitingFirst(p -> "Pending".equals(p.getStatus()), Payment::getSubmittedAt, Payment::getPaymentID); }
 
     @Override public List<?> options(String key) {
         return List.of();
@@ -35,15 +39,19 @@ public class PaymentMB extends CrudBase<Payment> {
     @Inject private AuthMB auth;
     @EJB private PaymentWorkflow workflow;
     @Override protected void beforeSave(Payment p) {
-        if (!"Pending".equals(p.getStatus())) throw new IllegalArgumentException("Only process Management is Payment Currently pending Confirm");
-        if (p.getRejectReason() == null || p.getRejectReason().isBlank()) throw new IllegalArgumentException("Please enter Rejection Reason");
+        if (!"Pending".equals(p.getStatus())) throw new IllegalArgumentException(Lang.t("Only payments waiting for confirmation can be processed"));
+        if (p.getRejectReason() == null || p.getRejectReason().isBlank()) throw new IllegalArgumentException(Lang.t("Please enter the rejection reason"));
         p.setStatus("Rejected"); p.setConfirmedBy(auth.getUser()); p.setConfirmedAt(java.time.LocalDateTime.now());
     }
     public String confirm(Payment i) {
         try {
             Payment p = workflow.confirm(i.getPaymentID(), auth.getUser());
-            msg(true, "Confirmed, Number receipt lai " + p.getReceiptNo());
-        } catch (Exception ex) { msg(false, "Not can Confirm: " + ex.getMessage()); }
+            audit("Confirm", p, "Amount=" + p.getAmount() + "; ReceiptNo=" + p.getReceiptNo());
+            msg(true, Lang.t("Confirmed, receipt number ") + p.getReceiptNo());
+        } catch (Exception ex) {
+            Throwable cause = ex; while (cause.getCause() != null) cause = cause.getCause();   // the container wraps the message in an EJBException
+            msg(false, Lang.t("Could not confirm: ") + cause.getMessage());
+        }
         reload(); return null;
     }
 }

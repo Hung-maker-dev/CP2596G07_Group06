@@ -24,21 +24,21 @@ public class CounselingAppointment implements Serializable {
     @Column(name = "AppointmentID")
     private Integer appointmentID;
 
-    @NotNull(message = "Vui lòng chọn branch")
+    @NotNull(message = "Please select: branch")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "BranchID", nullable = false)
     private Branch branch;
 
-    @NotNull(message = "Vui lòng chọn advisor")
+    @NotNull(message = "Please select: advisor")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "AdvisorID", nullable = false)
     private AppUser advisor;
 
-    @NotNull(message = "StartTime không được để trống")
+    @NotNull(message = "Start time is required")
     @Column(name = "StartTime", nullable = false)
     private LocalDateTime startTime;
 
-    @NotNull(message = "EndTime không được để trống")
+    @NotNull(message = "End time is required")
     @Column(name = "EndTime", nullable = false)
     private LocalDateTime endTime;
 
@@ -46,8 +46,8 @@ public class CounselingAppointment implements Serializable {
     @JoinColumn(name = "StudentID", nullable = true)
     private Student student;
 
-    @Size(max = 10, message = "Status tối đa 10 ký tự")
-    @Pattern(regexp = "^(Open|Booked|Done|Cancelled)$", message = "Status không hợp lệ")
+    @Size(max = 10, message = "Status can have up to 10 characters")
+    @Pattern(regexp = "^(Open|Booked|Done|Cancelled)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 10)
     private String status = "Open";
 

@@ -8,6 +8,9 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
+import mypack.util.AuditService;
+import mypack.util.PaperService;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -15,8 +18,6 @@ import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.io.Serializable;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -35,7 +36,9 @@ public class PaperMB implements Serializable {
     @EJB private ExamTypeFacade types;
     @EJB private FacultyFacade faculties;
     @EJB private FacultySubjectFacade teach;
+    @EJB private PaperService service;
     @Inject private AuthMB auth;
+    @Inject private AuditService audit;
     private Subject subject;
     private ExamType type;
     private String title;
@@ -53,23 +56,12 @@ public class PaperMB implements Serializable {
     public List<ExamPaper> getList() { List<Subject> ok = getSubjects(); return papers.findAll().stream().filter(p -> auth.hasRole("Advisor") || ok.contains(p.getSubject())).sorted(Comparator.comparing(ExamPaper::getPaperID).reversed()).toList(); }
 
     public String create() {
-        if (!isCanEdit() || subject == null || type == null || title == null || title.isBlank() || !getSubjects().contains(subject)) { msg(false, "Please enter Title, Select Course and Exam Type Valid"); return null; }
-        if (nEasy < 0 || nMedium < 0 || nHard < 0 || nEasy + nMedium + nHard < 1) { msg(false, "Number Question Each Level difficulty Not is information and Total must From 1"); return null; }
-        List<Question> forsen = new ArrayList<>(); Random rnd = new Random();
-        String[] lv = {"Easy", "Medium", "Hard"}; int[] need = {nEasy, nMedium, nHard};
-        for (int i = 0; i < 3; i++) {
-            final String d = lv[i];
-            List<Question> pool = new ArrayList<>(questions.findBy("subject", subject).stream().filter(q -> "Active".equals(q.getStatus()) && d.equals(q.getDifficulty())).toList());
-            if (pool.size() < need[i]) { msg(false, "Bank only Has " + pool.size() + " Question " + d + " Currently active Activity (need " + need[i] + ")"); return null; }
-            Collections.shuffle(pool, rnd); forsen.addAll(pool.subList(0, need[i]));
-        }
-        ExamPaper p = new ExamPaper(); p.setSubject(subject); p.setExamType(type); p.setTitle(title.trim()); p.setCreatedBy(auth.getUser()); papers.create(p);
-        BigDecimal each = type.getMaxScore().divide(BigDecimal.valueOf(forsen.size()), 2, RoundingMode.DOWN), used = BigDecimal.ZERO;
-        for (int i = 0; i < forsen.size(); i++) {
-            BigDecimal m = i == forsen.size() - 1 ? type.getMaxScore().subtract(used) : each; used = used.add(m);
-            ExamPaperQuestion pq = new ExamPaperQuestion(); pq.setPaperID(p.getPaperID()); pq.setQuestionID(forsen.get(i).getQuestionID()); pq.setMark(m); pq.setSortOrder(i + 1); paperQs.create(pq);
-        }
-        title = null; nEasy = nMedium = nHard = 0; msg(true, "Completed Create Exam Paper with " + forsen.size() + " Question"); return null;
+        if (!isCanEdit() || subject == null || type == null || title == null || title.isBlank() || !getSubjects().contains(subject)) { msg(false, Lang.t("Please enter a title and select a valid course and exam type")); return null; }
+        int[] need = {nEasy, nMedium, nHard};
+        String problem = service.problem(subject, need);
+        if (problem != null) { msg(false, problem); return null; }
+        service.random(subject, type, title, need, auth.getUser());
+        msg(true, Lang.t("Exam paper created with ") + (nEasy + nMedium + nHard) + Lang.t(" questions")); title = null; nEasy = nMedium = nHard = 0; return null;
     }
     public String preview(ExamPaper p) { selected = p; return null; }
     public List<Object[]> getPreview() {
@@ -81,11 +73,13 @@ public class PaperMB implements Serializable {
     }
     public String delete(ExamPaper p) {
         if (!isCanEdit()) return null;
-        String err = papers.deleteSafely(p.getPaperID()); msg(err == null, err == null ? "Completed Delete Exam Paper" : err.replace("Version ghi contact Overview", "Exam Currently User Paper This")); selected = null; return null;
+        String err = papers.deleteSafely(p.getPaperID());
+        if (err == null) audit.record(auth.getUser(), "Delete", p, p.getTitle());
+        msg(err == null, err == null ? Lang.t("Exam paper deleted") : err.replace(Lang.t("related records still use it"), Lang.t("exams still use this paper"))); selected = null; return null;
     }
     public String publish(ExamPaper p) {
         if (!auth.hasRole("Admin")) return null;
-        ExamPaper x = papers.find(p.getPaperID()); x.setIsPublished(!Boolean.TRUE.equals(x.getIsPublished())); papers.edit(x); return null;
+        ExamPaper x = papers.find(p.getPaperID()); x.setIsPublished(!Boolean.TRUE.equals(x.getIsPublished())); papers.edit(x); audit.record(auth.getUser(), x.getIsPublished() ? "Publish" : "Unpublish", x, x.getTitle()); return null;
     }
     public Subject getSubject() { return subject; } public void setSubject(Subject v) { subject = v; }
     public ExamType getType() { return type; } public void setType(ExamType v) { type = v; }

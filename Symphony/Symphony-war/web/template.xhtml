@@ -1,12 +1,15 @@
 <?xml version='1.0' encoding='UTF-8' ?>
 <!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<html lang="#{langMB.lang}" xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:insert name="metadata"/>
 <h:head>
   <title><ui:insert name="title">Symphony Limited</ui:insert></title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="#{resource['css/symphony.css']}?v=3"/>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..900&amp;family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="#{resource['css/symphony.css']}?v=30"/>
+  <script src="#{resource['js/ui.js']}?v=3"></script>
+  <link rel="icon" type="image/png" href="#{resource['images/favicon.png']}"/>
+  <link rel="apple-touch-icon" href="#{resource['images/logo.png']}"/>
 </h:head>
 <h:body>
 <script type="text/javascript">
@@ -19,171 +22,281 @@
       var link = links[i];
       var href = link.getAttribute('href');
       if (href &amp;&amp; href !== '#' &amp;&amp; path.indexOf(href) !== -1) {
-        link.classList.add('active');
-        var group = link.closest('details');
+        link.classList.add('active'); link.setAttribute('aria-current', 'page');
+        var group = link.closest('.side-group');
         if (group) group.open = true;
       }
     }
   }
+  // One top menu open at a time; a click elsewhere or Escape closes it.
+  function closeMenus(keep) {
+    document.querySelectorAll('.nav-dropdown[open]').forEach(function (d) { if (d !== keep) d.open = false; });
+  }
+  document.addEventListener('click', function (e) {
+    closeMenus(e.target.closest('.nav-dropdown'));
+    var toggle = e.target.closest('.nav-toggle');
+    if (toggle) toggle.setAttribute('aria-expanded', String(toggle.closest('.topbar').classList.toggle('is-open')));
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenus(null); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', markActive);
   else markActive();
 })();
 </script>
+<a class="skip" href="#content">#{langMB.tr('Skip to the main content')}</a>
+<ui:include src="/WEB-INF/ask.xhtml"/>
 <div class="app-shell">
-  <header class="topbar">
-    <h:link outcome="/index" styleClass="brand">
-      <span class="brand-mark">S</span><span>Symphony Limited</span>
+  <h:panelGroup layout="block" styleClass="utility" rendered="#{!authMB.loggedIn}"><div class="wrap">
+      <span class="lang-switch"><a href="#{langMB.link('en')}" class="#{langMB.english ? 'lang-active' : ''}" title="English">EN</a><a href="#{langMB.link('vi')}" class="#{langMB.english ? '' : 'lang-active'}" title="Tiếng Việt">VI</a></span>
+    <h:link outcome="/result" value="#{langMB.tr('Check Results')}"/>
+    <h:link outcome="/verify" value="#{langMB.tr('Verify Certificate')}" styleClass="only-wide"/>
+    <h:link outcome="/login" value="#{langMB.tr('Log In')}"/>
+  </div></h:panelGroup>
+  <header class="topbar #{authMB.loggedIn ? '' : 'public-bar'}"><div class="#{authMB.loggedIn ? 'bar-row' : 'wrap'}">
+    <h:link outcome="#{authMB.loggedIn ? '/dashboard' : '/index'}" styleClass="brand">
+      <img class="brand-mark" src="#{resource['images/logo.png']}" width="36" height="36" alt=""/><span>Symphony Limited</span>
     </h:link>
 
-    <h:panelGroup styleClass="topnav" layout="block" rendered="#{!authMB.loggedIn or authMB.hasRole('Student')}">
-      <h:link outcome="/news" value="News"/>
-      <h:link outcome="/faqs" value="FAQ"/>
+    <h:panelGroup styleClass="topnav" layout="block" rendered="#{!authMB.loggedIn}">
       <h:panelGroup rendered="#{!authMB.loggedIn}">
-        <h:link outcome="/subjects" value="Courses"/><h:link outcome="/classes" value="Open Classes"/>
-        <h:link outcome="/fees" value="Tuition"/><h:link outcome="/branches" value="Branches"/>
-        <details class="nav-dropdown"><summary>More</summary>
+        <h:link outcome="/subjects" value="#{langMB.tr('Courses')}"/><h:link outcome="/classes" value="#{langMB.tr('Open Classes')}"/>
+        <h:link outcome="/fees" value="#{langMB.tr('Tuition')}"/><h:link outcome="/branches" value="#{langMB.tr('Branches')}"/>
+        <details class="nav-dropdown"><summary>#{langMB.tr('More')}</summary>
           <div class="nav-dropdown-menu">
-            <h:link outcome="/about" value="About Symphony"/>
-            <h:link outcome="/result" value="Check Results"/><h:link outcome="/verify" value="Verify Certificate"/>
-            <h:link outcome="/inquiry" value="Contact an Advisor"/>
+            <h:link outcome="/about" value="#{langMB.tr('About Symphony')}"/><h:link outcome="/news" value="#{langMB.tr('News')}"/>
+            <h:link outcome="/faqs" value="#{langMB.tr('FAQ')}"/><h:link outcome="/inquiry" value="#{langMB.tr('Contact an Advisor')}"/>
           </div>
         </details>
       </h:panelGroup>
-      <h:panelGroup rendered="#{authMB.hasRole('Student')}">
-        <h:link outcome="/profile" value="Overview"/><h:link outcome="/student/id-card" value="Student ID"/>
-        <details class="nav-dropdown"><summary>Learning</summary><div class="nav-dropdown-menu">
-          <h:link outcome="/student/my-classes" value="My Classes"/><h:link outcome="/student/attendance" value="Attendance"/>
-          <h:link outcome="/student/materials" value="Materials"/><h:link outcome="/student/assignments" value="Assignments"/>
-          <h:link outcome="/student/evaluation" value="Course Evaluation"/><h:link outcome="/student/final" value="Final Results"/>
-        </div></details>
-        <details class="nav-dropdown"><summary>Exams</summary><div class="nav-dropdown-menu">
-          <h:link outcome="/student/exam" value="Online Exam"/><h:link outcome="/student/exam-apply" value="Exam Registration"/>
-          <h:link outcome="/student/hall-ticket" value="Exam Admission Ticket"/><h:link outcome="/student/exam-paper" value="Published Exam Papers"/>
-        </div></details>
-        <details class="nav-dropdown"><summary>Services</summary><div class="nav-dropdown-menu">
-          <h:link outcome="/student/labs" value="Practice Labs"/><h:link outcome="/student/library" value="Library"/>
-          <h:link outcome="/student/counseling" value="Book an Advising Session"/>
-        </div></details>
-        <details class="nav-dropdown"><summary>Finance &amp; Certificates</summary><div class="nav-dropdown-menu">
-          <h:link outcome="/student/payments" value="Tuition Payments"/><h:link outcome="/student/receipt" value="Receipts"/>
-          <h:link outcome="/student/certificates" value="My Certificates"/><h:link outcome="/student/enroll" value="Enrollment"/>
-          <h:link outcome="/calendar" value="My Calendar"/>
-        </div></details>
-      </h:panelGroup>
+    </h:panelGroup>
+    <h:panelGroup styleClass="topnav app-links" layout="block" rendered="#{authMB.hasRole('Student')}">
+      <h:link outcome="/news" value="#{langMB.tr('News')}"/><h:link outcome="/faqs" value="#{langMB.tr('FAQ')}"/><h:link outcome="/classes" value="#{langMB.tr('Open Classes')}"/>
     </h:panelGroup>
 
     <h:panelGroup styleClass="account-actions" layout="block">
-      <h:outputText value="EN" styleClass="lang-switch lang-active"/>
+      <h:panelGroup styleClass="lang-switch" rendered="#{authMB.loggedIn}"><a href="#{langMB.link('en')}" class="#{langMB.english ? 'lang-active' : ''}" title="English">EN</a><a href="#{langMB.link('vi')}" class="#{langMB.english ? '' : 'lang-active'}" title="Tiếng Việt">VI</a></h:panelGroup>
       <h:panelGroup rendered="#{!authMB.loggedIn}">
-        <h:link outcome="/login" value="Log In" styleClass="top-login"/>
-        <h:link outcome="/register" value="Register" styleClass="top-register"/>
+        <h:link outcome="/inquiry" value="#{langMB.tr('Contact an Advisor')}" styleClass="btn sec advise"/>
+        <h:link outcome="/register" value="#{langMB.tr('Register')}" styleClass="btn accent"/>
+        <button type="button" class="nav-toggle" aria-expanded="false">#{langMB.tr('Menu')}</button>
       </h:panelGroup>
+      <h:panelGroup rendered="#{authMB.loggedIn}"><details class="nav-dropdown bell"><summary aria-label="#{langMB.tr('Notifications')}: #{noticeMB.total}" title="#{langMB.tr('Notifications')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><h:panelGroup styleClass="count" rendered="#{noticeMB.total gt 0}">#{noticeMB.total}</h:panelGroup></summary>
+        <div class="nav-dropdown-menu"><strong>#{langMB.tr('Waiting for you')}</strong><ui:repeat value="#{noticeMB.items}" var="n"><h:link outcome="#{n.page}" styleClass="has-count"><span>#{n.text}<h:panelGroup rendered="#{n.due != null}"><small>#{langMB.tr('Due')} #{langMB.time(n.due)}</small></h:panelGroup></span><span class="count">#{n.count}</span></h:link></ui:repeat>
+          <h:panelGroup rendered="#{empty noticeMB.items}"><p>#{langMB.tr('Nothing needs your attention.')}</p></h:panelGroup></div></details></h:panelGroup>
       <h:form id="userMenu" rendered="#{authMB.loggedIn}" styleClass="user-menu">
-        <span class="user-name">#{authMB.user.fullName}</span><span class="badge">#{authMB.user.role}</span>
-        <h:commandLink action="#{authMB.logout}" value="Log Out" styleClass="logout"/>
+        <span class="user-name">#{authMB.user.fullName}</span><span class="badge">#{langMB.code(authMB.user.role)}</span>
+        <h:commandLink action="#{authMB.logout}" value="#{langMB.tr('Log Out')}" styleClass="logout"/>
       </h:form>
+      <h:panelGroup rendered="#{authMB.loggedIn}"><button type="button" class="nav-toggle" aria-expanded="false">#{langMB.tr('Menu')}</button></h:panelGroup>
     </h:panelGroup>
-  </header>
+  </div></header>
 
   <h:panelGroup layout="block" styleClass="#{authMB.loggedIn ? 'workspace' : 'workspace public-workspace'}">
     <h:panelGroup layout="block" styleClass="side" rendered="#{authMB.loggedIn}">
-      <h:link outcome="/dashboard" value="Dashboard" styleClass="#{facesContext.viewRoot.viewId eq '/dashboard.xhtml' ? 'active' : ''} side-profile"/>
-      <h:link outcome="/profile" value="My Profile" styleClass="side-profile"/>
-      <h:link outcome="/calendar" value="My Calendar"/>
+      <h:link outcome="/dashboard" value="#{langMB.tr('Dashboard')}" styleClass="#{facesContext.viewRoot.viewId eq '/dashboard.xhtml' ? 'active' : ''} side-profile"/>
+      <h:link outcome="/profile" value="#{langMB.tr('My Profile')}" styleClass="side-profile"/>
+      <h:link outcome="/calendar" value="#{langMB.tr('My Calendar')}"/>
 
       <h:panelGroup rendered="#{authMB.hasRole('Admin')}">
-        <details open="open" class="side-group"><summary>Analytics</summary>
-          <h:link outcome="/admin/analytics" value="Overview &amp; Charts"/>
-          <h:link outcome="/admin/student-stats" value="Student Statistics"/>
-          <h:link outcome="/admin/progress" value="Class Progress"/>
-          <h:link outcome="/admin/course-reports" value="Course Reports"/>
+        <details open="open" class="side-group"><summary>#{langMB.tr('Analytics')}</summary>
+          <h:link outcome="/admin/analytics" value="#{langMB.tr('Overview &amp; Charts')}"/>
+          <h:link outcome="/admin/student-stats" value="#{langMB.tr('Student Statistics')}"/>
+          <h:link outcome="/admin/progress" value="#{langMB.tr('Class Progress')}"/>
+          <h:link outcome="/admin/course-reports" value="#{langMB.tr('Course Reports')}"/>
         </details>
-        <details class="side-group"><summary>Users &amp; Training</summary>
-          <h:link outcome="/admin/users" value="User"/><h:link outcome="/admin/permissions" value="Permissions"/>
-          <h:link outcome="/admin/branches" value="Branch"/><h:link outcome="/admin/subjects" value="Course"/>
-          <h:link outcome="/admin/levels" value="Levels &amp; Tuition"/><h:link outcome="/admin/classes" value="Classes"/>
-          <h:link outcome="/admin/faculty" value="Instructor Profiles"/><h:link outcome="/admin/assign" value="Teaching Assignments"/>
-          <h:link outcome="/admin/timetable" value="Timetable"/><h:link outcome="/admin/enrollments" value="Enrollment"/>
+        <details class="side-group"><summary>#{langMB.tr('Users &amp; Training')}</summary>
+          <h:link outcome="/admin/users" value="#{langMB.tr('Users')}"/><h:link outcome="/admin/permissions" value="#{langMB.tr('Permissions')}"/>
+          <h:link outcome="/admin/branches" value="#{langMB.tr('Branches')}"/><h:link outcome="/admin/subjects" value="#{langMB.tr('Courses')}"/>
+          <h:link outcome="/admin/levels" value="#{langMB.tr('Levels &amp; Tuition')}"/><h:link outcome="/admin/classes" value="#{langMB.tr('Classes')}"/>
+          <h:link outcome="/admin/faculty" value="#{langMB.tr('Instructor Profiles')}"/><h:link outcome="/admin/assign" value="#{langMB.tr('Teaching Assignments')}"/>
+          <h:link outcome="/admin/timetable" value="#{langMB.tr('Timetable')}"/><h:link outcome="/admin/enrollments" value="#{langMB.tr('Enrollment')}"/>
         </details>
-        <details class="side-group"><summary>Exams &amp; Assessment</summary>
-          <h:link outcome="/admin/questions" value="Question Bank"/><h:link outcome="/admin/papers" value="Exam Paper"/>
-          <h:link outcome="/admin/paper-edit" value="Edit Exam Paper"/><h:link outcome="/admin/question-stats" value="Question Statistics"/>
-          <h:link outcome="/admin/examtypes" value="Exam Types"/><h:link outcome="/admin/evaluations" value="Course Evaluations"/>
-          <h:link outcome="/admin/certificates" value="Certificate"/>
+        <details class="side-group"><summary>#{langMB.tr('Exams &amp; Assessment')}</summary>
+          <h:link outcome="/admin/questions" value="#{langMB.tr('Question Bank')}"/><h:link outcome="/admin/papers" value="#{langMB.tr('Exam Papers')}"/>
+          <h:link outcome="/admin/paper-edit" value="#{langMB.tr('Edit Exam Paper')}"/><h:link outcome="/admin/question-stats" value="#{langMB.tr('Question Statistics')}"/>
+          <h:link outcome="/admin/examtypes" value="#{langMB.tr('Exam Types')}"/><h:link outcome="/admin/evaluations" value="#{langMB.tr('Course Evaluations')}"/>
+          <h:link outcome="/admin/certificates" value="#{langMB.tr('Certificates')}"/>
         </details>
-        <details class="side-group"><summary>Facilities &amp; Library</summary>
-          <h:link outcome="/admin/labs" value="Lab"/><h:link outcome="/admin/lab-slots" value="Lab Time Slots"/>
-          <h:link outcome="/admin/lab-stats" value="Lab Statistics"/><h:link outcome="/admin/rooms" value="Classrooms"/>
-          <h:link outcome="/admin/library" value="Library Management"/><h:link outcome="/admin/library-use" value="Library History"/>
+        <details class="side-group"><summary>#{langMB.tr('Facilities &amp; Library')}</summary>
+          <h:link outcome="/admin/labs" value="#{langMB.tr('Labs')}"/><h:link outcome="/admin/lab-slots" value="#{langMB.tr('Lab Time Slots')}"/>
+          <h:link outcome="/admin/lab-stats" value="#{langMB.tr('Lab Statistics')}"/><h:link outcome="/admin/rooms" value="#{langMB.tr('Classrooms')}"/>
+          <h:link outcome="/admin/library" value="#{langMB.tr('Library Management')}"/><h:link outcome="/admin/library-use" value="#{langMB.tr('Library History')}"/>
         </details>
-        <details class="side-group"><summary>Content &amp; System</summary>
-          <h:link outcome="/admin/content?type=Banner" value="Banners / News / FAQs"/>
-          <h:link outcome="/admin/audit" value="Audit Log"/><h:link outcome="/admin/params" value="Settings"/>
-          <h:link outcome="/admin/backup" value="Backup &amp; Restore"/>
+        <details class="side-group"><summary>#{langMB.tr('Content &amp; System')}</summary>
+          <h:link outcome="/admin/content?type=Banner" value="#{langMB.tr('Banners / News / FAQs')}"/>
+          <h:link outcome="/admin/audit" value="#{langMB.tr('Audit Log')}"/><h:link outcome="/admin/params" value="#{langMB.tr('Settings')}"/>
+          <h:link outcome="/admin/backup" value="#{langMB.tr('Backup &amp; Restore')}"/>
         </details>
       </h:panelGroup>
 
       <h:panelGroup rendered="#{authMB.hasRole('Faculty')}">
-        <details open="open" class="side-group"><summary>Teaching</summary>
-          <h:link outcome="/faculty/teaching" value="Teaching Schedule"/><h:link outcome="/faculty/roster" value="Class List"/>
-          <h:link outcome="/faculty/attendance" value="Attendance"/><h:link outcome="/faculty/progress" value="Class Progress"/>
+        <details open="open" class="side-group"><summary>#{langMB.tr('Teaching')}</summary>
+          <h:link outcome="/faculty/teaching" value="#{langMB.tr('Teaching Schedule')}"/><h:link outcome="/faculty/roster" value="#{langMB.tr('Class List')}"/>
+          <h:link outcome="/faculty/attendance" value="#{langMB.tr('Attendance')}"/><h:link outcome="/faculty/progress" value="#{langMB.tr('Class Progress')}"/>
         </details>
-        <details class="side-group"><summary>Learning Materials &amp; Assessment</summary>
-          <h:link outcome="/faculty/materials" value="Materials"/><h:link outcome="/faculty/assignments" value="Assignments"/>
-          <h:link outcome="/faculty/final" value="Final Feedback"/><h:link outcome="/faculty/evaluations" value="Student Evaluations"/>
-          <h:link outcome="/faculty/course-reports" value="Course Reports"/>
+        <details class="side-group"><summary>#{langMB.tr('Learning Materials &amp; Assessment')}</summary>
+          <h:link outcome="/faculty/materials" value="#{langMB.tr('Materials')}"/><h:link outcome="/faculty/assignments" value="#{langMB.tr('Assignments')}"/>
+          <h:link outcome="/faculty/final" value="#{langMB.tr('Final Feedback')}"/><h:link outcome="/faculty/evaluations" value="#{langMB.tr('Student Evaluations')}"/>
+          <h:link outcome="/faculty/course-reports" value="#{langMB.tr('Course Reports')}"/>
         </details>
-        <details class="side-group"><summary>Exams &amp; Proctoring</summary>
-          <h:link outcome="/faculty/questions" value="Question Bank"/><h:link outcome="/faculty/papers" value="Exam Paper"/>
-          <h:link outcome="/faculty/paper-edit" value="Edit Exam Paper"/><h:link outcome="/faculty/question-stats" value="Question Statistics"/>
-          <h:link outcome="/faculty/exam-monitor" value="Exam Monitoring"/><h:link outcome="/faculty/exam-review" value="Review Submissions"/>
-          <h:link outcome="/faculty/invigilation" value="Proctoring Schedule"/><h:link outcome="/faculty/results" value="Enter Results"/>
-          <h:link outcome="/faculty/exam-stats" value="Exam Statistics"/>
+        <details class="side-group"><summary>#{langMB.tr('Exams &amp; Proctoring')}</summary>
+          <h:link outcome="/faculty/questions" value="#{langMB.tr('Question Bank')}"/><h:link outcome="/faculty/papers" value="#{langMB.tr('Exam Papers')}"/>
+          <h:link outcome="/faculty/paper-edit" value="#{langMB.tr('Edit Exam Paper')}"/><h:link outcome="/faculty/question-stats" value="#{langMB.tr('Question Statistics')}"/>
+          <h:link outcome="/faculty/exam-monitor" value="#{langMB.tr('Exam Monitoring')}"/><h:link outcome="/faculty/exam-review" value="#{langMB.tr('Review Submissions')}"/>
+          <h:link outcome="/faculty/invigilation" value="#{langMB.tr('Proctoring Schedule')}"/><h:link outcome="/faculty/results" value="#{langMB.tr('Enter Results')}"/>
+          <h:link outcome="/faculty/exam-stats" value="#{langMB.tr('Exam Statistics')}"/>
         </details>
-        <details class="side-group"><summary>Labs &amp; Rooms</summary>
-          <h:link outcome="/faculty/lab-supervise" value="Lab Supervision"/><h:link outcome="/faculty/lab-stats" value="Lab Statistics"/>
-          <h:link outcome="/faculty/rooms-free" value="Available Rooms"/>
+        <details class="side-group"><summary>#{langMB.tr('Labs &amp; Rooms')}</summary>
+          <h:link outcome="/faculty/lab-supervise" value="#{langMB.tr('Lab Supervision')}"/><h:link outcome="/faculty/lab-stats" value="#{langMB.tr('Lab Statistics')}"/>
+          <h:link outcome="/faculty/rooms-free" value="#{langMB.tr('Available Rooms')}"/>
         </details>
       </h:panelGroup>
 
       <h:panelGroup rendered="#{authMB.hasRole('Advisor')}">
-        <details open="open" class="side-group"><summary>Admissions &amp; Students</summary>
-          <h:link outcome="/staff/students" value="Student List"/><h:link outcome="/staff/student-new" value="Add Student"/>
-          <h:link outcome="/staff/roster" value="Class Rosters"/><h:link outcome="/advisor/classes" value="Classes"/>
-          <h:link outcome="/advisor/applications" value="Exam Applications"/><h:link outcome="/advisor/enrollments" value="Enrollment"/>
+        <details open="open" class="side-group"><summary>#{langMB.tr('Admissions &amp; Students')}</summary>
+          <h:link outcome="/staff/students" value="#{langMB.tr('Student List')}"/><h:link outcome="/staff/student-new" value="#{langMB.tr('Add Student')}"/>
+          <h:link outcome="/staff/roster" value="#{langMB.tr('Class Rosters')}"/><h:link outcome="/advisor/classes" value="#{langMB.tr('Classes')}"/>
+          <h:link outcome="/advisor/applications" styleClass="has-count"><h:outputText value="#{langMB.tr('Exam Applications')}"/><h:panelGroup rendered="#{workQueueMB.applications gt 0}" styleClass="count">#{workQueueMB.applications}</h:panelGroup></h:link><h:link outcome="/advisor/enrollments" value="#{langMB.tr('Enrollment')}"/>
         </details>
-        <details class="side-group"><summary>Advising &amp; Finance</summary>
-          <h:link outcome="/advisor/inquiries" value="Advising Requests"/><h:link outcome="/advisor/slots" value="Advising Schedule"/>
-          <h:link outcome="/staff/inquiry-stats" value="Advising Statistics"/><h:link outcome="/advisor/payments" value="Payments"/>
-          <h:link outcome="/advisor/receipt" value="Receipts"/><h:link outcome="/advisor/overdue" value="Overdue Tuition"/>
-          <h:link outcome="/advisor/recon" value="Payment Reconciliation"/><h:link outcome="/staff/revenue" value="Revenue"/>
+        <details class="side-group"><summary>#{langMB.tr('Advising &amp; Finance')}</summary>
+          <h:link outcome="/advisor/inquiries" styleClass="has-count"><h:outputText value="#{langMB.tr('Advising Requests')}"/><h:panelGroup rendered="#{workQueueMB.inquiries gt 0}" styleClass="count">#{workQueueMB.inquiries}</h:panelGroup></h:link><h:link outcome="/advisor/slots" value="#{langMB.tr('Advising Schedule')}"/>
+          <h:link outcome="/staff/inquiry-stats" value="#{langMB.tr('Advising Statistics')}"/><h:link outcome="/advisor/payments" styleClass="has-count"><h:outputText value="#{langMB.tr('Payments')}"/><h:panelGroup rendered="#{workQueueMB.payments gt 0}" styleClass="count">#{workQueueMB.payments}</h:panelGroup></h:link>
+          <h:link outcome="/advisor/receipt" value="#{langMB.tr('Receipts')}"/><h:link outcome="/advisor/overdue" styleClass="has-count"><h:outputText value="#{langMB.tr('Overdue Tuition')}"/><h:panelGroup rendered="#{workQueueMB.overdue gt 0}" styleClass="count">#{workQueueMB.overdue}</h:panelGroup></h:link>
+          <h:link outcome="/advisor/recon" value="#{langMB.tr('Payment Reconciliation')}"/><h:link outcome="/staff/revenue" value="#{langMB.tr('Revenue')}"/>
         </details>
-        <details class="side-group"><summary>Exams &amp; Reports</summary>
-          <h:link outcome="/staff/exams" value="Exam"/><h:link outcome="/staff/exam-sessions" value="Exam Session"/>
-          <h:link outcome="/staff/exam-day" value="Seat Allocation &amp; Attendance"/><h:link outcome="/advisor/exam-monitor" value="Exam Monitoring"/>
-          <h:link outcome="/advisor/papers" value="Exam Papers"/><h:link outcome="/advisor/results" value="Enter Results"/>
-          <h:link outcome="/advisor/rechecks" value="Rechecks"/><h:link outcome="/staff/exam-stats" value="Exam Statistics"/>
-          <h:link outcome="/staff/course-reports" value="Course Reports"/><h:link outcome="/staff/faculty-view" value="Instructors"/>
-          <h:link outcome="/staff/rooms-free" value="Available Rooms"/>
+        <details class="side-group"><summary>#{langMB.tr('Exams &amp; Reports')}</summary>
+          <h:link outcome="/staff/exams" value="#{langMB.tr('Exams')}"/><h:link outcome="/staff/exam-sessions" value="#{langMB.tr('Exam Sessions')}"/>
+          <h:link outcome="/staff/exam-day" value="#{langMB.tr('Seat Allocation &amp; Attendance')}"/><h:link outcome="/advisor/exam-monitor" value="#{langMB.tr('Exam Monitoring')}"/>
+          <h:link outcome="/advisor/papers" value="#{langMB.tr('Exam Papers')}"/><h:link outcome="/advisor/results" value="#{langMB.tr('Enter Results')}"/>
+          <h:link outcome="/advisor/rechecks" styleClass="has-count"><h:outputText value="#{langMB.tr('Rechecks')}"/><h:panelGroup rendered="#{workQueueMB.rechecks gt 0}" styleClass="count">#{workQueueMB.rechecks}</h:panelGroup></h:link><h:link outcome="/staff/exam-stats" value="#{langMB.tr('Exam Statistics')}"/>
+          <h:link outcome="/staff/course-reports" value="#{langMB.tr('Course Reports')}"/><h:link outcome="/staff/faculty-view" value="#{langMB.tr('Instructors')}"/>
+          <h:link outcome="/staff/rooms-free" value="#{langMB.tr('Available Rooms')}"/>
         </details>
       </h:panelGroup>
       <h:panelGroup rendered="#{authMB.hasRole('Student')}">
-        <details open="open" class="side-group"><summary>Learning</summary>
-          <h:link outcome="/student/my-classes" value="My Classes"/><h:link outcome="/student/attendance" value="Attendance"/>
-          <h:link outcome="/student/materials" value="Materials"/><h:link outcome="/student/assignments" value="Assignments"/>
-          <h:link outcome="/student/evaluation" value="Course Evaluation"/><h:link outcome="/student/final" value="Final Results"/>
+        <details open="open" class="side-group"><summary>#{langMB.tr('Learning')}</summary>
+          <h:link outcome="/student/my-classes" value="#{langMB.tr('My Classes')}"/><h:link outcome="/student/attendance" value="#{langMB.tr('Attendance')}"/>
+          <h:link outcome="/student/materials" value="#{langMB.tr('Materials')}"/><h:link outcome="/student/assignments" value="#{langMB.tr('Assignments')}"/>
+          <h:link outcome="/student/evaluation" value="#{langMB.tr('Course Evaluation')}"/><h:link outcome="/student/final" value="#{langMB.tr('Final Results')}"/>
         </details>
-        <details class="side-group"><summary>Exams</summary>
-          <h:link outcome="/student/exam" value="Online Exam"/><h:link outcome="/student/exam-apply" value="Exam Registration"/>
-          <h:link outcome="/student/hall-ticket" value="Exam Admission Ticket"/><h:link outcome="/student/exam-paper" value="Published Exam Papers"/>
+        <details class="side-group"><summary>#{langMB.tr('Exams')}</summary>
+          <h:link outcome="/student/exam" value="#{langMB.tr('Online Exam')}"/><h:link outcome="/student/exam-apply" value="#{langMB.tr('Exam Registration')}"/>
+          <h:link outcome="/student/hall-ticket" value="#{langMB.tr('Exam Admission Ticket')}"/><h:link outcome="/student/exam-paper" value="#{langMB.tr('Published Exam Papers')}"/>
         </details>
-        <details class="side-group"><summary>Enrollment &amp; Finance</summary>
-          <h:link outcome="/student/enroll" value="Enrollment"/><h:link outcome="/student/payments" value="Tuition Payments"/>
-          <h:link outcome="/student/receipt" value="Receipts"/><h:link outcome="/student/certificates" value="Certificates"/>
+        <details class="side-group"><summary>#{langMB.tr('Enrollment &amp; Finance')}</summary>
+          <h:link outcome="/student/enroll" value="#{langMB.tr('Enrollment')}"/><h:link outcome="/student/payments" value="#{langMB.tr('Tuition Payments')}"/>
+          <h:link outcome="/student/receipt" value="#{langMB.tr('Receipts')}"/><h:link outcome="/student/certificates" value="#{langMB.tr('Certificates')}"/>
+        </details>
+        <details class="side-group"><summary>#{langMB.tr('Services')}</summary>
+          <h:link outcome="/student/id-card" value="#{langMB.tr('Student ID Card')}"/><h:link outcome="/student/labs" value="#{langMB.tr('Practice Labs')}"/>
+          <h:link outcome="/student/library" value="#{langMB.tr('Library')}"/><h:link outcome="/student/counseling" value="#{langMB.tr('Book an Advising Session')}"/>
         </details>
       </h:panelGroup>
     </h:panelGroup>
-    <main class="main"><h:messages styleClass="msg" errorClass="err" globalOnly="true"/><ui:insert name="content"/></main>
+    <main id="content" tabindex="-1" class="main #{facesContext.viewRoot.viewId eq '/index.xhtml' ? 'main-wide' : ''}"><h:messages styleClass="msg" errorClass="err" globalOnly="true"/><ui:insert name="content"/></main>
+<script type="text/javascript">
+// Shared page behaviour: add form, field names, table text, table pages, tab title.
+(function () {
+  var main = document.querySelector('main'), h1 = main.querySelector('h1');
+  if (document.title.trim() === 'Symphony Limited' &amp;&amp; h1 &amp;&amp; !main.classList.contains('main-wide')) document.title = h1.textContent.trim() + ' - Symphony Limited';
+  document.querySelectorAll('details.editor').forEach(function (d) { d.open = d.getAttribute('data-open') === 'true'; });
+  var on = document.querySelector('.side a.active'), side = document.querySelector('.side');
+  if (on) side.scrollTop += on.getBoundingClientRect().top - side.getBoundingClientRect().top - side.clientHeight / 2;
+
+  // Every control gets a name: its label, else its column and row, else the page title.
+  main.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]),select,textarea').forEach(function (c, i) {
+    if ((c.labels &amp;&amp; c.labels.length) || c.getAttribute('aria-label') || c.title) return;
+    var box = c.closest('.f'), td = c.closest('td'), label = box &amp;&amp; box.querySelector('label'), table = c.closest('table.t');
+    if (!label &amp;&amp; c.previousElementSibling &amp;&amp; c.previousElementSibling.tagName === 'LABEL') label = c.previousElementSibling;
+    if (label &amp;&amp; !label.htmlFor) { if (!c.id) c.id = 'field' + i; label.htmlFor = c.id; return; }
+    var name = label ? label.textContent : c.placeholder;
+    if (!name &amp;&amp; table &amp;&amp; td) {
+      var head = table.tHead &amp;&amp; table.tHead.rows[0].cells[td.cellIndex];
+      name = (head ? head.textContent.trim() + ': ' : '') + td.parentNode.cells[0].textContent.trim();
+    }
+    c.setAttribute('aria-label', (name || (h1 ? h1.textContent : '')).trim());
+  });
+
+  // A chart that is wider than the screen starts at its newest month.
+  main.querySelectorAll('.chart-columns .plot').forEach(function (p) { p.scrollLeft = p.scrollWidth; });
+  main.querySelectorAll('time,small').forEach(function (d) { if (!d.children.length) d.textContent = d.textContent.replace(/T(\d\d:\d\d).*/, ' $1'); });
+  var pick = main.querySelector('form.card > select');
+  var waiting = pick &amp;&amp; !pick.value &amp;&amp; /^--/.test(pick.options.length ? pick.options[Math.max(0, pick.selectedIndex)].text : '');
+  document.querySelectorAll('table.t').forEach(function (t, index) {
+    var body = t.tBodies[0] || t.createTBody();
+    narrow(t, body);
+    if (!body.textContent.trim() &amp;&amp; !t.parentNode.parentNode.querySelector('.empty-state') &amp;&amp; !body.querySelector('input,select,img,a')) {
+      body.innerHTML = '';
+      var cell = body.insertRow().insertCell();
+      cell.className = 'none'; cell.colSpan = 50; cell.textContent = waiting ? '#{langMB.js('Choose an item above to see its data.')}' : '#{langMB.js('No data yet')}';
+    }
+    t.querySelectorAll('td').forEach(function (c) {
+      c.childNodes.forEach(function (n) {
+        if (n.nodeType === 3) n.data = n.data.replace(/(\d{4}-\d\d-\d\d)T(\d\d:\d\d)[\d:.]*/g, '$1 $2');
+      });
+      // A date and its time may stand on two lines, but the date itself is not cut.
+      var when = !c.children.length &amp;&amp; c.textContent.trim().match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d)$/);
+      if (when) { var day = document.createElement('span'); day.className = 'day'; day.textContent = when[1]; c.textContent = ' ' + when[2]; c.prepend(day); }
+      if (c.textContent.trim().length &lt;= 10 &amp;&amp; !c.querySelector('.btn')) c.style.whiteSpace = 'nowrap';
+    });
+    if (!body.querySelector('input:not([type=submit]):not([type=hidden]),select,textarea')) pages(t, body, index);
+  });
+
+  // On a phone a table with many columns becomes a list: one card for a row, with the column name before each value.
+  function narrow(t, body) {
+    var head = t.tHead &amp;&amp; t.tHead.rows[0], checks = body.querySelector('input[type=checkbox]');
+    if (!head || checks) return;
+    if (head.cells.length &lt; 4) { t.classList.add('few'); return; }
+    t.classList.add('stack');
+    Array.prototype.forEach.call(body.rows, function (r) {
+      Array.prototype.forEach.call(r.cells, function (c, i) {
+        var words = c.textContent.trim(), control = c.querySelector('input:not([type=hidden]),select,textarea,img,a,button');
+        if (!words &amp;&amp; !control) c.classList.add('blank');
+        else if (c.querySelector('.btn')) c.classList.add('act');
+        else if (head.cells[i]) c.setAttribute('data-th', head.cells[i].textContent.trim());
+      });
+    });
+  }
+
+  // Long lists show 20 rows at a time; the page is kept while the list stays the same.
+  function pages(t, body, index) {
+    var rows = Array.prototype.slice.call(body.rows), size = 20, total = rows.length;
+    if (total &lt;= size + 5) return;
+    var key = 'page:' + location.pathname + ':' + index + ':' + total, last = Math.ceil(total / size) - 1;
+    var page = Math.min(Number(sessionStorage.getItem(key)) || 0, last);
+    var bar = document.createElement('div'), info = document.createElement('span');
+    var back = button('#{langMB.js('Previous')}', -1), next = button('#{langMB.js('Next')}', 1);
+    bar.className = 'pager'; info.setAttribute('aria-live', 'polite');
+    bar.append(back, info, next);
+    t.after(bar);
+    show();
+    function button(text, step) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn sec'; b.textContent = text;
+      b.onclick = function () { page += step; sessionStorage.setItem(key, page); show(); t.parentNode.scrollIntoView({ block: 'start' }); };
+      return b;
+    }
+    function show() {
+      rows.forEach(function (r, i) { r.classList.toggle('off-page', Math.floor(i / size) !== page); });
+      info.textContent = (page * size + 1) + '-' + Math.min(total, (page + 1) * size) + ' / ' + total;
+      back.disabled = page === 0; next.disabled = page === last;
+    }
+  }
+
+  // A page that waits for a choice says so.
+  if (pick &amp;&amp; pick.selectedIndex &lt; 1 &amp;&amp; !pick.value &amp;&amp; !main.querySelector('table,.grid,.empty-state')) {
+    var p = document.createElement('p');
+    p.className = 'hint'; p.textContent = '#{langMB.js('Choose an item above to see its data.')}';
+    pick.form.after(p);
+  }
+})();
+</script>
   </h:panelGroup>
+  <h:panelGroup layout="block" styleClass="site-foot" rendered="#{!authMB.loggedIn}"><footer class="wrap">
+    <div><h:link outcome="#{authMB.loggedIn ? '/dashboard' : '/index'}" styleClass="brand"><img class="brand-mark" src="#{resource['images/logo.png']}" width="36" height="36" alt=""/><span>Symphony Limited</span></h:link>
+      <p>#{langMB.tr('IT courses with an entrance exam, practice labs, and a certificate you can verify online.')}</p></div>
+    <nav aria-label="#{langMB.tr('Learning')}"><h2>#{langMB.tr('Learning')}</h2><h:link outcome="/subjects" value="#{langMB.tr('Courses')}"/><h:link outcome="/classes" value="#{langMB.tr('Open Classes')}"/><h:link outcome="/fees" value="#{langMB.tr('Tuition')}"/></nav>
+    <nav aria-label="#{langMB.tr('Services')}"><h2>#{langMB.tr('Services')}</h2><h:link outcome="/result" value="#{langMB.tr('Check Results')}"/><h:link outcome="/verify" value="#{langMB.tr('Verify Certificate')}"/><h:link outcome="/faqs" value="#{langMB.tr('FAQ')}"/></nav>
+    <nav aria-label="Symphony"><h2>Symphony</h2><h:link outcome="/about" value="#{langMB.tr('About Symphony')}"/><h:link outcome="/news" value="#{langMB.tr('News')}"/><h:link outcome="/branches" value="#{langMB.tr('Branches')}"/><h:link outcome="/inquiry" value="#{langMB.tr('Contact an Advisor')}"/></nav>
+  </footer></h:panelGroup>
 </div>
 </h:body></html>

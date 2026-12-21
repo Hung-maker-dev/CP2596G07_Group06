@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Registration overdue deadline close tuition</h1>
-<h:form styleClass="card"><h:inputText value="#{overdueMB.classCode}" style="max-width:240px"/> <h:commandButton value="Info theo Class Code" action="#{overdueMB.search}" styleClass="btn sec"/> <h:link outcome="/advisor/enrollments" value="resolve Info seat overdue deadline"/></h:form>
-<div class="card"><h:dataTable value="#{overdueMB.rows}" var="e" styleClass="t"><h:column><f:facet name="header">Student</f:facet>#{e.student.user.fullName}</h:column><h:column><f:facet name="header">email</f:facet>#{e.student.user.email}</h:column><h:column><f:facet name="header">class</f:facet>#{e.clazz.classCode}</h:column><h:column><f:facet name="header">Tuition</f:facet>#{e.tuitionFee}</h:column><h:column><f:facet name="header">overdue deadline from</f:facet>#{e.paymentDeadline}</h:column></h:dataTable></div>
+<h1>#{langMB.tr('Enrollments with overdue tuition')}</h1>
+<h:form styleClass="card"><h:inputText value="#{overdueMB.classCode}" pt:placeholder="#{langMB.tr('Class code')}" style="max-width:240px"/> <h:commandButton value="#{langMB.tr('Filter by class code')}" action="#{overdueMB.search}" styleClass="btn sec"/> <h:link outcome="/advisor/enrollments" value="#{langMB.tr('Release overdue seats')}" styleClass="btn sec"/></h:form>
+<div class="card"><h:dataTable value="#{overdueMB.rows}" var="e" styleClass="t"><h:column><f:facet name="header">#{langMB.tr('Student')}</f:facet>#{e.student.user.fullName}</h:column><h:column><f:facet name="header">#{langMB.tr('Email')}</f:facet>#{e.student.user.email}</h:column><h:column><f:facet name="header">#{langMB.tr('Class')}</f:facet>#{e.clazz.classCode}</h:column><h:column><f:facet name="header">#{langMB.tr('Tuition')}</f:facet>#{langMB.money(e.tuitionFee)}</h:column><h:column><f:facet name="header">#{langMB.tr('Overdue since')}</f:facet>#{langMB.time(e.paymentDeadline)}</h:column></h:dataTable></div>
 </ui:define></ui:composition></html>
