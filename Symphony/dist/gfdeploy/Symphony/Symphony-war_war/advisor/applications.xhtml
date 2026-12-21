@@ -1,11 +1,24 @@
 <?xml version='1.0' encoding='UTF-8' ?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
-<ui:composition template="/template.xhtml"><ui:define name="title">Info Exam Applications and level number Info list</ui:define><ui:define name="content">
-<h1>Info Exam Applications and level number Info list</h1>
-<h:form id="fs" styleClass="card"><h:inputText value="#{appReviewMB.keyword}" style="max-width:300px"/> <h:commandButton value="Search" action="#{appReviewMB.reload}" styleClass="btn sec"/></h:form>
-<h:form id="fe" styleClass="card" rendered="#{appReviewMB.item.applicationID != null}"><div class="grid"><h:outputLabel for="rejectReason" value="Rejection Reason (enter then click Save to from reject Info)"/><h:panelGroup><h:inputTextarea id="rejectReason" value="#{appReviewMB.item.rejectReason}" rows="3"/><h:message for="rejectReason" styleClass="msg"/></h:panelGroup><span/><h:panelGroup><h:commandButton value="Save" action="#{appReviewMB.save}" styleClass="btn"/> <h:commandButton value="Reset" action="#{appReviewMB.reset}" immediate="true" styleClass="btn sec"/></h:panelGroup></div></h:form>
-<h:form id="fl" styleClass="card"><h:dataTable value="#{appReviewMB.list}" var="i" styleClass="t"><h:column><f:facet name="header">candidate student</f:facet>#{i.student.user.fullName}</h:column><h:column><f:facet name="header">Exam</f:facet>#{i.exam.title}</h:column><h:column><f:facet name="header">class</f:facet>#{i.clazz.classCode}</h:column><h:column><f:facet name="header">Status</f:facet>#{i.status}</h:column><h:column><f:facet name="header">Candidate Number</f:facet>#{i.rollNumber}</h:column><h:column><f:facet name="header">seat seat</f:facet>#{i.seatNumber}</h:column><h:column><f:facet name="header">Rejection Reason</f:facet>#{i.rejectReason}</h:column>
-<h:column><f:facet name="header">Actions</f:facet><h:commandButton value="Edit" action="#{appReviewMB.edit(i)}" styleClass="btn sec" immediate="true"/> <h:commandButton value="accept receive" action="#{appReviewMB.accept(i)}" styleClass="btn" rendered="#{i.status eq 'PendingPayment'}"/>
-</h:column></h:dataTable></h:form>
+<html xmlns:pt="jakarta.faces.passthrough" xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="title">#{langMB.tr('Review exam applications and issue candidate numbers')}</ui:define><ui:define name="content">
+<h1>#{langMB.tr('Review exam applications and issue candidate numbers')}</h1>
+<h:form id="fs" styleClass="card search-bar"><h:inputText value="#{appReviewMB.keyword}" pt:placeholder="#{langMB.tr('Search')}"/> <h:commandButton value="#{langMB.tr('Search')}" action="#{appReviewMB.reload}" styleClass="btn sec"/></h:form>
+<h:form id="fe" styleClass="card" rendered="#{appReviewMB.item.applicationID != null}"><div class="grid"><div class="f"><h:outputLabel for="rejectReason" value="#{langMB.tr('Rejection reason (enter it, then click Save to reject the application)')}"/><h:panelGroup><h:inputTextarea id="rejectReason" value="#{appReviewMB.item.rejectReason}" rows="3"/><h:message for="rejectReason" styleClass="msg"/></h:panelGroup></div><div class="actions"><h:panelGroup><h:commandButton value="#{langMB.tr('Save')}" action="#{appReviewMB.save}" styleClass="btn"/> <h:commandButton value="#{langMB.tr('Reset')}" action="#{appReviewMB.reset}" immediate="true" styleClass="btn sec"/></h:panelGroup></div></div></h:form>
+<h:form id="fw" styleClass="card queue"><h2>#{langMB.tr('New applications waiting for review')} <span class="count">#{appReviewMB.waiting.size()}</span></h2>
+<h:panelGroup rendered="#{empty appReviewMB.waiting}"><p>#{langMB.tr('No application is waiting. New ones will appear here.')}</p></h:panelGroup>
+<h:dataTable value="#{appReviewMB.waiting}" var="i" styleClass="t" rendered="#{not empty appReviewMB.waiting}">
+<h:column><f:facet name="header">#{langMB.tr('Registered at')}</f:facet>#{langMB.time(i.createdAt)}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Candidate')}</f:facet>#{i.student.user.fullName}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Exam')}</f:facet>#{i.exam.title}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Exam fee')}</f:facet><span class="badge st-#{appReviewMB.feeState(i)}">#{langMB.code(appReviewMB.feeState(i))}</span></h:column>
+<h:column><f:facet name="header">#{langMB.tr('Actions')}</f:facet><h:commandButton value="#{langMB.tr('Accept')}" action="#{appReviewMB.accept(i)}" styleClass="btn" rendered="#{appReviewMB.feeState(i) eq 'Confirmed' or appReviewMB.feeState(i) eq 'Free'}"/><h:link outcome="/advisor/payments" value="#{langMB.tr('Confirm the payment')}" styleClass="btn sec" rendered="#{appReviewMB.feeState(i) eq 'Pending'}"/> <h:commandButton value="#{langMB.tr('Reject')}" action="#{appReviewMB.edit(i)}" styleClass="btn sec" immediate="true"/></h:column></h:dataTable></h:form>
+<h:form id="fl" styleClass="card"><h2>#{langMB.tr('Processed applications')}</h2><h:dataTable value="#{appReviewMB.processed}" var="i" styleClass="t">
+<h:column><f:facet name="header">#{langMB.tr('Registered at')}</f:facet>#{langMB.time(i.createdAt)}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Candidate')}</f:facet>#{i.student.user.fullName}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Exam')}</f:facet>#{i.exam.title}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Status')}</f:facet><span class="badge st-#{i.status}">#{langMB.code(i.status)}</span></h:column>
+<h:column><f:facet name="header">#{langMB.tr('Candidate number')}</f:facet>#{i.rollNumber}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Seat')}</f:facet>#{i.seatNumber}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Rejection reason')}</f:facet>#{i.rejectReason}</h:column></h:dataTable></h:form>
 </ui:define></ui:composition></html>

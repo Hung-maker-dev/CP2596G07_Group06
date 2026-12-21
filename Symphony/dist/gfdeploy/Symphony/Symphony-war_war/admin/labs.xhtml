@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Management lab</h1>
-<h:form styleClass="card"><h:inputText value="#{labMB.keyword}" style="max-width:260px"/> <h:commandButton value="Search" action="#{labMB.reload}" styleClass="btn sec"/></h:form>
+<h1>#{langMB.tr('Manage labs')}</h1>
+<div class="tools">
+<h:form id="fs" styleClass="card search-bar"><h:inputText value="#{labMB.keyword}" pt:placeholder="#{langMB.tr('Search')}"/> <h:commandButton value="#{langMB.tr('Search')}" action="#{labMB.reload}" styleClass="btn sec"/></h:form>
+<details class="editor" open="open" data-open="#{labMB.formOpen}"><summary>#{labMB.editing ? langMB.tr('Edit') : langMB.tr('Add new')}</summary>
 <h:form id="fe" styleClass="card"><div class="grid">
-<h:outputLabel for="b" value="Branch"/><h:panelGroup><h:selectOneMenu id="b" value="#{labMB.item.branch}" converter="entityConverter"><f:selectItem itemLabel="-- Select --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{labMB.options('branch')}" var="o" itemValue="#{o}" itemLabel="#{o.branchName}"/></h:selectOneMenu><h:message for="b" styleClass="msg"/></h:panelGroup>
-<h:outputLabel for="n" value="Info lab"/><h:panelGroup><h:inputText id="n" value="#{labMB.item.roomName}"/><h:message for="n" styleClass="msg"/></h:panelGroup>
-<h:outputLabel for="c" value="number seat"/><h:panelGroup><h:inputText id="c" value="#{labMB.item.capacity}" converterMessage="must is number whole"/><h:message for="c" styleClass="msg"/></h:panelGroup>
-<h:outputLabel for="s" value="Status"/><h:selectOneMenu id="s" value="#{labMB.item.status}"><f:selectItem itemValue="Active"/><f:selectItem itemValue="Inactive"/></h:selectOneMenu>
-<span/><h:panelGroup><h:commandButton value="Save" action="#{labMB.save}" styleClass="btn"/> <h:commandButton value="Reset" action="#{labMB.reset}" immediate="true" styleClass="btn sec"/></h:panelGroup></div></h:form>
-<h:form id="fl" styleClass="card"><h:dataTable value="#{labMB.list}" var="i" styleClass="t"><h:column><f:facet name="header">Branch</f:facet>#{i.branch.branchName}</h:column><h:column><f:facet name="header">Lab</f:facet>#{i.roomName}</h:column><h:column><f:facet name="header">number seat</f:facet>#{i.capacity}</h:column><h:column><f:facet name="header">Status</f:facet>#{i.status}</h:column>
-<h:column><h:commandButton value="Edit" action="#{labMB.edit(i)}" styleClass="btn sec" immediate="true"/> <h:commandButton value="Delete" action="#{labMB.delete(i)}" styleClass="btn del" onclick="return confirm('Delete lab this?')"/></h:column></h:dataTable></h:form>
+<div class="f"><h:outputLabel for="b" value="#{langMB.tr('Branch')}"/><h:panelGroup><h:selectOneMenu id="b" value="#{labMB.item.branch}" converter="entityConverter"><f:selectItem itemLabel="#{langMB.tr('-- Select --')}" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{labMB.options('branch')}" var="o" itemValue="#{o}" itemLabel="#{o.branchName}"/></h:selectOneMenu><h:message for="b" styleClass="msg"/></h:panelGroup></div>
+<div class="f"><h:outputLabel for="n" value="#{langMB.tr('Lab name')}"/><h:panelGroup><h:inputText id="n" value="#{labMB.item.roomName}"/><h:message for="n" styleClass="msg"/></h:panelGroup></div>
+<div class="f"><h:outputLabel for="c" value="#{langMB.tr('Number of seats')}"/><h:panelGroup><h:inputText id="c" value="#{labMB.item.capacity}" converterMessage="#{langMB.tr('Must be a whole number')}"/><h:message for="c" styleClass="msg"/></h:panelGroup></div>
+<div class="f"><h:outputLabel for="s" value="#{langMB.tr('Status')}"/><h:selectOneMenu id="s" value="#{labMB.item.status}"><f:selectItem itemLabel="#{langMB.code('Active')}" itemValue="Active"/><f:selectItem itemLabel="#{langMB.code('Inactive')}" itemValue="Inactive"/></h:selectOneMenu></div>
+<div class="actions"><h:panelGroup><h:commandButton value="#{langMB.tr('Save')}" action="#{labMB.save}" styleClass="btn"/> <h:commandButton value="#{langMB.tr('Reset')}" action="#{labMB.reset}" immediate="true" styleClass="btn sec"/></h:panelGroup></div></div></h:form>
+</details></div>
+<h:form id="fl" styleClass="card"><h:dataTable value="#{labMB.list}" var="i" styleClass="t"><h:column><f:facet name="header">#{langMB.tr('Branch')}</f:facet>#{i.branch.branchName}</h:column><h:column><f:facet name="header">Lab</f:facet>#{i.roomName}</h:column><h:column><f:facet name="header">#{langMB.tr('Number of seats')}</f:facet>#{i.capacity}</h:column><h:column><f:facet name="header">#{langMB.tr('Status')}</f:facet><span class="badge st-#{i.status}">#{langMB.code(i.status)}</span></h:column>
+<h:column><h:commandButton value="#{langMB.tr('Edit')}" action="#{labMB.edit(i)}" styleClass="btn sec" immediate="true"/> <h:commandButton value="#{langMB.tr('Delete')}" action="#{labMB.delete(i)}" styleClass="btn del" onclick="return ask(this,'#{langMB.js('Delete this lab?')}')"/></h:column></h:dataTable></h:form>
 </ui:define></ui:composition></html>

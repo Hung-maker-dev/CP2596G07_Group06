@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Branches and Contact Information</h1>
-<ui:repeat value="#{publicMB.branches}" var="b"><div class="card"><h3>#{b.branchName}</h3><p>#{b.address}</p><p>Phone: #{b.phone} &#160; email: #{b.email}</p><p>Opening Hours: #{b.openingHours}</p>
-<h:outputLink value="https://www.google.com/maps?q=#{b.latitude},#{b.longitude}" target="_blank" rendered="#{b.latitude != null}">View post object</h:outputLink></div></ui:repeat>
+<h1>#{langMB.tr('Branches and contact information')}</h1>
+<div class="branch-grid"><ui:repeat value="#{publicMB.branches}" var="b"><div class="branch-card"><h3>#{b.branchName}</h3><p>#{b.address}</p><p>#{langMB.tr('Phone:')} #{b.phone}</p><h:panelGroup rendered="#{not empty b.email}"><p>#{langMB.tr('Email:')} #{b.email}</p></h:panelGroup><h:panelGroup rendered="#{not empty b.openingHours}"><p>#{langMB.tr('Opening hours:')} #{b.openingHours}</p></h:panelGroup>
+<h:outputLink value="https://www.google.com/maps?q=#{b.latitude},#{b.longitude}" target="_blank" rendered="#{b.latitude != null}">#{langMB.tr('View map')}</h:outputLink></div></ui:repeat></div>
 </ui:define></ui:composition></html>

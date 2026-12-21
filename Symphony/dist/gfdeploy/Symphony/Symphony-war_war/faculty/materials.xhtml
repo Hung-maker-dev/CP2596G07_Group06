@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
-<ui:composition template="/template.xhtml"><ui:define name="content"><h1>Learning Materials</h1>
-<h:form styleClass="card"><h:selectOneMenu value="#{materialMB.cls}" converter="entityConverter" onchange="submit()"><f:selectItem itemLabel="-- Select Class --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{materialMB.myClasses}" var="o" itemValue="#{o}" itemLabel="#{o.classCode} - #{o.subject.subjectName}"/></h:selectOneMenu></h:form><h:form id="fu" enctype="multipart/form-data" styleClass="card" rendered="#{authMB.hasRole('Faculty') and materialMB.cls != null}"><h3>Upload Materials from Your Computer</h3><div class="grid">
-<h:outputLabel for="t" value="Title"/><h:panelGroup><h:inputText id="t" value="#{materialMB.title}"/></h:panelGroup>
-<h:outputLabel for="tp" value="topic paper"/><h:inputText id="tp" value="#{materialMB.topic}"/>
-<h:outputLabel for="fl" value="Info (maximum multi 10 MB)"/><h:inputFile id="fl" value="#{materialMB.file}" pt:accept="#{materialMB.accept}"/>
-<span/><h:commandButton value="Upload" action="#{materialMB.upload}" styleClass="btn"/></div></h:form>
-<h:form id="fl2" styleClass="card"><h:dataTable value="#{materialMB.list}" var="m" styleClass="t"><h:column><f:facet name="header">Title</f:facet>#{m.title}</h:column><h:column><f:facet name="header">topic paper</f:facet>#{m.topic}</h:column><h:column><f:facet name="header">Date Info</f:facet>#{m.uploadedAt}</h:column>
-<h:column><f:facet name="header">Info</f:facet><h:outputLink value="#{request.contextPath}/download"><f:param name="f" value="#{m.fileUrl}"/>#{materialMB.name(m.fileUrl)}</h:outputLink></h:column>
-<h:column><h:commandButton value="Delete" action="#{materialMB.delete(m)}" styleClass="btn del" rendered="#{authMB.hasRole('Faculty')}" onclick="return confirm('Delete materials this?')"/></h:column></h:dataTable></h:form>
+<ui:composition template="/template.xhtml"><ui:define name="content"><h1>#{langMB.tr('Learning materials')}</h1>
+<h:form styleClass="card"><h:selectOneMenu value="#{materialMB.cls}" converter="entityConverter" onchange="submit()"><f:selectItem itemLabel="#{langMB.tr('-- Select a class --')}" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{materialMB.myClasses}" var="o" itemValue="#{o}" itemLabel="#{o.classCode} - #{o.subject.subjectName}"/></h:selectOneMenu></h:form><h:form id="fu" enctype="multipart/form-data" styleClass="card" rendered="#{authMB.hasRole('Faculty') and materialMB.cls != null}"><h3>#{langMB.tr('Upload a document from your computer')}</h3><div class="grid">
+<div class="f"><h:outputLabel for="t" value="#{langMB.tr('Title')}"/><h:panelGroup><h:inputText id="t" value="#{materialMB.title}"/></h:panelGroup></div>
+<div class="f"><h:outputLabel for="tp" value="#{langMB.tr('Topic')}"/><h:inputText id="tp" value="#{materialMB.topic}"/></div>
+<div class="f"><h:outputLabel for="fl" value="#{langMB.tr('File (up to 10 MB)')}"/><h:inputFile id="fl" value="#{materialMB.file}" pt:accept="#{materialMB.accept}"/></div>
+<div class="actions"><h:commandButton value="#{langMB.tr('Upload')}" action="#{materialMB.upload}" styleClass="btn"/></div></div></h:form>
+<h:form id="fl2" styleClass="card"><h:dataTable value="#{materialMB.list}" var="m" styleClass="t"><h:column><f:facet name="header">#{langMB.tr('Title')}</f:facet>#{m.title}</h:column><h:column><f:facet name="header">#{langMB.tr('Topic')}</f:facet>#{m.topic}</h:column><h:column><f:facet name="header">#{langMB.tr('Uploaded on')}</f:facet>#{langMB.time(m.uploadedAt)}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('File')}</f:facet><h:outputLink value="#{request.contextPath}/download"><f:param name="f" value="#{m.fileUrl}"/>#{materialMB.name(m.fileUrl)}</h:outputLink></h:column>
+<h:column><h:commandButton value="#{langMB.tr('Delete')}" action="#{materialMB.delete(m)}" styleClass="btn del" rendered="#{authMB.hasRole('Faculty')}" onclick="return ask(this,'#{langMB.js('Delete this document?')}')"/></h:column></h:dataTable></h:form>
 </ui:define></ui:composition></html>

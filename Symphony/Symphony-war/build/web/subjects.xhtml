@@ -2,21 +2,24 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Courses and Certificates</h1>
-<h:form id="subjectFilterForm" styleClass="card"><div class="grid">
-<h:outputLabel value="Keyword"/><h:inputText value="#{subjectPublicMB.keyword}"/>
-<h:outputLabel value="Category"/><h:selectOneMenu value="#{subjectPublicMB.category}"><f:selectItem itemLabel="All" itemValue=""/><f:selectItems value="#{subjectPublicMB.categories}"/></h:selectOneMenu>
-<h:outputLabel value="Level"/><h:selectOneMenu value="#{subjectPublicMB.levelFilter}"><f:selectItem itemLabel="All" itemValue=""/><f:selectItem itemValue="Basic"/><f:selectItem itemValue="Advanced"/></h:selectOneMenu>
-<h:outputLabel value="Maximum Tuition"/><h:inputText value="#{subjectPublicMB.maxFee}" converterMessage="Tuition must be a number."/>
-<h:outputLabel value="Maximum Duration (months)"/><h:inputText value="#{subjectPublicMB.maxMonths}" converterMessage="Duration must be a whole number."/>
-<span/><h:commandButton value="Search" action="#{subjectPublicMB.search}" styleClass="btn"/></div>
-<ui:repeat value="#{subjectPublicMB.subjects}" var="s"><div class="card"><h:selectBooleanCheckbox value="#{subjectPublicMB.sel[s.subjectID]}"/> <b>#{s.subjectName}</b> <span class="badge">#{s.category}</span>
-<p>#{s.description}</p><p>Basic: #{subjectPublicMB.level(s,'Basic').tuitionFee} USD / #{subjectPublicMB.level(s,'Basic').durationMonths} month &#160;|&#160; Advanced: #{subjectPublicMB.level(s,'Advanced').tuitionFee} USD / #{subjectPublicMB.level(s,'Advanced').durationMonths} month</p>
-<h:commandButton value="View Details" action="#{subjectPublicMB.view(s)}" styleClass="btn sec"/></div></ui:repeat>
-<h:commandButton value="Compare Selected Courses" action="#{subjectPublicMB.search}" styleClass="btn"/></h:form>
-<h:panelGroup rendered="#{subjectPublicMB.selected != null}"><div class="card"><h2>#{subjectPublicMB.selected.subjectName}</h2><h4>Topics</h4><p style="white-space:pre-line">#{subjectPublicMB.selected.topics}</p><h4>Learning Roadmap</h4><p style="white-space:pre-line">#{subjectPublicMB.selected.roadmap}</p></div></h:panelGroup>
-<h:panelGroup rendered="#{not empty subjectPublicMB.compared}"><div class="card"><h3>Course Comparison</h3><h:dataTable value="#{subjectPublicMB.compared}" var="c" styleClass="t">
-<h:column><f:facet name="header">Course</f:facet>#{c.subjectName}</h:column><h:column><f:facet name="header">Category</f:facet>#{c.category}</h:column>
-<h:column><f:facet name="header">Basic (USD)</f:facet>#{subjectPublicMB.level(c,'Basic').tuitionFee}</h:column><h:column><f:facet name="header">Basic (months)</f:facet>#{subjectPublicMB.level(c,'Basic').durationMonths}</h:column>
-<h:column><f:facet name="header">Advanced (USD)</f:facet>#{subjectPublicMB.level(c,'Advanced').tuitionFee}</h:column><h:column><f:facet name="header">Advanced (months)</f:facet>#{subjectPublicMB.level(c,'Advanced').durationMonths}</h:column></h:dataTable></div></h:panelGroup>
+<h1>#{langMB.tr('Courses and certificates')}</h1>
+<h:panelGroup rendered="#{not empty subjectPublicMB.compared}"><div class="card"><h3>#{langMB.tr('Compare')}</h3><h:dataTable value="#{subjectPublicMB.compared}" var="c" styleClass="t">
+<h:column><f:facet name="header">#{langMB.tr('Course')}</f:facet><h:link outcome="/course" value="#{c.subjectName}"><f:param name="id" value="#{c.subjectID}"/></h:link></h:column><h:column><f:facet name="header">#{langMB.tr('Group')}</f:facet>#{empty c.category ? '' : langMB.tr(c.category)}</h:column>
+<h:column><f:facet name="header">#{langMB.code('Basic')} (USD)</f:facet>#{langMB.money(subjectPublicMB.level(c,'Basic').tuitionFee)}</h:column><h:column><f:facet name="header">#{langMB.tr('Basic (months)')}</f:facet>#{subjectPublicMB.level(c,'Basic').durationMonths}</h:column>
+<h:column><f:facet name="header">#{langMB.code('Advanced')} (USD)</f:facet>#{langMB.money(subjectPublicMB.level(c,'Advanced').tuitionFee)}</h:column><h:column><f:facet name="header">#{langMB.tr('Advanced (months)')}</f:facet>#{subjectPublicMB.level(c,'Advanced').durationMonths}</h:column></h:dataTable></div></h:panelGroup>
+<h:form id="subjectFilterForm"><div class="card filter-bar">
+<div><h:outputLabel value="#{langMB.tr('Keyword')}"/><h:inputText value="#{subjectPublicMB.keyword}"/></div>
+<div><h:outputLabel value="#{langMB.tr('Group / vendor')}"/><h:selectOneMenu value="#{subjectPublicMB.category}"><f:selectItem itemLabel="#{langMB.tr('All')}" itemValue=""/><f:selectItems value="#{subjectPublicMB.categories}" var="g" itemValue="#{g}" itemLabel="#{langMB.tr(g)}"/></h:selectOneMenu></div>
+<div><h:outputLabel value="#{langMB.tr('Level')}"/><h:selectOneMenu value="#{subjectPublicMB.levelFilter}"><f:selectItem itemLabel="#{langMB.tr('All')}" itemValue=""/><f:selectItem itemLabel="#{langMB.code('Basic')}" itemValue="Basic"/><f:selectItem itemLabel="#{langMB.code('Advanced')}" itemValue="Advanced"/></h:selectOneMenu></div>
+<div><h:outputLabel value="#{langMB.tr('Maximum tuition')}"/><h:inputText value="#{subjectPublicMB.maxFee}" converterMessage="#{langMB.tr('Tuition must be a number')}"/></div>
+<div><h:outputLabel value="#{langMB.tr('Maximum duration (months)')}"/><h:inputText value="#{subjectPublicMB.maxMonths}" converterMessage="#{langMB.tr('The duration must be a whole number')}"/></div>
+<h:commandButton value="#{langMB.tr('Search')}" action="#{subjectPublicMB.search}" styleClass="btn"/></div>
+<div class="product-grid"><ui:repeat value="#{subjectPublicMB.subjects}" var="s"><div class="product-card">
+<div class="product-card-head"><span class="mono-mark" aria-hidden="true">#{s.subjectName.substring(0, 1)}</span><div><h3><h:link outcome="/course" value="#{s.subjectName}"><f:param name="id" value="#{s.subjectID}"/></h:link></h3><span class="product-code">#{s.subjectCode} · #{empty s.category ? langMB.tr('IT program') : langMB.tr(s.category)}</span></div></div>
+<p>#{langMB.tr(s.description)}</p>
+<div class="price-lines"><div><span>#{langMB.code('Basic')}</span><b>#{langMB.money(subjectPublicMB.level(s,'Basic').tuitionFee)} USD / #{subjectPublicMB.level(s,'Basic').durationMonths} #{langMB.tr('months')}</b></div><div><span>#{langMB.code('Advanced')}</span><b>#{langMB.money(subjectPublicMB.level(s,'Advanced').tuitionFee)} USD / #{subjectPublicMB.level(s,'Advanced').durationMonths} #{langMB.tr('months')}</b></div></div>
+<label class="subject-pick"><h:selectBooleanCheckbox value="#{subjectPublicMB.sel[s.subjectID]}"/> #{langMB.tr('Add to comparison')}</label>
+<h:link outcome="/course" value="#{langMB.tr('View details')}" styleClass="btn sec"><f:param name="id" value="#{s.subjectID}"/></h:link></div></ui:repeat></div>
+<h:panelGroup layout="block" rendered="#{empty subjectPublicMB.subjects}" styleClass="empty-state"><h2>#{langMB.tr('No courses match your search')}</h2><p>#{langMB.tr('Try another keyword or clear a filter.')}</p></h:panelGroup>
+<div class="compare-bar"><h:commandButton value="#{langMB.tr('Compare selected courses')}" action="#{subjectPublicMB.search}" styleClass="btn"/></div></h:form>
 </ui:define></ui:composition></html>

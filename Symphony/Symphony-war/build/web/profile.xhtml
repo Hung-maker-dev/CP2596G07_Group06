@@ -2,16 +2,16 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>My Profile</h1>
+<h1>#{langMB.tr('Personal profile')}</h1>
 <h:form id="fp" enctype="multipart/form-data" styleClass="card"><div class="grid">
-<h:outputLabel value="Email"/><h:outputText value="#{profileMB.u.email}"/>
-<h:outputLabel for="fn" value="Full Name"/><h:inputText id="fn" value="#{profileMB.u.fullName}" required="true" requiredMessage="Please enter your full name."/>
-<h:outputLabel for="ph" value="Phone Number"/><h:inputText id="ph" value="#{profileMB.u.phone}"/>
-<h:outputLabel for="pu" value="Profile Photo"/><h:panelGroup><h:graphicImage value="#{profileMB.photoSrc}" alt="Current Profile Photo" styleClass="profile-photo" rendered="#{not empty profileMB.u.photoUrl}"/><h:inputFile id="pu" value="#{profileMB.photoFile}" pt:accept="#{profileMB.photoAccept}" styleClass="file-input"/><small class="form-hint">PNG or JPG, up to 5 MB.</small></h:panelGroup>
-<span/><h:commandButton value="Save Profile" action="#{profileMB.save}" styleClass="btn"/></div></h:form>
-<h:form id="fw" styleClass="card"><h3>Change Password</h3><div class="grid">
-<h:outputLabel value="Current Password"/><h:inputSecret value="#{profileMB.oldPw}" required="true" requiredMessage="Please enter your current password."/>
-<h:outputLabel value="New Password"/><h:inputSecret value="#{profileMB.newPw}" required="true" requiredMessage="Please enter a new password."/>
-<h:outputLabel value="Confirm New Password"/><h:inputSecret value="#{profileMB.confirmPw}" required="true" requiredMessage="Please confirm your new password."/>
-<span/><h:commandButton value="Change Password" action="#{profileMB.changePassword}" styleClass="btn"/></div></h:form>
+<div class="f"><h:outputLabel value="#{langMB.tr('Email')}"/><h:outputText value="#{profileMB.u.email}"/></div>
+<div class="f"><h:outputLabel for="fn" value="#{langMB.tr('Full name')}"/><h:inputText id="fn" value="#{profileMB.u.fullName}" required="true" requiredMessage="#{langMB.tr('Please enter your full name')}"/></div>
+<div class="f"><h:outputLabel for="ph" value="#{langMB.tr('Phone number')}"/><h:inputText id="ph" value="#{profileMB.u.phone}"/></div>
+<div class="f"><h:outputLabel for="pu" value="#{langMB.tr('Profile photo')}"/><h:panelGroup><h:graphicImage value="#{profileMB.photoSrc}" alt="#{langMB.tr('Current profile photo')}" styleClass="profile-photo" rendered="#{not empty profileMB.u.photoUrl}"/><h:inputFile id="pu" value="#{profileMB.photoFile}" pt:accept="#{profileMB.photoAccept}" styleClass="file-input"/><small class="form-hint">#{langMB.tr('PNG or JPG, up to 5 MB.')}</small></h:panelGroup></div>
+<div class="actions"><h:commandButton value="#{langMB.tr('Save profile')}" action="#{profileMB.save}" styleClass="btn"/></div></div></h:form>
+<h:form id="fw" styleClass="card"><h3>#{langMB.tr('Change password')}</h3><div class="grid">
+<div class="f"><h:outputLabel value="#{langMB.tr('Current password')}"/><h:inputSecret value="#{profileMB.oldPw}" required="true" requiredMessage="#{langMB.tr('Please enter your current password')}"/></div>
+<div class="f"><h:outputLabel value="#{langMB.tr('New password')}"/><h:inputSecret value="#{profileMB.newPw}" required="true" requiredMessage="#{langMB.tr('Please enter a new password')}"/></div>
+<div class="f"><h:outputLabel value="#{langMB.tr('Enter it again')}"/><h:inputSecret value="#{profileMB.confirmPw}" required="true" requiredMessage="#{langMB.tr('Please enter the password again')}"/></div>
+<div class="actions"><h:commandButton value="#{langMB.tr('Change password')}" action="#{profileMB.changePassword}" styleClass="btn"/></div></div></h:form>
 </ui:define></ui:composition></html>

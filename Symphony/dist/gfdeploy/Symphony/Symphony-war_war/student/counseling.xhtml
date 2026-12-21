@@ -2,13 +2,13 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Book an Advising Session</h1>
-<h:form id="fb" styleClass="card"><h3>Time Slot Info available</h3><h:dataTable value="#{bookMB.open}" var="s" styleClass="t">
-<h:column><f:facet name="header">Branch</f:facet>#{s.branch.branchName}</h:column><h:column><f:facet name="header">start start</f:facet>#{s.startTime}</h:column>
-<h:column><f:facet name="header">Ends</f:facet>#{s.endTime}</h:column><h:column><f:facet name="header">advising advising student</f:facet>#{s.advisor.fullName}</h:column>
-<h:column><h:commandButton value="book Info" action="#{bookMB.book(s)}" styleClass="btn"/></h:column></h:dataTable></h:form>
-<h:form id="fm" styleClass="card"><h3>My Appointments</h3><h:dataTable value="#{bookMB.mine}" var="s" styleClass="t">
-<h:column><f:facet name="header">Branch</f:facet>#{s.branch.branchName}</h:column><h:column><f:facet name="header">start start</f:facet>#{s.startTime}</h:column>
-<h:column><f:facet name="header">Status</f:facet>#{s.status}</h:column><h:column><f:facet name="header">Notes</f:facet>#{s.counselingNote}</h:column>
-<h:column><h:commandButton value="Cancel / change Info" action="#{bookMB.cancel(s)}" rendered="#{s.status eq 'Booked'}" styleClass="btn del" onclick="return confirm('Cancel Info appointment this?')"/></h:column></h:dataTable></h:form>
+<h1>#{langMB.tr('Book an advising session')}</h1>
+<h:form id="fb" styleClass="card"><h3>#{langMB.tr('Available time slots')}</h3><h:dataTable value="#{bookMB.open}" var="s" styleClass="t">
+<h:column><f:facet name="header">#{langMB.tr('Branch')}</f:facet>#{s.branch.branchName}</h:column><h:column><f:facet name="header">#{langMB.tr('Start')}</f:facet>#{langMB.time(s.startTime)}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('End')}</f:facet>#{langMB.time(s.endTime)}</h:column><h:column><f:facet name="header">#{langMB.tr('Advisor')}</f:facet>#{s.advisor.fullName}</h:column>
+<h:column><h:commandButton value="#{langMB.tr('Book')}" action="#{bookMB.book(s)}" styleClass="btn"/></h:column></h:dataTable></h:form>
+<h:form id="fm" styleClass="card"><h3>#{langMB.tr('My appointments')}</h3><h:dataTable value="#{bookMB.mine}" var="s" styleClass="t">
+<h:column><f:facet name="header">#{langMB.tr('Branch')}</f:facet>#{s.branch.branchName}</h:column><h:column><f:facet name="header">#{langMB.tr('Start')}</f:facet>#{langMB.time(s.startTime)}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Status')}</f:facet><span class="badge st-#{s.status}">#{langMB.code(s.status)}</span></h:column><h:column><f:facet name="header">#{langMB.tr('Note')}</f:facet>#{s.counselingNote}</h:column>
+<h:column><h:commandButton value="#{langMB.tr('Cancel / change')}" action="#{bookMB.cancel(s)}" rendered="#{s.status eq 'Booked'}" styleClass="btn del" onclick="return ask(this,'#{langMB.js('Cancel this appointment?')}')"/></h:column></h:dataTable></h:form>
 </ui:define></ui:composition></html>

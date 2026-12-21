@@ -2,11 +2,11 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Available Rooms</h1>
-<h:form styleClass="card"><div class="grid"><h:outputLabel value="Branch"/><h:selectOneMenu value="#{roomFreeMB.branch}" converter="entityConverter"><f:selectItem itemLabel="-- Select --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{roomFreeMB.branches}" var="o" itemValue="#{o}" itemLabel="#{o.branchName}"/></h:selectOneMenu>
-<h:outputLabel value="Date (yyyy-MM-dd)"/><h:inputText value="#{roomFreeMB.date}" converterMessage="Date must has format yyyy-MM-dd" type="date"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText>
-<h:outputLabel value="from time (HH:mm)"/><h:inputText value="#{roomFreeMB.start}" converterMessage="time must has format HH:mm"><f:convertDateTime type="localTime" pattern="HH:mm"/></h:inputText>
-<h:outputLabel value="to time (HH:mm)"/><h:inputText value="#{roomFreeMB.end}" converterMessage="time must has format HH:mm"><f:convertDateTime type="localTime" pattern="HH:mm"/></h:inputText>
-<span/><h:commandButton value="search room available" action="#{roomFreeMB.search}" styleClass="btn"/></div></h:form>
-<div class="card"><h:dataTable value="#{roomFreeMB.free}" var="r" styleClass="t"><h:column><f:facet name="header">room</f:facet>#{r.roomName}</h:column><h:column><f:facet name="header">Type</f:facet>#{r.roomType}</h:column><h:column><f:facet name="header">Capacity</f:facet>#{r.capacity}</h:column></h:dataTable></div>
+<h1>#{langMB.tr('Available rooms')}</h1>
+<h:form styleClass="card"><div class="grid"><div class="f"><h:outputLabel value="#{langMB.tr('Branch')}"/><h:selectOneMenu value="#{roomFreeMB.branch}" converter="entityConverter"><f:selectItem itemLabel="#{langMB.tr('-- Select --')}" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{roomFreeMB.branches}" var="o" itemValue="#{o}" itemLabel="#{o.branchName}"/></h:selectOneMenu></div>
+<div class="f"><h:outputLabel value="#{langMB.tr('Date')}"/><h:inputText value="#{roomFreeMB.date}" converterMessage="#{langMB.tr('The date must be in the format yyyy-MM-dd')}" type="date"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText></div>
+<div class="f"><h:outputLabel value="#{langMB.tr('From time')}"/><h:inputText value="#{roomFreeMB.start}" converterMessage="#{langMB.tr('The time must be in the format HH:mm')}" type="time"><f:convertDateTime type="localTime" pattern="HH:mm"/></h:inputText></div>
+<div class="f"><h:outputLabel value="#{langMB.tr('To time')}"/><h:inputText value="#{roomFreeMB.end}" converterMessage="#{langMB.tr('The time must be in the format HH:mm')}" type="time"><f:convertDateTime type="localTime" pattern="HH:mm"/></h:inputText></div>
+<div class="actions"><h:commandButton value="#{langMB.tr('Find available rooms')}" action="#{roomFreeMB.search}" styleClass="btn"/></div></div></h:form>
+<div class="card"><h:dataTable value="#{roomFreeMB.free}" var="r" styleClass="t"><h:column><f:facet name="header">#{langMB.tr('Room')}</f:facet>#{r.roomName}</h:column><h:column><f:facet name="header">#{langMB.tr('Type')}</f:facet>#{langMB.code(r.roomType)}</h:column><h:column><f:facet name="header">#{langMB.tr('Capacity')}</f:facet>#{r.capacity}</h:column></h:dataTable></div>
 </ui:define></ui:composition></html>

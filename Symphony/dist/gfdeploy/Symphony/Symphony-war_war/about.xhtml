@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
-<ui:composition template="/template.xhtml"><ui:define name="title">About Symphony</ui:define><ui:define name="content">
-<header class="feed-header"><span class="section-kicker">About Us</span><h1>IT Training at Symphony</h1><p>Learn about our center, why students choose Symphony, and how to get started.</p></header>
+<ui:composition template="/template.xhtml"><ui:define name="title">#{langMB.tr('About Symphony')}</ui:define><ui:define name="content">
+<header class="feed-header"><span class="section-kicker">#{langMB.tr('About us')}</span><h1>#{langMB.tr('IT training with Symphony')}</h1><p>#{langMB.tr('About the center, why students choose Symphony, and how to start learning.')}</p></header>
 <section class="info-page-list">
   <ui:repeat value="#{publicMB.infoPages}" var="page">
     <article class="feed-card info-page-card">
       <h:graphicImage value="#{publicMB.imageSrc(page)}" alt="#{langMB.pick(page.titleEn, page.titleVi)}" styleClass="feed-image" rendered="#{not empty page.imageUrl}"/>
-      <div class="feed-card-body"><span class="section-kicker">#{page.contentType}</span><h2>#{langMB.pick(page.titleEn, page.titleVi)}</h2><p class="feed-copy">#{langMB.pick(page.bodyEn, page.bodyVi)}</p></div>
+      <div class="feed-card-body"><span class="section-kicker">#{langMB.code(page.contentType)}</span><h2>#{langMB.pick(page.titleEn, page.titleVi)}</h2><p class="feed-copy">#{langMB.pick(page.bodyEn, page.bodyVi)}</p></div>
     </article>
   </ui:repeat>
 </section>
-<h:panelGroup layout="block" rendered="#{empty publicMB.infoPages}" styleClass="empty-state"><h2>Information is being updated</h2><p>More information about Symphony will be added soon.</p></h:panelGroup>
+<h:panelGroup layout="block" rendered="#{empty publicMB.infoPages}" styleClass="empty-state"><h2>#{langMB.tr('This information is being updated')}</h2><p>#{langMB.tr('We will add information about Symphony soon.')}</p></h:panelGroup>
 </ui:define></ui:composition></html>

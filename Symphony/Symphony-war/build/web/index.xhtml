@@ -1,125 +1,225 @@
 <?xml version='1.0' encoding='UTF-8' ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
-    <ui:composition template="/template.xhtml"><ui:define name="content">
-            <div class="home-page">
-                <section class="home-hero-grid">
-                    <article class="hero hero-feature">
-                        <div class="hero-carousel">
-                            <ui:repeat value="#{publicMB.banners}" var="b">
-                                <div class="hero-slide">
-                                    <h:graphicImage value="#{publicMB.imageSrc(b)}" alt="#{langMB.pick(b.titleEn, b.titleVi)}" styleClass="hero-banner-image" rendered="#{not empty b.imageUrl}"/>
-                                    <div class="hero-copy">
-                                        <span class="hero-kicker">IT Training - Symphony Limited</span>
-                                        <h1>#{langMB.pick(b.titleEn, b.titleVi)}</h1>
-                                        <p>#{langMB.pick(b.bodyEn, b.bodyVi)}</p>
-                                        <div class="hero-actions">
-                                            <h:link outcome="/subjects" value="Explore Courses" styleClass="btn"/>
-                                            <h:link outcome="/classes" value="View Open Classes" styleClass="btn sec"/>
-                                        </div>
-                                    </div>
-                                </div>
-                            </ui:repeat>
-                        </div>
-                        <h:panelGroup rendered="#{empty publicMB.banners}" layout="block" styleClass="hero-copy">
-                            <span class="hero-kicker">IT Training - Symphony Limited</span>
-                            <h1>Start your learning journey with Symphony</h1>
-                            <p>Choose a course, take a placement exam, and enroll in a class at a branch near you.</p>
-                            <div class="hero-actions">
-                                <h:link outcome="/subjects" value="Explore Courses" styleClass="btn"/>
-                                <h:link outcome="/classes" value="View Open Classes" styleClass="btn sec"/>
-                            </div>
-                        </h:panelGroup>
-                    </article>
-                    <aside class="portal-quick-card">
-                        <div>
-                            <span class="section-kicker">Get Started</span>
-                            <h2>from registration to class</h2>
-                            <div class="steps-list">
-                                <div class="step-row"><span>01</span><p>Choose a course and preferred class</p></div>
-                                <div class="step-row"><span>02</span><p>Register for and take a placement exam</p></div>
-                                <div class="step-row"><span>03</span><p>Confirm level Basic or Advanced</p></div>
-                                <div class="step-row"><span>04</span><p>Pay tuition and start learning</p></div>
-                            </div>
-                        </div>
-                        <div class="quick-links">
-                            <h:link outcome="/result" value="Check Exam Results" styleClass="quick-link"/>
-                            <h:link outcome="/verify" value="Verify Certificate" styleClass="quick-link"/>
-                            <h:link outcome="/inquiry" value="Book an Advising Session" styleClass="quick-link"/>
-                        </div>
-                    </aside>
-                </section>
+<ui:composition template="/template.xhtml"><ui:define name="metadata"><f:metadata><f:viewAction action="#{authMB.home}"/></f:metadata></ui:define><ui:define name="content">
+<div class="home-page">
 
-                <section id="catalog" class="catalog-section">
-                    <div class="section-heading">
-                        <div><span class="section-kicker">Our Programs</span><h1>Featured Courses</h1><p>Compare tuition and course duration, then choose the learning path that suits you.</p></div>
-                        <h:link outcome="/subjects" value="All Courses" styleClass="text-link"/>
-                    </div>
-                    <div class="product-grid">
-                        <ui:repeat value="#{publicMB.subjects}" var="s">
-                            <article class="product-card">
-                                <div class="product-card-head"><span class="badge">#{empty s.category ? 'IT Program' : s.category}</span><span class="product-code">#{s.subjectCode}</span></div>
-                                <h2>#{s.subjectName}</h2>
-                                <p>#{empty s.description ? 'A learning path with Basic and Advanced levels, plus an entrance exam to recommend a suitable class.' : s.description}</p>
-                                <div class="product-meta">
-                                    <div><span>Tuition Basic</span><strong>#{publicMB.getBasicLevelFee(s.subjectID)} USD</strong></div>
-                                    <div><span>Duration</span><strong>#{publicMB.getBasicLevelDuration(s.subjectID)} months</strong></div>
-                                </div>
-                                <h:link outcome="/subjects" value="View Course Details" styleClass="btn sec product-action">
-                                    <f:param name="subjectId" value="#{s.subjectID}"/>
-                                </h:link>
-                            </article>
-                        </ui:repeat>
-                    </div>
-                    <h:panelGroup layout="block" rendered="#{empty publicMB.subjects}" styleClass="empty-state"><h2>No courses are available yet</h2><p>Published course information will appear here.</p></h:panelGroup>
-                </section>
+  <!-- 1. Dark first screen: course side and exam side. Published banners rotate in the course side. -->
+  <section class="lead">
+    <ui:repeat value="#{publicMB.banners}" var="b" varStatus="st"><div class="lead-bg #{st.first ? 'is-on' : ''}"><h:graphicImage value="#{publicMB.imageSrc(b)}" alt="" rendered="#{not empty b.imageUrl}"/></div></ui:repeat>
+    <div class="lead-shape" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <p class="lead-kicker">#{langMB.tr('IT training - Symphony Limited')}</p>
+      <div class="lead-split">
+        <div class="lead-side lead-slides">
+          <ui:repeat value="#{publicMB.banners}" var="b" varStatus="st"><div class="lead-slide #{st.first ? 'is-on' : ''}">
+            <span class="lead-tag">#{langMB.tr('Courses')}</span>
+            <h1 class="display">#{langMB.pick(b.titleEn, b.titleVi)}</h1><p>#{langMB.pick(b.bodyEn, b.bodyVi)}</p>
+          </div></ui:repeat>
+          <h:panelGroup layout="block" rendered="#{empty publicMB.banners}" styleClass="lead-slide is-on">
+            <span class="lead-tag">#{langMB.tr('Courses')}</span>
+            <h1 class="display">#{langMB.tr('Learn real IT skills')}</h1><p>#{langMB.tr('Choose a course, take an entrance exam, and join a suitable class at a branch near you.')}</p>
+          </h:panelGroup>
+          <h:link outcome="/subjects" value="#{langMB.tr('Explore courses')}" styleClass="btn accent lg"/>
+        </div>
+        <div class="lead-side">
+          <div class="lead-slide is-on">
+            <span class="lead-tag">#{langMB.tr('Entrance exam')}</span>
+            <h2 class="display">#{langMB.tr('Start at the right level')}</h2><p>#{langMB.tr('The entrance exam recommends the Basic or Advanced level, so you join the class that suits you.')}</p>
+          </div>
+          <h:link outcome="/classes" value="#{langMB.tr('View open classes')}" styleClass="btn accent lg"/>
+        </div>
+      </div>
+      <h:panelGroup layout="block" rendered="#{publicMB.banners.size() gt 1}" styleClass="lead-dots"><ui:repeat value="#{publicMB.banners}" var="b" varStatus="st"><button type="button" class="#{st.first ? 'is-on' : ''}" aria-label="#{langMB.pick(b.titleEn, b.titleVi)}"></button></ui:repeat></h:panelGroup>
+    </div>
+  </section>
 
-                <section id="open-classes" class="catalog-section">
-                    <div class="section-heading">
-                        <div><span class="section-kicker">Upcoming Classes</span><h1>Open Classes</h1><p>Choose a class by course, level, and branch.</p></div>
-                        <h:link outcome="/classes" value="All Classes" styleClass="text-link"/>
-                    </div>
-                    <div class="product-grid class-grid">
-                        <ui:repeat value="#{publicMB.openClasses}" var="c">
-                            <article class="product-card class-card">
-                                <div class="product-card-head"><span class="badge">#{c.level}</span><span class="product-code">#{c.classCode}</span></div>
-                                <h2>#{c.subject.subjectName}</h2>
-                                <p><b>Branch:</b> #{c.branch.branchName}</p>
-                                <div class="product-meta">
-                                    <div><span>Starts</span><strong>#{c.startDate}</strong></div>
-                                    <div><span>Capacity</span><strong>#{c.capacity} learners</strong></div>
-                                </div>
-                                <h:link outcome="/classes" value="View Class Details" styleClass="btn sec product-action"/>
-                            </article>
-                        </ui:repeat>
-                    </div>
-                    <h:panelGroup layout="block" rendered="#{empty publicMB.openClasses}" styleClass="empty-state"><h2>No classes are currently open</h2><p>The class list will be updated when registration opens.</p></h:panelGroup>
-                </section>
+  <!-- 2. Strip with the names of the courses -->
+  <h:panelGroup layout="block" styleClass="strip" rendered="#{not empty publicMB.subjects}"><div class="strip-row">
+    <ui:repeat value="#{publicMB.subjects}" var="s"><h:link outcome="/course" value="#{s.subjectName}"><f:param name="id" value="#{s.subjectID}"/></h:link></ui:repeat>
+  </div></h:panelGroup>
 
-                <section id="branches" class="discovery-strip">
-                    <div class="discovery-grid">
-                        <div>
-                            <div class="section-heading"><div><span class="section-kicker">Info you</span><h2>Branch</h2></div><h:link outcome="/branches" value="View post object" styleClass="text-link"/></div>
-                            <div class="branch-list">
-                                <ui:repeat value="#{publicMB.branches}" var="branch">
-                                    <article class="branch-card"><h3>#{branch.branchName}</h3><p>#{branch.address}</p><a href="tel:#{branch.phone}">#{branch.phone}</a></article>
-                                </ui:repeat>
-                            </div>
-                            <h:panelGroup layout="block" rendered="#{empty publicMB.branches}" styleClass="empty-state"><p>Branch Information will is update log Info.</p></h:panelGroup>
-                        </div>
-                        <h:panelGroup layout="block" rendered="#{not empty publicMB.recentNews or not empty publicMB.faqs}">
-                            <div class="section-heading"><div><span class="section-kicker">update log new</span><h2>Symphony News</h2></div><h:link outcome="/news" value="View All" styleClass="text-link"/></div>
-                            <h:panelGroup layout="block" rendered="#{not empty publicMB.recentNews}" styleClass="news-list">
-                                <ui:repeat value="#{publicMB.recentNews}" var="n"><article class="news-item news-item-featured">
-                                    <h:graphicImage value="#{publicMB.imageSrc(n)}" alt="#{langMB.pick(n.titleEn, n.titleVi)}" styleClass="news-thumb" rendered="#{not empty n.imageUrl}"/>
-                                    <div><h3>#{langMB.pick(n.titleEn, n.titleVi)}</h3><p>#{langMB.pick(n.bodyEn, n.bodyVi)}</p><small>#{n.publishedAt}</small></div>
-                                </article></ui:repeat>
-                            </h:panelGroup>
-                            <h:panelGroup layout="block" rendered="#{not empty publicMB.faqs}" styleClass="faq-list">
-                                <ui:repeat value="#{publicMB.faqs}" var="faq"><details><summary>#{langMB.pick(faq.titleEn, faq.titleVi)}</summary><p>#{langMB.pick(faq.bodyEn, faq.bodyVi)}</p></details></ui:repeat>
-                            </h:panelGroup>
-                        </h:panelGroup>
-                    </div>
-                </section>
+  <!-- 3. The way from registration to class, with a card in the middle -->
+  <section class="band band-tint">
+    <div class="wrap">
+      <h2 class="display xl">#{langMB.tr('Two levels.')}<br/>#{langMB.tr('One clear path.')}</h2>
+      <p class="band-lead">#{langMB.tr('Start with the basics or go straight to the advanced level. The entrance exam shows the way.')}</p>
+      <div class="path">
+        <div class="path-side">
+          <span class="lead-tag">#{langMB.code('Basic')}</span><h3>#{langMB.tr('Build the foundation')}</h3>
+          <p>#{langMB.tr('For students who are new to the subject. Learn step by step, with practice in the lab.')}</p>
+        </div>
+        <div class="path-card">
+          <h3>#{langMB.tr('From registration to class')}</h3>
+          <ol>
+            <li>#{langMB.tr('Choose a suitable course and class')}</li>
+            <li>#{langMB.tr('Register for and complete the entrance exam')}</li>
+            <li>#{langMB.tr('Confirm your level: Basic or Advanced')}</li>
+            <li>#{langMB.tr('Pay tuition and start learning')}</li>
+          </ol>
+          <h:link outcome="/register" value="#{langMB.tr('Create an account')}" styleClass="btn" rendered="#{!authMB.loggedIn}"/>
+          <h:link outcome="/dashboard" value="#{langMB.tr('Dashboard')}" styleClass="btn" rendered="#{authMB.loggedIn}"/>
+        </div>
+        <div class="path-side">
+          <span class="lead-tag">#{langMB.code('Advanced')}</span><h3>#{langMB.tr('Go further')}</h3>
+          <p>#{langMB.tr('For students who already know the basics. Study deeper topics and finish with a certificate.')}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3b. The website itself: a real screen of a student in a laptop, with an exam result in front of it -->
+  <section class="band product">
+    <div class="wrap product-split">
+      <div class="product-view">
+        <div class="product-bars" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="laptop"><div class="laptop-lid"><img src="#{resource[langMB.english ? 'images/app-en.png' : 'images/app-vi.png']}" width="1800" height="1125" loading="lazy" alt="#{langMB.tr('Student dashboard with things to do, classes and the next lessons')}"/></div><div class="laptop-base"></div></div>
+        <div class="result-window">
+          <div class="result-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <p>#{langMB.tr('Entrance exam')} Python</p>
+          <p class="result-score"><strong>75</strong> / 100</p>
+          <div class="result-line" aria-hidden="true"><i></i></div>
+          <p>#{langMB.tr('Recommended level:')} <span class="badge">#{langMB.code('Advanced')}</span></p>
+        </div>
+      </div>
+      <div class="product-text">
+        <h2 class="display">#{langMB.tr('Learn, test, track.')} <em>#{langMB.tr('All in one place.')}</em></h2>
+        <p>#{langMB.tr('Your dashboard shows the next lessons, the assignments due and the payments to make.')}</p>
+        <p>#{langMB.tr('After the entrance exam you see your score and the recommended level, then choose a class that matches.')}</p>
+        <div class="product-actions">
+          <h:link outcome="/register" value="#{langMB.tr('Create an account')}" styleClass="btn accent lg" rendered="#{!authMB.loggedIn}"/>
+          <h:link outcome="/dashboard" value="#{langMB.tr('Dashboard')}" styleClass="btn accent lg" rendered="#{authMB.loggedIn}"/>
+          <h:link outcome="/classes" value="#{langMB.tr('View open classes')}" styleClass="btn sec lg"/>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Search and featured courses -->
+  <section id="catalog" class="band">
+    <div class="wrap">
+      <h2 class="display">#{langMB.tr('Find a course that fits')}</h2>
+      <p class="band-lead">#{langMB.tr('Compare tuition and duration, and choose the right path.')}</p>
+      <form id="homeSearch" class="finder" method="get" action="#{request.contextPath}/subjects.xhtml" role="search">
+        <span class="finder-tabs"><button type="button" class="is-on" data-to="#{request.contextPath}/subjects.xhtml" aria-pressed="true">#{langMB.tr('Courses')}</button><button type="button" data-to="#{request.contextPath}/classes.xhtml" aria-pressed="false">#{langMB.tr('Open classes')}</button></span>
+        <input type="text" name="q" placeholder="#{langMB.tr('Course name, for example Java')}" aria-label="#{langMB.tr('Keyword')}"/>
+        <button type="submit" class="btn accent">#{langMB.tr('Search')}</button>
+      </form>
+      <div class="product-grid">
+        <ui:repeat value="#{publicMB.featured}" var="s">
+          <h:panelGroup layout="block" styleClass="product-card">
+            <div class="product-card-head"><span class="mono-mark" aria-hidden="true">#{s.subjectName.substring(0, 1)}</span><div><h3>#{s.subjectName}</h3><span class="product-code">#{s.subjectCode} · #{empty s.category ? langMB.tr('IT program') : langMB.tr(s.category)}</span></div></div>
+            <p>#{empty s.description ? langMB.tr('The training path has Basic and Advanced levels, with an entrance exam to recommend your class.') : langMB.tr(s.description)}</p>
+            <div class="product-meta">
+              <div><span>#{langMB.tr('Basic tuition')}</span><strong>#{langMB.money(publicMB.getBasicLevelFee(s.subjectID))} USD</strong></div>
+              <div><span>#{langMB.tr('Duration')}</span><strong>#{publicMB.getBasicLevelDuration(s.subjectID)} #{langMB.tr('months')}</strong></div>
             </div>
-        </ui:define></ui:composition></html>
+            <h:link outcome="/course" value="#{langMB.tr('View course details')}" styleClass="btn sec product-action"><f:param name="id" value="#{s.subjectID}"/></h:link>
+          </h:panelGroup>
+        </ui:repeat>
+      </div>
+      <h:panelGroup layout="block" rendered="#{empty publicMB.subjects}" styleClass="empty-state"><h3>#{langMB.tr('No published courses yet')}</h3><p>#{langMB.tr('Course information will appear here once it is published.')}</p></h:panelGroup>
+      <p class="band-more"><h:link outcome="/subjects" value="#{langMB.tr('All courses')}" styleClass="btn sec"/></p>
+    </div>
+  </section>
+
+  <!-- 5. Figures counted from the database -->
+  <section class="band band-dark">
+    <div class="wrap">
+      <h2 class="display">#{langMB.tr('Symphony in numbers')}</h2>
+      <div class="figures">
+        <div class="figure-main"><strong>#{publicMB.subjectCount}</strong><div><h3>#{langMB.tr('IT courses')}</h3><p>#{langMB.tr('Each course has its own learning path, entrance exam, and final exam.')}</p></div></div>
+        <dl>
+          <div><dt>#{publicMB.openClassCount}</dt><dd>#{langMB.tr('classes open for registration')}</dd></div>
+          <div><dt>#{publicMB.openSeatCount}</dt><dd>#{langMB.tr('places in open classes')}</dd></div>
+          <div><dt>#{publicMB.branches.size()}</dt><dd>#{langMB.tr('branches')}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Open classes -->
+  <section id="open-classes" class="band">
+    <div class="wrap">
+      <h2 class="display">#{langMB.tr('Classes starting soon')}</h2>
+      <p class="band-lead">#{langMB.tr('Choose a class by course, level, and branch.')}</p>
+      <div class="class-rows">
+        <ui:repeat value="#{publicMB.nextClasses}" var="c">
+          <h:link outcome="/classes" styleClass="class-row"><f:param name="q" value="#{c.subject.subjectName}"/>
+            <time>#{c.startDate}</time><span class="class-name"><b>#{c.subject.subjectName}</b><small>#{c.classCode} · #{c.branch.branchName}</small></span><span class="badge">#{langMB.code(c.level)}</span><span class="class-seats">#{c.capacity} #{langMB.tr('students')}</span>
+          </h:link>
+        </ui:repeat>
+      </div>
+      <h:panelGroup layout="block" rendered="#{empty publicMB.nextClasses}" styleClass="empty-state"><h3>#{langMB.tr('No open classes yet')}</h3><p>#{langMB.tr('The class list will be updated when registration opens.')}</p></h:panelGroup>
+      <p class="band-more"><h:link outcome="/classes" value="#{langMB.tr('All classes')}" styleClass="btn sec"/></p>
+    </div>
+  </section>
+
+  <!-- 7. Call to register -->
+  <section class="band band-accent">
+    <div class="wrap">
+      <h2 class="display xl">#{langMB.tr('Find your level')}</h2>
+      <div class="cta-row">
+        <h:link outcome="/register" value="#{langMB.tr('Register')}" styleClass="btn light lg" rendered="#{!authMB.loggedIn}"/>
+        <h:link outcome="/fees" value="#{langMB.tr('View tuition')}" styleClass="btn ghost lg"/>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. News and questions: shown when something is published -->
+  <h:panelGroup layout="block" styleClass="band" rendered="#{not empty publicMB.recentNews or not empty publicMB.faqs}">
+    <div class="wrap">
+      <h:panelGroup layout="block" rendered="#{not empty publicMB.recentNews}">
+        <h2 class="display">#{langMB.tr('Symphony news')}</h2>
+        <div class="news-grid"><ui:repeat value="#{publicMB.recentNews}" var="n"><article class="news-item">
+          <h:graphicImage value="#{publicMB.imageSrc(n)}" alt="" styleClass="news-thumb" rendered="#{not empty n.imageUrl}"/>
+          <div><h3>#{langMB.pick(n.titleEn, n.titleVi)}</h3><p>#{langMB.pick(n.bodyEn, n.bodyVi)}</p><small>#{langMB.time(n.publishedAt)}</small></div>
+        </article></ui:repeat></div>
+        <p class="band-more"><h:link outcome="/news" value="#{langMB.tr('View all')}" styleClass="btn sec"/></p>
+      </h:panelGroup>
+      <h:panelGroup layout="block" rendered="#{not empty publicMB.faqs}" styleClass="home-faq">
+        <h2 class="display">#{langMB.tr('Frequently asked questions')}</h2>
+        <div class="faq-list"><ui:repeat value="#{publicMB.faqs}" var="faq"><details><summary>#{langMB.pick(faq.titleEn, faq.titleVi)}</summary><p>#{langMB.pick(faq.bodyEn, faq.bodyVi)}</p></details></ui:repeat></div>
+      </h:panelGroup>
+    </div>
+  </h:panelGroup>
+
+  <!-- 9. Branches -->
+  <section id="branches" class="band band-tint">
+    <div class="wrap">
+      <h2 class="display">#{langMB.tr('A branch near you')}</h2>
+      <div class="branch-grid"><ui:repeat value="#{publicMB.branches}" var="branch"><article class="branch-card"><h3>#{branch.branchName}</h3><p>#{branch.address}</p><a href="tel:#{branch.phone}">#{branch.phone}</a></article></ui:repeat></div>
+      <h:panelGroup layout="block" rendered="#{empty publicMB.branches}" styleClass="empty-state"><p>#{langMB.tr('Branch information will be updated soon.')}</p></h:panelGroup>
+      <p class="band-more"><h:link outcome="/branches" value="#{langMB.tr('View map')}" styleClass="btn sec"/></p>
+    </div>
+  </section>
+
+  <!-- 10. Talk to an advisor -->
+  <section class="lead lead-end">
+    <div class="lead-shape" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <h2 class="display">#{langMB.tr('Not sure where to start?')}</h2>
+      <p>#{langMB.tr('Tell an advisor what you want to learn. We will help you choose a course, a level, and a branch.')}</p>
+      <div class="cta-row start"><h:link outcome="/inquiry" value="#{langMB.tr('Contact an advisor')}" styleClass="btn accent lg"/><h:link outcome="/faqs" value="#{langMB.tr('Read the FAQ')}" styleClass="btn ghost lg"/></div>
+    </div>
+  </section>
+</div>
+<script type="text/javascript">
+(function () {
+  var form = document.getElementById('homeSearch');
+  var tabs = form.querySelectorAll('.finder-tabs button');
+  tabs.forEach(function (t) { t.addEventListener('click', function () {
+    tabs.forEach(function (x) { x.classList.toggle('is-on', x === t); x.setAttribute('aria-pressed', String(x === t)); });
+    form.action = t.getAttribute('data-to');
+  }); });
+  var dots = document.querySelectorAll('.lead-dots button');
+  if (!dots.length) return;
+  var slides = document.querySelectorAll('.lead-slides .lead-slide'), bgs = document.querySelectorAll('.lead-bg'), now = 0, timer;
+  function show(i) { now = i; [slides, bgs, dots].forEach(function (l) { l.forEach(function (e, k) { e.classList.toggle('is-on', k === i); }); }); }
+  function stop() { clearInterval(timer); }
+  dots.forEach(function (d, i) { d.addEventListener('click', function () { stop(); show(i); }); });
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(function () { show((now + 1) % dots.length); }, 7000);
+  document.querySelector('.lead-slides').addEventListener('focusin', stop);
+})();
+</script>
+</ui:define></ui:composition></html>

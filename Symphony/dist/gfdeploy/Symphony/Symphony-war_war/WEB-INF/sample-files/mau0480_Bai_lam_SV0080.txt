@@ -1,0 +1,5 @@
+Bài 1 - Đặng Minh Nam
+IaaS: thuê máy ảo, tự cài hệ điều hành và phần mềm.
+PaaS: chỉ đưa mã nguồn lên, nền tảng do nhà cung cấp quản lý.
+SaaS: dùng ngay phần mềm qua trình duyệt.
+Trường học: chọn SaaS cho email và lớp học, PaaS cho trang web riêng.

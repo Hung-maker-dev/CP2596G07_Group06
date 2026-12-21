@@ -1,0 +1,6 @@
+Bài 1 - Lê Thanh Hân
+1. Mật khẩu yếu - mức cao - dùng mật khẩu dài, bật xác thực hai lớp.
+2. Phần mềm cũ - mức cao - cập nhật định kỳ.
+3. Email lừa đảo - mức trung bình - tập huấn nhân viên.
+4. Mất dữ liệu - mức cao - sao lưu hằng ngày.
+5. Wi-Fi dùng chung - mức trung bình - tách mạng khách.

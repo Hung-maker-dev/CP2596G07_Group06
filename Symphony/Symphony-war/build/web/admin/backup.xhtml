@@ -2,10 +2,10 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Backup and Restore Data</h1>
-<h:form styleClass="card"><p>library item sao Info on computer topic SQL Server: <b>#{backupMB.folder}</b> (change with tham number <code>BackupDir</code>). library item must exist Info and Info account run SQL Server must has permission record.</p><h:commandButton value="Sao Info ngay" action="#{backupMB.backup}" styleClass="btn"/></h:form>
-<h:form styleClass="card"><h3>Restore from Backup</h3><p>all session do task will is Info trong Info restore restore and data materials current Info is record overwrite.</p>
-<h:selectOneMenu value="#{backupMB.selected}"><f:selectItem itemLabel="-- Select post sao Info --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{backupMB.backups}"/></h:selectOneMenu>
-<div class="grid" style="margin-top:12px"><h:outputLabel value="enter RESTORE to verify receive"/><h:inputText value="#{backupMB.confirm}" style="max-width:200px"/></div><br/>
-<h:commandButton value="Restore" action="#{backupMB.restore}" styleClass="btn del" onclick="return confirm('data materials current Info will is record overwrite. continue continue?')"/></h:form>
+<h1>#{langMB.tr('Data backup and restore')}</h1>
+<h:form styleClass="card"><p>#{langMB.tr('Backup folder on the SQL Server machine:')} <b>#{backupMB.folder}</b> #{langMB.tr('(change it with the parameter')} <code>BackupDir</code>#{langMB.tr('). The folder must exist, and the SQL Server account must have write permission.')}</p><h:commandButton value="#{langMB.tr('Back up now')}" action="#{backupMB.backup}" styleClass="btn"/></h:form>
+<h:form styleClass="card"><h3>#{langMB.tr('Restore from a backup')}</h3><p>#{langMB.tr('All sessions will be disconnected during the restore, and current data will be overwritten.')}</p>
+<h:selectOneMenu value="#{backupMB.selected}"><f:selectItem itemLabel="#{langMB.tr('-- Select a backup --')}" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{backupMB.backups}"/></h:selectOneMenu>
+<div class="grid" style="margin-top:12px"><h:outputLabel value="#{langMB.tr('Type RESTORE to confirm')}"/><h:inputText value="#{backupMB.confirm}" style="max-width:200px"/></div><br/>
+<h:commandButton value="#{langMB.tr('Restore')}" action="#{backupMB.restore}" styleClass="btn del" onclick="return ask(this,'#{langMB.js('Replace all current data with this backup?')}')"/></h:form>
 </ui:define></ui:composition></html>

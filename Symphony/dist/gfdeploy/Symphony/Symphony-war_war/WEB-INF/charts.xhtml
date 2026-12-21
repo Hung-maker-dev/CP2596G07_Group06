@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!-- WEB-INF/charts.xhtml: draws the charts of a report. Parameter: charts, a list of mypack.util.Chart. Every bar is a table row, so the numbers can also be read as text. -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:ui="jakarta.faces.facelets">
+<ui:fragment rendered="#{not empty charts}"><section class="charts"><ui:repeat value="#{charts}" var="ch"><figure class="card chart #{ch.columns ? 'chart-columns' : ''}">
+<figcaption>#{ch.title}</figcaption>
+<ui:fragment rendered="#{ch.legend and ch.drawn}"><p class="keys"><ui:repeat value="#{ch.series}" var="name" varStatus="st"><span><i class="tone#{st.index + 1}"></i>#{name}</span></ui:repeat></p></ui:fragment>
+<ui:fragment rendered="#{ch.drawn}"><div class="plot"><table><tbody><ui:repeat value="#{ch.bars}" var="b"><tr><th scope="row">#{b.label}</th><td class="track"><div><ui:repeat value="#{b.parts}" var="p"><span class="tone#{p.tone}" style="--v:#{p.size}" title="#{p.tip}"></span></ui:repeat></div></td><td class="value">#{b.text}</td></tr></ui:repeat></tbody></table></div></ui:fragment>
+<ui:fragment rendered="#{!ch.drawn}"><p class="hint">#{langMB.tr('No data yet')}</p></ui:fragment>
+<ui:fragment rendered="#{not empty ch.note}"><p class="chart-note">#{ch.note}</p></ui:fragment>
+</figure></ui:repeat></section></ui:fragment>
+</ui:composition>

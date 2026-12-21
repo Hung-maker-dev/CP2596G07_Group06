@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
-<ui:composition template="/template.xhtml"><ui:define name="content"><h1>Verify Certificate</h1>
-<h:form styleClass="card"><h:inputText value="#{certMB.code}" style="max-width:300px"/> <h:commandButton value="verify minh" action="#{certMB.verify}" styleClass="btn"/></h:form>
-<h:panelGroup rendered="#{certMB.code != null and certMB.found == null}"><div class="card"><b>Invalid</b>: Info search find certificate has code this.</div></h:panelGroup>
-<h:panelGroup rendered="#{certMB.found != null}"><div class="card"><b>#{certMB.found.certificateStatus eq 'Valid' ? 'VALID' : 'REVOKED'}</b><p>Recipient: #{certMB.found.student.user.fullName}</p><p>Course: #{certMB.found.clazz.subject.subjectName} (#{certMB.found.clazz.level})</p><p>Issue Date: #{certMB.found.certificateIssuedAt}</p></div></h:panelGroup>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
+<ui:composition template="/template.xhtml"><ui:define name="content"><h1>#{langMB.tr('Verify a certificate')}</h1>
+<p class="intro">#{langMB.tr('Enter the code printed on the certificate, for example SYM-2026-1A2B3C4D. You will see the owner, the course, and whether the certificate is valid.')}</p>
+<h:form styleClass="card big-search"><h:inputText value="#{certMB.code}" pt:placeholder="#{langMB.tr('Certificate code')}"/><h:commandButton value="#{langMB.tr('Verify')}" action="#{certMB.verify}" styleClass="btn"/></h:form>
+<h:panelGroup rendered="#{certMB.code != null and certMB.found == null}"><div class="card"><b>#{langMB.tr('INVALID')}</b>#{langMB.tr(': no certificate has this code.')}</div></h:panelGroup>
+<h:panelGroup rendered="#{certMB.found != null}"><div class="card"><span class="badge st-#{certMB.found.certificateStatus}">#{certMB.found.certificateStatus eq 'Valid' ? langMB.tr('VALID') : langMB.tr('REVOKED')}</span><p>#{langMB.tr('Recipient:')} #{certMB.found.student.user.fullName}</p><p>#{langMB.tr('Course:')} #{certMB.found.clazz.subject.subjectName} (#{langMB.code(certMB.found.clazz.level)})</p><p>#{langMB.tr('Issued on:')} #{langMB.time(certMB.found.certificateIssuedAt)}</p></div></h:panelGroup>
 </ui:define></ui:composition></html>

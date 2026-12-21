@@ -2,11 +2,11 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>assign public instructor and classroom</h1>
+<h1>#{langMB.tr('Assign instructors and rooms')}</h1>
 <h:form styleClass="card"><div class="grid">
-<h:outputLabel value="class"/><h:selectOneMenu value="#{assignMB.cls}" converter="entityConverter" onchange="submit()" valueChangeListener="#{assignMB.classChanged}"><f:selectItem itemLabel="-- Select --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{assignMB.classes}" var="o" itemValue="#{o}" itemLabel="#{o.classCode} - #{o.subject.subjectName} (#{o.status})"/></h:selectOneMenu>
-<h:outputLabel value="student number / capacity capacity class"/><h:outputText value="#{assignMB.enrolled} / #{assignMB.cls.capacity}" rendered="#{assignMB.cls != null}"/>
-<h:outputLabel value="Instructor (correct Info, currently activity activity)"/><h:selectOneMenu value="#{assignMB.faculty}" converter="entityConverter"><f:selectItem itemLabel="-- Select --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{assignMB.faculties}" var="o" itemValue="#{o}" itemLabel="#{o.user.fullName}"/></h:selectOneMenu>
-<h:outputLabel value="room (with branch, enough capacity capacity)"/><h:selectOneMenu value="#{assignMB.room}" converter="entityConverter"><f:selectItem itemLabel="-- Select --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{assignMB.rooms}" var="o" itemValue="#{o}" itemLabel="#{o.roomName} (#{o.capacity} seat)"/></h:selectOneMenu>
-<span/><h:commandButton value="Save assign public (check answer Info Info)" action="#{assignMB.save}" styleClass="btn"/></div></h:form>
+<div class="f"><h:outputLabel value="#{langMB.tr('Class')}"/><h:selectOneMenu value="#{assignMB.cls}" converter="entityConverter" onchange="submit()" valueChangeListener="#{assignMB.classChanged}"><f:selectItem itemLabel="#{langMB.tr('-- Select --')}" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{assignMB.classes}" var="o" itemValue="#{o}" itemLabel="#{o.classCode} - #{o.subject.subjectName} (#{langMB.code(o.status)})"/></h:selectOneMenu></div>
+<div class="f"><h:outputLabel value="#{langMB.tr('Enrolled / class capacity')}"/><h:outputText value="#{assignMB.enrolled} / #{assignMB.cls.capacity}" rendered="#{assignMB.cls != null}"/></div>
+<div class="f"><h:outputLabel value="#{langMB.tr('Instructor (teaches the course, active)')}"/><h:selectOneMenu value="#{assignMB.faculty}" converter="entityConverter"><f:selectItem itemLabel="#{langMB.tr('-- Select --')}" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{assignMB.faculties}" var="o" itemValue="#{o}" itemLabel="#{o.user.fullName}"/></h:selectOneMenu></div>
+<div class="f"><h:outputLabel value="#{langMB.tr('Room (same branch, large enough)')}"/><h:selectOneMenu value="#{assignMB.room}" converter="entityConverter"><f:selectItem itemLabel="#{langMB.tr('-- Select --')}" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{assignMB.rooms}" var="o" itemValue="#{o}" itemLabel="#{o.roomName} (#{o.capacity} #{langMB.tr('seats)')}"/></h:selectOneMenu></div>
+<div class="actions"><h:commandButton value="#{langMB.tr('Save assignment (checks for schedule conflicts)')}" action="#{assignMB.save}" styleClass="btn"/></div></div></h:form>
 </ui:define></ui:composition></html>

@@ -1,16 +1,17 @@
 <?xml version='1.0' encoding='UTF-8' ?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
-<ui:composition template="/template.xhtml"><ui:define name="title">Register</ui:define><ui:define name="content">
-<div class="card auth"><h1>Create an Account</h1>
-<h:form id="fr" rendered="#{!authMB.awaitingVerify}"><div class="grid">
-  <h:outputLabel for="fn" value="Full Name"/><h:panelGroup><h:inputText id="fn" value="#{authMB.regName}" required="true" requiredMessage="Please enter your full name."/><h:message for="fn"/></h:panelGroup>
-  <h:outputLabel for="em" value="email"/><h:panelGroup><h:inputText id="em" value="#{authMB.regEmail}" required="true" requiredMessage="Please enter your email address."/><h:message for="em"/></h:panelGroup>
-  <h:outputLabel for="ph" value="Phone Number"/><h:panelGroup><h:inputText id="ph" value="#{authMB.regPhone}" required="true" requiredMessage="Please enter your phone number."/><h:message for="ph"/></h:panelGroup>
-  <h:outputLabel for="p1" value="Password"/><h:panelGroup><h:inputSecret id="p1" value="#{authMB.regPassword}" required="true" requiredMessage="Please enter a password."/><h:message for="p1"/></h:panelGroup>
-  <h:outputLabel for="p2" value="Confirm Password"/><h:panelGroup><h:inputSecret id="p2" value="#{authMB.regConfirm}" required="true" requiredMessage="Please confirm your password."/><h:message for="p2"/></h:panelGroup>
-  <span/><h:commandButton value="Register" action="#{authMB.register}" styleClass="btn"/></div></h:form>
-<h:form id="fv" rendered="#{authMB.awaitingVerify}"><p>Enter the verification code sent to #{authMB.regEmail}.</p>
-  <h:inputText id="vc" value="#{authMB.verifyCode}" required="true" requiredMessage="Please enter the code."/><h:message for="vc"/><br/><br/>
-  <h:commandButton value="Verify email" action="#{authMB.verify}" styleClass="btn"/></h:form></div>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
+<ui:composition template="/WEB-INF/auth-template.xhtml"><ui:define name="title">#{langMB.tr('Register')}</ui:define><ui:define name="content">
+<h1>#{langMB.tr('Create an account')}</h1>
+<h:form id="fr" rendered="#{!authMB.awaitingVerify}">
+  <div class="field"><h:inputText id="fn" value="#{authMB.regName}" required="true" requiredMessage="#{langMB.tr('Please enter your full name')}" pt:placeholder=" " autocomplete="name"/><h:outputLabel for="fn" value="#{langMB.tr('Full name')}"/><h:message for="fn" styleClass="msg"/></div>
+  <div class="field"><h:inputText id="em" value="#{authMB.regEmail}" required="true" requiredMessage="#{langMB.tr('Please enter your email')}" pt:placeholder=" " autocomplete="email" pt:inputmode="email"/><h:outputLabel for="em" value="#{langMB.tr('Email')}"/><h:message for="em" styleClass="msg"/></div>
+  <div class="field"><h:inputText id="ph" value="#{authMB.regPhone}" required="true" requiredMessage="#{langMB.tr('Please enter your phone number')}" pt:placeholder=" " autocomplete="tel" pt:inputmode="tel"/><h:outputLabel for="ph" value="#{langMB.tr('Phone number')}"/><h:message for="ph" styleClass="msg"/></div>
+  <div class="field"><h:inputSecret id="p1" value="#{authMB.regPassword}" required="true" requiredMessage="#{langMB.tr('Please enter your password')}" pt:placeholder=" " autocomplete="new-password"/><h:outputLabel for="p1" value="#{langMB.tr('Password')}"/><h:message for="p1" styleClass="msg"/><small class="form-hint">#{langMB.tr('At least 8 characters, with upper-case and lower-case letters and digits')}</small></div>
+  <div class="field"><h:inputSecret id="p2" value="#{authMB.regConfirm}" required="true" requiredMessage="#{langMB.tr('Please enter the password again')}" pt:placeholder=" " autocomplete="new-password"/><h:outputLabel for="p2" value="#{langMB.tr('Enter it again')}"/><h:message for="p2" styleClass="msg"/></div>
+  <h:commandButton value="#{langMB.tr('Register')}" action="#{authMB.register}" styleClass="btn"/></h:form>
+<h:form id="fv" rendered="#{authMB.awaitingVerify}"><p>#{langMB.tr('Enter the confirmation code sent to')} #{authMB.regEmail}.</p>
+  <div class="field"><h:inputText id="vc" value="#{authMB.verifyCode}" required="true" requiredMessage="#{langMB.tr('Please enter the code')}" pt:placeholder=" " autocomplete="one-time-code"/><h:outputLabel for="vc" value="#{langMB.tr('Code')}"/><h:message for="vc" styleClass="msg"/></div>
+  <h:commandButton value="#{langMB.tr('Confirm email')}" action="#{authMB.verify}" styleClass="btn"/></h:form>
+<p class="auth-foot">#{langMB.tr('Already have an account?')}&#160;<h:link outcome="/login" value="#{langMB.tr('Log in')}"/></p>
 </ui:define></ui:composition></html>

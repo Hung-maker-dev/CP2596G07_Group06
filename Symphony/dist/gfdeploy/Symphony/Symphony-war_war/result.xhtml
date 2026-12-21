@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Check Exam Results</h1>
-<h:form styleClass="card"><h:inputText value="#{resultPublicMB.roll}" style="max-width:240px"/> <h:commandButton value="answer check" action="#{resultPublicMB.search}" styleClass="btn"/></h:form>
-<h:panelGroup rendered="#{resultPublicMB.result != null}"><div class="card"><h3>#{resultPublicMB.result.application.exam.title}</h3><p>Score: <b>#{resultPublicMB.result.score}</b></p>
-<h:panelGroup rendered="#{resultPublicMB.result.suggestedLevel != null}"><p>Recommended Level: <span class="badge">#{resultPublicMB.result.suggestedLevel}</span></p><p>Tuition: #{resultPublicMB.level.tuitionFee} USD (#{resultPublicMB.level.durationMonths} month)</p><p>Payment Deadline tuition: #{resultPublicMB.lastPayDate}</p></h:panelGroup></div></h:panelGroup>
+<h1>#{langMB.tr('Check exam results')}</h1>
+<p class="intro">#{langMB.tr('Enter the candidate number from your exam admission ticket. The score appears here after the center publishes the results.')}</p>
+<h:form styleClass="card big-search"><h:inputText value="#{resultPublicMB.roll}" pt:placeholder="#{langMB.tr('Candidate number, for example R00001')}"/><h:commandButton value="#{langMB.tr('Look up')}" action="#{resultPublicMB.search}" styleClass="btn"/></h:form>
+<h:panelGroup rendered="#{resultPublicMB.result != null}"><div class="card"><h3>#{resultPublicMB.result.application.exam.title}</h3><p>#{langMB.tr('Score:')} <b>#{resultPublicMB.result.score}</b></p>
+<h:panelGroup rendered="#{resultPublicMB.result.suggestedLevel != null}"><p>#{langMB.tr('Recommended level:')} <span class="badge">#{langMB.code(resultPublicMB.result.suggestedLevel)}</span></p><p>#{langMB.tr('Tuition:')} #{langMB.money(resultPublicMB.level.tuitionFee)} USD (#{resultPublicMB.level.durationMonths} #{langMB.tr('months)')}</p><p>#{langMB.tr('Tuition due date:')} #{resultPublicMB.lastPayDate}</p></h:panelGroup></div></h:panelGroup>
 </ui:define></ui:composition></html>

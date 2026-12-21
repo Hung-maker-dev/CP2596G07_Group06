@@ -1,67 +1,66 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
-<ui:composition template="/template.xhtml"><ui:define name="title">Management content content</ui:define><ui:define name="content">
-<h1>Management content content</h1>
-<p class="page-intro">Create a draft, preview the image, and publish content to the website.</p>
+<ui:composition template="/template.xhtml"><ui:define name="title">#{langMB.tr('Manage content')}</ui:define><ui:define name="content">
+<h1>#{langMB.tr('Manage content')}</h1>
+<p class="page-intro">#{langMB.tr('Create drafts, preview images, and publish content to the website.')}</p>
 
 <h:form id="ff" styleClass="card content-filter">
-  <h:outputLabel for="type" value="Type content content"/>
+  <h:outputLabel for="type" value="#{langMB.tr('Content type')}"/>
   <h:selectOneMenu id="type" value="#{contentMB.type}" onchange="submit()" valueChangeListener="#{contentMB.typeChanged}">
-    <f:selectItems value="#{contentMB.types}"/>
+    <f:selectItems value="#{contentMB.types}" var="o" itemValue="#{o}" itemLabel="#{langMB.code(o)}"/>
   </h:selectOneMenu>
-  <h:inputText value="#{contentMB.keyword}" pt:placeholder="search target paper, content content or list item" styleClass="content-search"/>
-  <h:commandButton value="Search" action="#{contentMB.reload}" styleClass="btn sec"/>
+  <h:inputText value="#{contentMB.keyword}" pt:placeholder="#{langMB.tr('Search')}" styleClass="content-search"/>
+  <h:commandButton value="#{langMB.tr('Search')}" action="#{contentMB.reload}" styleClass="btn sec"/>
 </h:form>
 
+<details class="editor" open="open" data-open="#{contentMB.item.contentID != null or facesContext.maximumSeverity.ordinal ge 2}"><summary>#{contentMB.item.contentID == null ? langMB.tr('Create new content') : langMB.tr('Edit content')}</summary>
 <h:form id="fe" enctype="multipart/form-data" styleClass="card content-editor">
-  <h2>#{contentMB.item.contentID == null ? 'Create New Content' : 'Edit Content'}</h2>
-  <p class="form-hint">New content is saved as a draft. Review it, then select Publish in the list.</p>
+  <p class="form-hint">#{langMB.tr('New content is saved as a draft. Review it, then choose Publish in the list.')}</p>
   <div class="grid">
-    <h:outputLabel for="te" value="Title (EN)"/>
-    <h:panelGroup><h:inputText id="te" value="#{contentMB.item.titleEn}" required="true" requiredMessage="Vui Info enter target paper language Anh" maxlength="200"/><h:message for="te" styleClass="msg"/></h:panelGroup>
-    <h:outputLabel for="tv" value="Title (VI)"/>
-    <h:panelGroup><h:inputText id="tv" value="#{contentMB.item.titleVi}" maxlength="200"/><h:message for="tv" styleClass="msg"/></h:panelGroup>
-    <h:outputLabel for="be" value="Content / answer Info (EN)"/>
-    <h:panelGroup><h:inputTextarea id="be" value="#{contentMB.item.bodyEn}" rows="5"/><h:message for="be" styleClass="msg"/></h:panelGroup>
-    <h:outputLabel for="bv" value="Content / answer Info (VI)"/>
-    <h:panelGroup><h:inputTextarea id="bv" value="#{contentMB.item.bodyVi}" rows="5"/><h:message for="bv" styleClass="msg"/></h:panelGroup>
-    <h:outputLabel for="ca" value="list item FAQ"/>
-    <h:panelGroup><h:inputText id="ca" value="#{contentMB.item.category}" maxlength="100" pt:placeholder="Info use: admissions, Tuition"/><h:message for="ca" styleClass="msg"/></h:panelGroup>
-    <h:outputLabel for="im" value="Cover Image"/>
+    <div class="f"><h:outputLabel for="te" value="#{langMB.tr('Title (EN)')}"/>
+    <h:panelGroup><h:inputText id="te" value="#{contentMB.item.titleEn}" required="true" requiredMessage="#{langMB.tr('Please enter the English title')}" maxlength="200"/><h:message for="te" styleClass="msg"/></h:panelGroup></div>
+    <div class="f"><h:outputLabel for="tv" value="#{langMB.tr('Title (VI)')}"/>
+    <h:panelGroup><h:inputText id="tv" value="#{contentMB.item.titleVi}" maxlength="200"/><h:message for="tv" styleClass="msg"/></h:panelGroup></div>
+    <div class="f"><h:outputLabel for="be" value="#{langMB.tr('Content / answer (EN)')}"/>
+    <h:panelGroup><h:inputTextarea id="be" value="#{contentMB.item.bodyEn}" rows="5"/><h:message for="be" styleClass="msg"/></h:panelGroup></div>
+    <div class="f"><h:outputLabel for="bv" value="#{langMB.tr('Content / answer (VI)')}"/>
+    <h:panelGroup><h:inputTextarea id="bv" value="#{contentMB.item.bodyVi}" rows="5"/><h:message for="bv" styleClass="msg"/></h:panelGroup></div>
+    <div class="f"><h:outputLabel for="ca" value="#{langMB.tr('FAQ category')}"/>
+    <h:panelGroup><h:inputText id="ca" value="#{contentMB.item.category}" maxlength="100" pt:placeholder="Info use: admissions, Tuition"/><h:message for="ca" styleClass="msg"/></h:panelGroup></div>
+    <div class="f"><h:outputLabel for="im" value="#{langMB.tr('Illustration')}"/>
     <h:panelGroup layout="block">
       <h:inputFile id="im" value="#{contentMB.imageFile}" pt:accept="#{contentMB.imageAccept}" styleClass="file-input"/>
-      <small class="form-hint">PNG or JPG, up to 5 MB. Leave blank to keep the current image.</small>
+      <small class="form-hint">#{langMB.tr('PNG or JPG, up to 5 MB. Leave empty to keep the current image.')}</small>
       <h:panelGroup layout="block" styleClass="content-preview" rendered="#{not empty contentMB.item.imageUrl and contentMB.item.contentID != null}">
-        <h:graphicImage value="#{contentMB.previewUrl}" alt="Current Content Image"/>
-        <span>image currently Info</span>
+        <h:graphicImage value="#{contentMB.previewUrl}" alt="#{langMB.tr('Current content image')}"/>
+        <span>#{langMB.tr('Saved image')}</span>
       </h:panelGroup>
-    </h:panelGroup>
-    <h:outputLabel for="do" value="Order display display"/>
-    <h:panelGroup><h:inputText id="do" value="#{contentMB.item.displayOrder}" required="true" converterMessage="Order must is number whole"/><h:message for="do" styleClass="msg"/></h:panelGroup>
-    <span/>
+    </h:panelGroup></div>
+    <div class="f"><h:outputLabel for="do" value="#{langMB.tr('Display order')}"/>
+    <h:panelGroup><h:inputText id="do" value="#{contentMB.item.displayOrder}" required="true" converterMessage="#{langMB.tr('The order must be a whole number')}"/><h:message for="do" styleClass="msg"/></h:panelGroup></div>
+    <div class="actions">
     <h:panelGroup styleClass="form-actions">
-      <h:commandButton value="Save post draft" action="#{contentMB.save}" styleClass="btn"/>
-      <h:commandButton value="Reset" action="#{contentMB.reset}" immediate="true" styleClass="btn sec"/>
-    </h:panelGroup>
-  </div>
-</h:form>
+      <h:commandButton value="#{langMB.tr('Save draft')}" action="#{contentMB.save}" styleClass="btn"/>
+      <h:commandButton value="#{langMB.tr('Reset')}" action="#{contentMB.reset}" immediate="true" styleClass="btn sec"/>
+    </h:panelGroup></div></div>
+</h:form></details>
 
 <h:form id="fl" styleClass="card content-list-card">
-  <div class="section-heading"><div><h2>list book #{contentMB.type}</h2><p>#{contentMB.list.size()} item</p></div></div>
+  <div class="section-heading"><div><h2>#{langMB.tr('List')} #{contentMB.type}</h2><p>#{contentMB.list.size()} #{langMB.tr('items')}</p></div></div>
   <div class="table-wrap"><h:dataTable value="#{contentMB.list}" var="i" styleClass="t content-table">
-    <h:column><f:facet name="header">image</f:facet><h:graphicImage value="#{contentMB.imageUrl(i)}" alt="Content Image" styleClass="content-thumb" rendered="#{not empty i.imageUrl}"/></h:column>
-    <h:column><f:facet name="header">Title</f:facet><strong>#{i.titleVi}</strong><br/><span>#{i.titleEn}</span></h:column>
-    <h:column><f:facet name="header">Order</f:facet>#{i.displayOrder}</h:column>
-    <h:column><f:facet name="header">Status</f:facet><span class="badge #{i.status eq 'Published' ? 'badge-published' : 'badge-draft'}">#{i.status eq 'Published' ? 'Published' : 'Draft'}</span></h:column>
-    <h:column><f:facet name="header">Actions</f:facet>
+    <h:column><f:facet name="header">#{langMB.tr('Image')}</f:facet><h:graphicImage value="#{contentMB.imageUrl(i)}" alt="#{langMB.tr('Content image')}" styleClass="content-thumb" rendered="#{not empty i.imageUrl}"/></h:column>
+    <h:column><f:facet name="header">#{langMB.tr('Title')}</f:facet><strong>#{i.titleVi}</strong><br/><span>#{i.titleEn}</span></h:column>
+    <h:column><f:facet name="header">#{langMB.tr('Order')}</f:facet>#{i.displayOrder}</h:column>
+    <h:column><f:facet name="header">#{langMB.tr('Status')}</f:facet><span class="badge #{i.status eq 'Published' ? 'badge-published' : 'badge-draft'}">#{i.status eq 'Published' ? langMB.tr('Published') : langMB.tr('Draft')}</span></h:column>
+    <h:column><f:facet name="header">#{langMB.tr('Actions')}</f:facet>
       <div class="row-actions">
-        <h:commandButton value="Edit" action="#{contentMB.edit(i)}" styleClass="btn sec" immediate="true"/>
-        <h:commandButton value="#{i.status eq 'Published' ? 'Unpublish' : 'Publish'}" action="#{contentMB.toggle(i)}" styleClass="btn sec"/>
-        <h:commandButton value="Delete" action="#{contentMB.delete(i)}" styleClass="btn del" onclick="return confirm('you has sure want delete content content this?')"/>
+        <h:commandButton value="#{langMB.tr('Edit')}" action="#{contentMB.edit(i)}" styleClass="btn sec" immediate="true"/>
+        <h:commandButton value="#{i.status eq 'Published' ? langMB.tr('Unpublish') : langMB.tr('Publish')}" action="#{contentMB.toggle(i)}" styleClass="btn sec"/>
+        <h:commandButton value="#{langMB.tr('Delete')}" action="#{contentMB.delete(i)}" styleClass="btn del" onclick="return ask(this,'#{langMB.js('Delete this content?')}')"/>
       </div>
     </h:column>
   </h:dataTable></div>
-  <h:panelGroup layout="block" rendered="#{empty contentMB.list}" styleClass="empty-state"><h3>No content available</h3><p>Create your first item using the form above.</p></h:panelGroup>
+  <h:panelGroup layout="block" rendered="#{empty contentMB.list}" styleClass="empty-state"><h3>#{langMB.tr('No content yet')}</h3><p>#{langMB.tr('Create the first item with the form above.')}</p></h:panelGroup>
 </h:form>
 </ui:define></ui:composition></html>

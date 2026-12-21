@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
-<ui:composition template="/template.xhtml"><ui:define name="title">Symphony News</ui:define><ui:define name="content">
+<ui:composition template="/template.xhtml"><ui:define name="title">#{langMB.tr('Symphony news')}</ui:define><ui:define name="content">
 <section class="feed-header">
   <span class="section-kicker">Symphony Limited</span>
-  <h1>News</h1>
-  <p>Course updates, upcoming class schedules, and the latest announcements from our center.</p>
+  <h1>#{langMB.tr('News')}</h1>
+  <p>#{langMB.tr('The latest courses, class openings, and announcements from the center.')}</p>
 </section>
 <div class="feed-layout">
   <main class="feed-list">
@@ -13,19 +13,19 @@
       <article class="feed-card">
         <h:graphicImage value="#{publicMB.imageSrc(n)}" alt="#{langMB.pick(n.titleEn, n.titleVi)}" styleClass="feed-image" rendered="#{not empty n.imageUrl}"/>
         <div class="feed-card-body">
-          <div class="feed-meta"><span class="badge">#{empty n.category ? 'Announcement' : n.category}</span><time>#{n.publishedAt}</time></div>
+          <div class="feed-meta"><span class="badge">#{empty n.category ? langMB.tr('Announcement') : langMB.tr(n.category)}</span><time>#{langMB.time(n.publishedAt)}</time></div>
           <h2>#{langMB.pick(n.titleEn, n.titleVi)}</h2>
           <p class="feed-copy">#{langMB.pick(n.bodyEn, n.bodyVi)}</p>
         </div>
       </article>
     </ui:repeat>
     <h:panelGroup layout="block" rendered="#{empty publicMB.news}" styleClass="empty-state">
-      <h2>No news yet</h2><p>News and announcements will appear here once published.</p>
+      <h2>#{langMB.tr('No news yet')}</h2><p>#{langMB.tr('News and announcements will appear here once they are published.')}</p>
     </h:panelGroup>
   </main>
   <aside class="feed-aside">
-    <section class="card"><span class="section-kicker">Frequently Asked Questions</span><h2>Have a question?</h2><p>Find answers about admissions, placement exams, and tuition.</p><h:link outcome="/faqs" value="Browse FAQs" styleClass="btn sec"/></section>
-    <section class="card"><span class="section-kicker">Start Learning</span><h2>Explore Courses</h2><p>View course details and browse all currently open classes.</p><h:link outcome="/subjects" value="View Courses" styleClass="btn"/></section>
+    <section class="card"><span class="section-kicker">#{langMB.tr('Frequently asked questions')}</span><h2>#{langMB.tr('Looking for information?')}</h2><p>#{langMB.tr('See answers about admissions, exams, and tuition.')}</p><h:link outcome="/faqs" value="#{langMB.tr('Search the FAQ')}" styleClass="btn sec"/></section>
+    <section class="card"><span class="section-kicker">#{langMB.tr('Start learning')}</span><h2>#{langMB.tr('Explore courses')}</h2><p>#{langMB.tr('See training programs and open classes.')}</p><h:link outcome="/subjects" value="#{langMB.tr('View courses')}" styleClass="btn"/></section>
   </aside>
 </div>
 </ui:define></ui:composition></html>

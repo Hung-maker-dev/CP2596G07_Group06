@@ -1,24 +1,40 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
-<ui:composition template="/template.xhtml"><ui:define name="content">
-<section class="dashboard-toolbar"><div><span class="section-kicker">Operations Center</span><h1>Dashboard #{dashboardMB.role}</h1><p>data materials is total valid online continue from facility facility data materials Symphony.</p></div></section>
-<section class="kpi-grid">
-  <article class="kpi"><div class="kpi-label">Student</div><div class="kpi-value">#{dashboardMB.students}</div><div class="kpi-note">total profile profile current has</div></article>
-  <article class="kpi"><div class="kpi-label">Enrollment currently activity activity</div><div class="kpi-value">#{dashboardMB.activeEnrollments}</div><div class="kpi-note">Tuition Paid</div></article>
-  <article class="kpi"><div class="kpi-label">class currently open</div><div class="kpi-value">#{dashboardMB.openClasses}</div><div class="kpi-note">ready filter registration</div></article>
-  <article class="kpi"><div class="kpi-label">Exam Applications</div><div class="kpi-value">#{dashboardMB.applications}</div><div class="kpi-note">Exam in Progress</div></article>
+<ui:composition template="/template.xhtml"><ui:define name="title">#{langMB.tr('Dashboard')}</ui:define><ui:define name="content">
+<section class="hello"><div class="lead-shape" aria-hidden="true"><i></i><i></i><i></i></div>
+  <h1>#{langMB.tr('Hello,')} #{authMB.user.fullName}</h1>
+  <h:panelGroup rendered="#{!(authMB.hasRole('Student') or authMB.hasRole('Faculty'))}"><p>#{langMB.tr('Here is how admissions, classes, and exams stand today.')}</p></h:panelGroup>
+  <h:panelGroup rendered="#{authMB.hasRole('Student') or authMB.hasRole('Faculty')}"><p>#{langMB.tr('Here are your classes and what comes next.')}</p></h:panelGroup>
+  <h:panelGroup layout="block" styleClass="cta-row start" rendered="#{authMB.hasRole('Admin')}"><h:link outcome="/admin/analytics" value="#{langMB.tr('Overview &amp; Charts')}" styleClass="btn accent lg"/><h:link outcome="/admin/classes" value="#{langMB.tr('Classes')}" styleClass="btn ghost lg"/></h:panelGroup>
+  <h:panelGroup layout="block" styleClass="cta-row start" rendered="#{authMB.hasRole('Advisor')}"><h:link outcome="/staff/student-new" value="#{langMB.tr('Add Student')}" styleClass="btn accent lg"/><h:link outcome="/advisor/payments" value="#{langMB.tr('Payments')}" styleClass="btn ghost lg"/></h:panelGroup>
+  <h:panelGroup layout="block" styleClass="cta-row start" rendered="#{authMB.hasRole('Faculty')}"><h:link outcome="/faculty/attendance" value="#{langMB.tr('Attendance')}" styleClass="btn accent lg"/><h:link outcome="/faculty/teaching" value="#{langMB.tr('Teaching Schedule')}" styleClass="btn ghost lg"/></h:panelGroup>
+  <h:panelGroup layout="block" styleClass="cta-row start" rendered="#{authMB.hasRole('Student')}"><h:link outcome="/student/my-classes" value="#{langMB.tr('My Classes')}" styleClass="btn accent lg"/><h:link outcome="/student/exam-apply" value="#{langMB.tr('Exam Registration')}" styleClass="btn ghost lg"/></h:panelGroup>
 </section>
-<section class="chart-grid">
-  <article class="chart-card"><h2>activity activity admissions</h2><div class="kpi-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-    <div class="kpi"><div class="kpi-label">Advising Request open</div><div class="kpi-value">#{dashboardMB.openInquiries}</div></div>
-    <div class="kpi"><div class="kpi-label">Results exam</div><div class="kpi-value">#{dashboardMB.examResults}</div></div>
-  </div></article>
-  <article class="chart-card"><h2>activity activity learning Info</h2><div class="kpi-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-    <div class="kpi"><div class="kpi-label">session learning</div><div class="kpi-value">#{dashboardMB.sessions}</div></div>
-    <div class="kpi"><div class="kpi-label">post record Attendance</div><div class="kpi-value">#{dashboardMB.attendanceRecords}</div></div>
-  </div></article>
+<h:panelGroup layout="block" styleClass="card jump queue" rendered="#{not empty noticeMB.items}"><h2>#{langMB.tr('Waiting for you')}</h2><ui:repeat value="#{noticeMB.items}" var="n"><h:link outcome="#{n.page}" styleClass="has-count"><span>#{n.text}<h:panelGroup rendered="#{n.due != null}"><small>#{langMB.tr('Due')} #{langMB.time(n.due)}</small></h:panelGroup></span><span class="count">#{n.count}</span></h:link></ui:repeat></h:panelGroup>
+<h:panelGroup layout="block" styleClass="kpi-grid" rendered="#{!(authMB.hasRole('Student') or authMB.hasRole('Faculty'))}">
+  <article class="kpi"><div class="kpi-label">#{langMB.tr('Student')}</div><div class="kpi-value">#{dashboardMB.students}</div><div class="kpi-note">#{langMB.tr('Total records')}</div></article>
+  <article class="kpi"><div class="kpi-label">#{langMB.tr('Active enrollments')}</div><div class="kpi-value">#{dashboardMB.activeEnrollments}</div><div class="kpi-note">#{langMB.tr('Tuition paid')}</div></article>
+  <article class="kpi"><div class="kpi-label">#{langMB.tr('Open classes')}</div><div class="kpi-value">#{dashboardMB.openClasses}</div><div class="kpi-note">#{langMB.tr('Ready for registration')}</div></article>
+  <article class="kpi"><div class="kpi-label">#{langMB.tr('Exam applications')}</div><div class="kpi-value">#{dashboardMB.applications}</div><div class="kpi-note">#{langMB.tr('In the exam process')}</div></article>
+  <article class="kpi"><div class="kpi-label">#{langMB.tr('Open advising requests')}</div><div class="kpi-value">#{dashboardMB.openInquiries}</div><div class="kpi-note">#{langMB.tr('Waiting for an advisor')}</div></article>
+  <article class="kpi"><div class="kpi-label">#{langMB.tr('Exam results')}</div><div class="kpi-value">#{dashboardMB.examResults}</div><div class="kpi-note">#{langMB.tr('Recorded so far')}</div></article>
+  <article class="kpi"><div class="kpi-label">#{langMB.tr('Class sessions')}</div><div class="kpi-value">#{dashboardMB.sessions}</div><div class="kpi-note">#{langMB.tr('In the timetable')}</div></article>
+  <article class="kpi"><div class="kpi-label">#{langMB.tr('Attendance records')}</div><div class="kpi-value">#{dashboardMB.attendanceRecords}</div><div class="kpi-note">#{langMB.tr('Recorded so far')}</div></article>
+</h:panelGroup>
+<h:panelGroup layout="block" styleClass="kpi-grid" rendered="#{authMB.hasRole('Student') or authMB.hasRole('Faculty')}">
+  <article class="kpi"><div class="kpi-label">#{langMB.tr('My classes')}</div><div class="kpi-value">#{teachingMB.myClasses.size()}</div><div class="kpi-note">#{langMB.tr('All classes linked to your account')}</div></article>
+  <article class="kpi"><div class="kpi-label">#{langMB.tr('Coming up')}</div><div class="kpi-value">#{dashboardMB.events.size()}</div><div class="kpi-note">#{langMB.tr('In the next 30 days')}</div></article>
+</h:panelGroup>
+<section class="two">
+  <h:panelGroup layout="block" styleClass="card" rendered="#{!authMB.hasRole('Admin')}"><h2>#{langMB.tr('Coming up')}</h2>
+    <ui:repeat value="#{dashboardMB.nextEvents}" var="e"><div class="agenda"><time>#{e[0].toLocalDate()}<small>#{e[0].toLocalTime()} - #{e[1].toLocalTime()}</small></time><div>#{e[2]}<small>#{e[3]}</small></div></div></ui:repeat>
+    <h:panelGroup rendered="#{empty dashboardMB.nextEvents}"><p>#{langMB.tr('Nothing is planned in the next 30 days.')}</p></h:panelGroup>
+    <h:link outcome="/calendar" value="#{langMB.tr('Open my calendar')}" styleClass="btn sec"/></h:panelGroup>
+  <h:panelGroup layout="block" styleClass="card jump" rendered="#{authMB.hasRole('Admin')}"><h2>#{langMB.tr('Go to')}</h2><h:link outcome="/admin/users" value="#{langMB.tr('Users')}"/><h:link outcome="/admin/enrollments" value="#{langMB.tr('Enrollment')}"/><h:link outcome="/admin/timetable" value="#{langMB.tr('Timetable')}"/><h:link outcome="/admin/questions" value="#{langMB.tr('Question Bank')}"/><h:link outcome="/admin/content" value="#{langMB.tr('Banners / News / FAQs')}"/><h:link outcome="/admin/audit" value="#{langMB.tr('Audit Log')}"/></h:panelGroup>
+  <h:panelGroup layout="block" styleClass="card jump" rendered="#{authMB.hasRole('Advisor')}"><h2>#{langMB.tr('Go to')}</h2><h:link outcome="/advisor/inquiries" value="#{langMB.tr('Advising Requests')}"/><h:link outcome="/advisor/applications" value="#{langMB.tr('Exam Applications')}"/><h:link outcome="/advisor/enrollments" value="#{langMB.tr('Enrollment')}"/><h:link outcome="/staff/exam-sessions" value="#{langMB.tr('Exam Sessions')}"/><h:link outcome="/advisor/overdue" value="#{langMB.tr('Overdue Tuition')}"/></h:panelGroup>
+  <h:panelGroup layout="block" styleClass="card jump" rendered="#{authMB.hasRole('Faculty')}"><h2>#{langMB.tr('Go to')}</h2><h:link outcome="/faculty/roster" value="#{langMB.tr('Class List')}"/><h:link outcome="/faculty/materials" value="#{langMB.tr('Materials')}"/><h:link outcome="/faculty/assignments" value="#{langMB.tr('Assignments')}"/><h:link outcome="/faculty/results" value="#{langMB.tr('Enter Results')}"/><h:link outcome="/faculty/invigilation" value="#{langMB.tr('Proctoring Schedule')}"/></h:panelGroup>
+  <h:panelGroup layout="block" styleClass="card jump" rendered="#{authMB.hasRole('Student')}"><h2>#{langMB.tr('Go to')}</h2><h:link outcome="/student/materials" value="#{langMB.tr('Materials')}"/><h:link outcome="/student/assignments" value="#{langMB.tr('Assignments')}"/><h:link outcome="/student/payments" value="#{langMB.tr('Tuition Payments')}"/><h:link outcome="/student/final" value="#{langMB.tr('Final Results')}"/><h:link outcome="/student/id-card" value="#{langMB.tr('Student ID Card')}"/></h:panelGroup>
 </section>
-<h:panelGroup rendered="#{authMB.hasRole('Admin')}" styleClass="card"><h:link outcome="/admin/analytics" value="open Info report total valid" styleClass="btn sec"/></h:panelGroup>
 </ui:define></ui:composition>
 </html>

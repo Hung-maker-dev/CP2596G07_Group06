@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='UTF-8' ?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
-<ui:composition template="/template.xhtml"><ui:define name="title">Class List</ui:define><ui:define name="content">
-<h1>Class List</h1>
-<h:form id="fs" styleClass="card"><h:inputText value="#{classMB.keyword}" style="max-width:300px"/> <h:commandButton value="Search" action="#{classMB.reload}" styleClass="btn sec"/></h:form>
+<html xmlns:pt="jakarta.faces.passthrough" xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="title">#{langMB.tr('Class list')}</ui:define><ui:define name="content">
+<h1>#{langMB.tr('Class list')}</h1>
+<h:form id="fs" styleClass="card search-bar"><h:inputText value="#{classMB.keyword}" pt:placeholder="#{langMB.tr('Search')}"/> <h:commandButton value="#{langMB.tr('Search')}" action="#{classMB.reload}" styleClass="btn sec"/></h:form>
 
-<h:form id="fl" styleClass="card"><h:dataTable value="#{classMB.list}" var="i" styleClass="t"><h:column><f:facet name="header">Class Code</f:facet>#{i.classCode}</h:column><h:column><f:facet name="header">Info</f:facet>#{i.subject.subjectName}</h:column><h:column><f:facet name="header">Level</f:facet>#{i.level}</h:column><h:column><f:facet name="header">Branch</f:facet>#{i.branch.branchName}</h:column><h:column><f:facet name="header">start start</f:facet>#{i.startDate}</h:column><h:column><f:facet name="header">Ends</f:facet>#{i.endDate}</h:column><h:column><f:facet name="header">Capacity</f:facet>#{i.capacity}</h:column><h:column><f:facet name="header">Instructor</f:facet>#{i.faculty.user.fullName}</h:column><h:column><f:facet name="header">Status</f:facet>#{i.status}</h:column>
-<h:column><f:facet name="header">Actions</f:facet> 
+<h:form id="fl" styleClass="card"><h:dataTable value="#{classMB.list}" var="i" styleClass="t"><h:column><f:facet name="header">#{langMB.tr('Class code')}</f:facet>#{i.classCode}</h:column><h:column><f:facet name="header">#{langMB.tr('Course')}</f:facet>#{i.subject.subjectName}</h:column><h:column><f:facet name="header">#{langMB.tr('Level')}</f:facet>#{langMB.code(i.level)}</h:column><h:column><f:facet name="header">#{langMB.tr('Branch')}</f:facet>#{i.branch.branchName}</h:column><h:column><f:facet name="header">#{langMB.tr('Start')}</f:facet>#{i.startDate}</h:column><h:column><f:facet name="header">#{langMB.tr('End')}</f:facet>#{i.endDate}</h:column><h:column><f:facet name="header">#{langMB.tr('Capacity')}</f:facet>#{i.capacity}</h:column><h:column><f:facet name="header">#{langMB.tr('Instructor')}</f:facet>#{i.faculty.user.fullName}</h:column><h:column><f:facet name="header">#{langMB.tr('Status')}</f:facet><span class="badge st-#{i.status}">#{langMB.code(i.status)}</span></h:column>
+<h:column><f:facet name="header">#{langMB.tr('Actions')}</f:facet> 
 </h:column></h:dataTable></h:form>
 </ui:define></ui:composition></html>

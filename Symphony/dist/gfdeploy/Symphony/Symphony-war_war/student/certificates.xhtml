@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
-<ui:composition template="/template.xhtml"><ui:define name="content"><h1>Certificate of Info</h1>
-<h:form styleClass="card"><h:dataTable value="#{certMB.mine}" var="e" styleClass="t"><h:column><f:facet name="header">class</f:facet>#{e.clazz.classCode} - #{e.clazz.subject.subjectName}</h:column><h:column><f:facet name="header">code certificate</f:facet>#{e.certificateCode}</h:column><h:column><f:facet name="header">Issue Date</f:facet>#{e.certificateIssuedAt}</h:column><h:column><f:facet name="header">Status</f:facet>#{e.certificateStatus}</h:column>
-<h:column><h:link outcome="/student/certificate" value="Info certificate" rendered="#{e.certificateStatus eq 'Valid'}"><f:param name="id" value="#{e.enrollmentID}"/></h:link></h:column></h:dataTable></h:form>
+<ui:composition template="/template.xhtml"><ui:define name="content"><h1>#{langMB.tr('My certificates')}</h1>
+<h:form styleClass="card"><h:dataTable value="#{certMB.mine}" var="e" styleClass="t"><h:column><f:facet name="header">#{langMB.tr('Class')}</f:facet>#{e.clazz.classCode} - #{e.clazz.subject.subjectName}</h:column><h:column><f:facet name="header">#{langMB.tr('Certificate code')}</f:facet>#{e.certificateCode}</h:column><h:column><f:facet name="header">#{langMB.tr('Issued on')}</f:facet>#{langMB.time(e.certificateIssuedAt)}</h:column><h:column><f:facet name="header">#{langMB.tr('Status')}</f:facet><span class="badge st-#{e.certificateStatus}">#{langMB.code(e.certificateStatus)}</span></h:column>
+<h:column><h:link outcome="/student/certificate" value="#{langMB.tr('Download certificate')}" rendered="#{e.certificateStatus eq 'Valid'}"><f:param name="id" value="#{e.enrollmentID}"/></h:link></h:column></h:dataTable></h:form>
 </ui:define></ui:composition></html>

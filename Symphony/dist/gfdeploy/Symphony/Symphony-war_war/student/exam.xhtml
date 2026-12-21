@@ -2,12 +2,13 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Online Exam</h1>
+<h1>#{langMB.tr('Online exam')}</h1>
 <h:form id="fl" styleClass="card" rendered="#{examTakeMB.current == null}"><h:dataTable value="#{examTakeMB.mine}" var="a" styleClass="t">
-<h:column><f:facet name="header">Exam</f:facet>#{a.exam.title}</h:column><h:column><f:facet name="header">Candidate Number</f:facet>#{a.rollNumber}</h:column><h:column><f:facet name="header">Method</f:facet>#{a.exam.isAdaptive ? 'Adaptive Exam' : 'Standard Exam'}</h:column>
-<h:column><f:facet name="header">time session</f:facet>#{a.exam.examType.durationMinutes} minutes</h:column>
-<h:column><h:commandButton value="#{a.startedAt == null ? 'Start Exam' : 'Continue'}" action="#{examTakeMB.start(a)}" styleClass="btn" rendered="#{examTakeMB.canStart(a)}" onclick="return confirm('Start or continue this exam?')"/><h:outputText value="Submission received" rendered="#{a.submittedAt != null}"/> <h:link outcome="/student/enroll" value="View Results and Recommended Class" rendered="#{a.submittedAt != null}"/></h:column></h:dataTable></h:form>
-<h:form id="fx" styleClass="card" rendered="#{examTakeMB.current != null}"><p>question #{examTakeMB.number} &#160;|&#160; Info range #{examTakeMB.minutesLeft} minutes</p><h3>#{examTakeMB.current.content}</h3>
-<h:selectOneRadio value="#{examTakeMB.choice}" layout="pageDirection"><f:selectItems value="#{examTakeMB.choices}" var="o" itemValue="#{o.optionID}" itemLabel="#{o.optionText}"/></h:selectOneRadio><br/>
-<h:commandButton value="answer Info and continue continue" action="#{examTakeMB.submit}" styleClass="btn"/></h:form>
+<h:column><f:facet name="header">#{langMB.tr('Exam')}</f:facet>#{a.exam.title}</h:column><h:column><f:facet name="header">#{langMB.tr('Candidate number')}</f:facet>#{a.rollNumber}</h:column><h:column><f:facet name="header">#{langMB.tr('Method')}</f:facet>#{a.exam.isAdaptive ? langMB.tr('Adaptive exam') : langMB.tr('Standard exam')}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Time')}</f:facet>#{a.exam.examType.durationMinutes} #{langMB.tr('minutes')}</h:column>
+<h:column><h:commandButton value="#{a.startedAt == null ? langMB.tr('Start exam') : langMB.tr('Continue')}" action="#{examTakeMB.start(a)}" styleClass="btn" rendered="#{examTakeMB.canStart(a)}" onclick="return #{a.startedAt == null} ? ask(this,'#{langMB.js('Start this exam now? The time begins to run.')}') : true"/><h:panelGroup styleClass="badge st-Done" rendered="#{a.submittedAt != null}">#{langMB.tr('Submitted')}</h:panelGroup>&#160; <h:link outcome="/student/enroll" value="#{langMB.tr('View results and suitable classes')}" rendered="#{a.submittedAt != null}"/></h:column></h:dataTable></h:form>
+<h:form id="fx" styleClass="card" rendered="#{examTakeMB.current != null}"><p>#{langMB.tr('Question')} #{examTakeMB.number} &#160;|&#160; #{langMB.tr('Time left: about')} #{examTakeMB.minutesLeft} #{langMB.tr('minutes')}</p><h3>#{examTakeMB.current.content}</h3>
+<h:selectOneRadio value="#{examTakeMB.choice}" layout="pageDirection" rendered="#{not examTakeMB.multi}"><f:selectItems value="#{examTakeMB.choices}" var="o" itemValue="#{o.optionID}" itemLabel="#{o.optionText}"/></h:selectOneRadio>
+<h:panelGroup rendered="#{examTakeMB.multi}"><p>#{langMB.tr('Choose all correct answers.')}</p><h:selectManyCheckbox value="#{examTakeMB.picked}" layout="pageDirection"><f:selectItems value="#{examTakeMB.choices}" var="o" itemValue="#{o.optionID}" itemLabel="#{o.optionText}"/></h:selectManyCheckbox></h:panelGroup><br/>
+<h:commandButton value="#{langMB.tr('Answer and continue')}" action="#{examTakeMB.submit}" styleClass="btn"/></h:form>
 </ui:define></ui:composition></html>

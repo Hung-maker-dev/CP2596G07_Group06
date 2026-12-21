@@ -2,9 +2,9 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>My Calendar</h1>
-<h:form styleClass="card"><h:inputText value="#{calendarMB.from}" converterMessage="Date must has format yyyy-MM-dd" style="max-width:150px" type="date"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText> →
-<h:inputText value="#{calendarMB.to}" converterMessage="Date must has format yyyy-MM-dd" style="max-width:150px" type="date"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText> <h:commandButton value="View" action="#{calendarMB.show}" styleClass="btn"/>
-<h:outputLink value="#{request.contextPath}/calendar.ics" styleClass="btn sec"><f:param name="from" value="#{calendarMB.from}"/><f:param name="to" value="#{calendarMB.to}"/>export iCal</h:outputLink></h:form>
-<div class="card"><h:dataTable value="#{calendarMB.rows}" var="r" styleClass="t"><h:column><f:facet name="header">start start</f:facet>#{r[0]}</h:column><h:column><f:facet name="header">Ends</f:facet>#{r[1]}</h:column><h:column><f:facet name="header">Content</f:facet>#{r[2]}</h:column><h:column><f:facet name="header">location score</f:facet>#{r[3]}</h:column></h:dataTable></div>
+<h1>#{langMB.tr('My calendar')}</h1>
+<h:form styleClass="card"><h:inputText value="#{calendarMB.from}" converterMessage="#{langMB.tr('The date must be in the format yyyy-MM-dd')}" style="max-width:150px" type="date"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText> →
+<h:inputText value="#{calendarMB.to}" converterMessage="#{langMB.tr('The date must be in the format yyyy-MM-dd')}" style="max-width:150px" type="date"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText> <h:commandButton value="#{langMB.tr('View')}" action="#{calendarMB.show}" styleClass="btn"/>
+<h:outputLink value="#{request.contextPath}/calendar.ics" styleClass="btn sec"><f:param name="from" value="#{calendarMB.from}"/><f:param name="to" value="#{calendarMB.to}"/>#{langMB.tr('Export iCal')}</h:outputLink></h:form>
+<div class="card"><h:dataTable value="#{calendarMB.rows}" var="r" styleClass="t"><h:column><f:facet name="header">#{langMB.tr('Start')}</f:facet>#{r[0]}</h:column><h:column><f:facet name="header">#{langMB.tr('End')}</f:facet>#{r[1]}</h:column><h:column><f:facet name="header">#{langMB.tr('Content')}</f:facet>#{r[2]}</h:column><h:column><f:facet name="header">#{langMB.tr('Place')}</f:facet>#{r[3]}</h:column></h:dataTable></div>
 </ui:define></ui:composition></html>

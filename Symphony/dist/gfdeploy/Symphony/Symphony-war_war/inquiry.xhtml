@@ -2,13 +2,13 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Submit an Advising Request</h1>
+<h1>#{langMB.tr('Send an advising request')}</h1>
 <h:form id="fi" styleClass="card"><div class="grid">
-<h:outputLabel for="n" value="Full Name"/><h:panelGroup><h:inputText id="n" value="#{inquiryPublicMB.name}" required="true" requiredMessage="Vui Info enter Full Name"/><h:message for="n" styleClass="msg"/></h:panelGroup>
-<h:outputLabel for="e" value="email"/><h:panelGroup><h:inputText id="e" value="#{inquiryPublicMB.email}" required="true" requiredMessage="Vui Info enter email"/><h:message for="e" styleClass="msg"/></h:panelGroup>
-<h:outputLabel for="p" value="Phone Number"/><h:inputText id="p" value="#{inquiryPublicMB.phone}"/>
-<h:outputLabel for="b" value="Branch"/><h:selectOneMenu id="b" value="#{inquiryPublicMB.branch}" converter="entityConverter"><f:selectItem itemLabel="-- Select --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{inquiryPublicMB.branches}" var="o" itemValue="#{o}" itemLabel="#{o.branchName}"/></h:selectOneMenu>
-<h:outputLabel for="s" value="Course of Interest"/><h:selectOneMenu id="s" value="#{inquiryPublicMB.subject}" converter="entityConverter"><f:selectItem itemLabel="-- Select --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{inquiryPublicMB.subjects}" var="o" itemValue="#{o}" itemLabel="#{o.subjectName}"/></h:selectOneMenu>
-<h:outputLabel for="m" value="Content"/><h:panelGroup><h:inputTextarea id="m" value="#{inquiryPublicMB.message}" rows="4" required="true" requiredMessage="Vui Info enter content content"/><h:message for="m" styleClass="msg"/></h:panelGroup>
-<span/><h:commandButton value="Submit" action="#{inquiryPublicMB.send}" styleClass="btn"/></div></h:form>
+<h:outputLabel for="n" value="#{langMB.tr('Full name')}"/><h:panelGroup><h:inputText id="n" value="#{inquiryPublicMB.name}" required="true" requiredMessage="#{langMB.tr('Please enter your full name')}"/><h:message for="n" styleClass="msg"/></h:panelGroup>
+<h:outputLabel for="e" value="#{langMB.tr('Email')}"/><h:panelGroup><h:inputText id="e" value="#{inquiryPublicMB.email}" required="true" requiredMessage="#{langMB.tr('Please enter your email')}"/><h:message for="e" styleClass="msg"/></h:panelGroup>
+<h:outputLabel for="p" value="#{langMB.tr('Phone number')}"/><h:inputText id="p" value="#{inquiryPublicMB.phone}"/>
+<h:outputLabel for="b" value="#{langMB.tr('Branch')}"/><h:selectOneMenu id="b" value="#{inquiryPublicMB.branch}" converter="entityConverter"><f:selectItem itemLabel="#{langMB.tr('-- Select --')}" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{inquiryPublicMB.branches}" var="o" itemValue="#{o}" itemLabel="#{o.branchName}"/></h:selectOneMenu>
+<h:outputLabel for="s" value="#{langMB.tr('Course of interest')}"/><h:selectOneMenu id="s" value="#{inquiryPublicMB.subject}" converter="entityConverter"><f:selectItem itemLabel="#{langMB.tr('-- Select --')}" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{inquiryPublicMB.subjects}" var="o" itemValue="#{o}" itemLabel="#{o.subjectName}"/></h:selectOneMenu>
+<h:outputLabel for="m" value="#{langMB.tr('Content')}"/><h:panelGroup><h:inputTextarea id="m" value="#{inquiryPublicMB.message}" rows="4" required="true" requiredMessage="#{langMB.tr('Please enter your message')}"/><h:message for="m" styleClass="msg"/></h:panelGroup>
+<span/><h:commandButton value="#{langMB.tr('Send')}" action="#{inquiryPublicMB.send}" styleClass="btn"/></div></h:form>
 </ui:define></ui:composition></html>

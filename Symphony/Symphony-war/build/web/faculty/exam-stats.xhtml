@@ -2,11 +2,11 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Exam Statistics</h1>
-<h:form styleClass="card"><h:selectOneMenu value="#{examStatsMB.exam}" converter="entityConverter" onchange="submit()"><f:selectItem itemLabel="-- Select Exam --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{examStatsMB.exams}" var="o" itemValue="#{o}" itemLabel="#{o.title}"/></h:selectOneMenu></h:form>
+<h1>#{langMB.tr('Exam statistics')}</h1>
+<h:form styleClass="card"><h:selectOneMenu value="#{examStatsMB.exam}" converter="entityConverter" onchange="submit()"><f:selectItem itemLabel="#{langMB.tr('-- Select an exam --')}" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{examStatsMB.exams}" var="o" itemValue="#{o}" itemLabel="#{o.title}"/></h:selectOneMenu></h:form>
 <h:panelGroup rendered="#{examStatsMB.exam != null}">
-<div class="card" style="#{authMB.hasRole('Faculty') ? 'display:none' : ''}"><h3>Registration and take exam</h3><p>completed registration: <b>#{examStatsMB.registered}</b> &#160; is accept receive: <b>#{examStatsMB.accepted}</b> &#160; Present: <b>#{examStatsMB.present}</b> &#160; Absent: <b>#{examStatsMB.absent}</b></p></div>
-<div class="card"><h3>score number (trung average #{examStatsMB.average})</h3><h:dataTable value="#{examStatsMB.buckets}" var="b" styleClass="t"><h:column><f:facet name="header">range score</f:facet>#{b[0]}</h:column><h:column><f:facet name="header">number candidate student</f:facet>#{b[1]}</h:column></h:dataTable></div>
-<div class="card" style="#{authMB.hasRole('Faculty') ? 'display:none' : ''}"><h3>arrange class paper export</h3><p>Basic: <b>#{examStatsMB.basic}</b> &#160; Advanced: <b>#{examStatsMB.advanced}</b></p></div>
-<div class="card" style="#{authMB.hasRole('Advisor') ? 'display:none' : ''}"><h3>rate fee Info (exam final course)</h3><p><b>#{examStatsMB.passRate}</b></p></div></h:panelGroup>
+<div class="card" style="#{authMB.hasRole('Faculty') ? 'display:none' : ''}"><h3>#{langMB.tr('Registration and attendance')}</h3><p class="facts"><span>#{langMB.tr('Registered:')} <b>#{examStatsMB.registered}</b></span><span>#{langMB.tr('Accepted:')} <b>#{examStatsMB.accepted}</b></span><span>#{langMB.tr('Present:')} <b>#{examStatsMB.present}</b></span><span>#{langMB.tr('Absent:')} <b>#{examStatsMB.absent}</b></span></p></div>
+<div class="card"><h3>#{langMB.tr('Average score')}</h3><p><b>#{examStatsMB.average}</b></p></div>
+<div class="card" style="#{authMB.hasRole('Faculty') ? 'display:none' : ''}"><h3>#{langMB.tr('Recommended placement')}</h3><p class="facts"><span>#{langMB.code('Basic')}: <b>#{examStatsMB.basic}</b></span><span>#{langMB.code('Advanced')}: <b>#{examStatsMB.advanced}</b></span></p></div>
+<div class="card" style="#{authMB.hasRole('Advisor') or examStatsMB.passRate eq '-' ? 'display:none' : ''}"><h3>#{langMB.tr('Pass rate (final exam)')}</h3><p><b>#{examStatsMB.passRate}</b></p></div><ui:include src="/WEB-INF/charts.xhtml"><ui:param name="charts" value="#{examStatsMB.charts}"/></ui:include></h:panelGroup>
 </ui:define></ui:composition></html>

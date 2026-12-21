@@ -2,15 +2,16 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Classes Open for Enrollment</h1>
-<h:form styleClass="card"><div class="grid">
-<h:outputLabel value="Course"/><h:inputText value="#{classPublicMB.keyword}"/>
-<h:outputLabel value="Level"/><h:selectOneMenu value="#{classPublicMB.level}"><f:selectItem itemLabel="All" itemValue=""/><f:selectItem itemValue="Basic"/><f:selectItem itemValue="Advanced"/></h:selectOneMenu>
-<h:outputLabel value="Branch"/><h:selectOneMenu value="#{classPublicMB.branch}" converter="entityConverter"><f:selectItem itemLabel="All" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{classPublicMB.branches}" var="o" itemValue="#{o}" itemLabel="#{o.branchName}"/></h:selectOneMenu>
-<h:outputLabel value="Starts from (yyyy-MM-dd)"/><h:inputText value="#{classPublicMB.startFrom}" converterMessage="Date must has format yyyy-MM-dd" type="date"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText>
-<span/><h:commandButton value="Search" action="#{classPublicMB.search}" styleClass="btn"/></div></h:form>
-<div class="card"><h:dataTable value="#{classPublicMB.classes}" var="c" styleClass="t">
-<h:column><f:facet name="header">Class</f:facet>#{c.classCode}</h:column><h:column><f:facet name="header">Course</f:facet>#{c.subject.subjectName}</h:column><h:column><f:facet name="header">Level</f:facet>#{c.level}</h:column>
-<h:column><f:facet name="header">Branch</f:facet>#{c.branch.branchName}</h:column><h:column><f:facet name="header">Starts</f:facet>#{c.startDate}</h:column><h:column><f:facet name="header">Ends</f:facet>#{c.endDate}</h:column>
-<h:column><f:facet name="header">Tuition (USD)</f:facet>#{classPublicMB.fee(c).tuitionFee}</h:column><h:column><f:facet name="header">Duration</f:facet>#{classPublicMB.fee(c).durationMonths} month</h:column></h:dataTable></div>
+<h1>#{langMB.tr('Classes open for registration')}</h1>
+<h:form><div class="card filter-bar">
+<div><h:outputLabel value="#{langMB.tr('Course')}"/><h:inputText value="#{classPublicMB.keyword}"/></div>
+<div><h:outputLabel value="#{langMB.tr('Level')}"/><h:selectOneMenu value="#{classPublicMB.level}"><f:selectItem itemLabel="#{langMB.tr('All')}" itemValue=""/><f:selectItem itemLabel="#{langMB.code('Basic')}" itemValue="Basic"/><f:selectItem itemLabel="#{langMB.code('Advanced')}" itemValue="Advanced"/></h:selectOneMenu></div>
+<div><h:outputLabel value="#{langMB.tr('Branch')}"/><h:selectOneMenu value="#{classPublicMB.branch}" converter="entityConverter"><f:selectItem itemLabel="#{langMB.tr('All')}" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{classPublicMB.branches}" var="o" itemValue="#{o}" itemLabel="#{o.branchName}"/></h:selectOneMenu></div>
+<div><h:outputLabel value="#{langMB.tr('Starting from')}"/><h:inputText value="#{classPublicMB.startFrom}" converterMessage="#{langMB.tr('The date must be in the format yyyy-MM-dd')}" type="date"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText></div>
+<h:commandButton value="#{langMB.tr('Filter')}" action="#{classPublicMB.search}" styleClass="btn"/></div></h:form>
+<h:panelGroup layout="block" rendered="#{empty classPublicMB.classes}" styleClass="empty-state"><h2>#{langMB.tr('No classes match your search')}</h2><p>#{langMB.tr('Try another keyword or clear a filter.')}</p></h:panelGroup>
+<h:panelGroup layout="block" styleClass="card" rendered="#{not empty classPublicMB.classes}"><h:dataTable value="#{classPublicMB.classes}" var="c" styleClass="t">
+<h:column><f:facet name="header">#{langMB.tr('Class')}</f:facet>#{c.classCode}</h:column><h:column><f:facet name="header">#{langMB.tr('Course')}</f:facet><h:link outcome="/course" value="#{c.subject.subjectName}"><f:param name="id" value="#{c.subject.subjectID}"/></h:link></h:column><h:column><f:facet name="header">#{langMB.tr('Level')}</f:facet>#{langMB.code(c.level)}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Branch')}</f:facet>#{c.branch.branchName}</h:column><h:column><f:facet name="header">#{langMB.tr('Register for the exam by')}</f:facet><b>#{classPublicMB.deadline(c) == null ? langMB.tr('Ask an advisor') : langMB.time(classPublicMB.deadline(c))}</b></h:column><h:column><f:facet name="header">#{langMB.tr('Start date')}</f:facet>#{c.startDate}</h:column><h:column><f:facet name="header">#{langMB.tr('End')}</f:facet>#{c.endDate}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Tuition (USD)')}</f:facet>#{langMB.money(classPublicMB.fee(c).tuitionFee)}</h:column><h:column><f:facet name="header">#{langMB.tr('Duration')}</f:facet>#{classPublicMB.fee(c).durationMonths} #{langMB.tr('months')}</h:column></h:dataTable></h:panelGroup>
 </ui:define></ui:composition></html>

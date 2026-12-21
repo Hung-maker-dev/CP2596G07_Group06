@@ -2,11 +2,11 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Class Student List</h1>
-<h:form styleClass="card"><h:selectOneMenu value="#{rosterMB.cls}" converter="entityConverter" onchange="submit()"><f:selectItem itemLabel="-- Select Class --" itemValue="#{null}" noSelectionOption="true"/>
-<f:selectItems value="#{rosterMB.classes}" var="o" itemValue="#{o}" itemLabel="#{o.classCode} - #{o.subject.subjectName} (#{o.level})"/></h:selectOneMenu></h:form>
+<h1>#{langMB.tr('Students in the class')}</h1>
+<h:form styleClass="card"><h:selectOneMenu value="#{rosterMB.cls}" converter="entityConverter" onchange="submit()"><f:selectItem itemLabel="#{langMB.tr('-- Select a class --')}" itemValue="#{null}" noSelectionOption="true"/>
+<f:selectItems value="#{rosterMB.classes}" var="o" itemValue="#{o}" itemLabel="#{o.classCode} - #{o.subject.subjectName} (#{langMB.code(o.level)})"/></h:selectOneMenu></h:form>
 <div class="card"><h:dataTable value="#{rosterMB.rows}" var="e" styleClass="t">
-<h:column><f:facet name="header">Student ID</f:facet>#{e.student.studentCode}</h:column><h:column><f:facet name="header">Full Name</f:facet>#{e.student.user.fullName}</h:column>
-<h:column><f:facet name="header">Enrollment</f:facet>#{e.status}</h:column><h:column><f:facet name="header">Tuition</f:facet>#{e.tuitionFee}</h:column>
-<h:column><f:facet name="header">Present</f:facet>#{rosterMB.present(e)}</h:column><h:column><f:facet name="header">Absent</f:facet>#{rosterMB.absent(e)}</h:column></h:dataTable></div>
+<h:column><f:facet name="header">#{langMB.tr('Student ID')}</f:facet>#{e.student.studentCode}</h:column><h:column><f:facet name="header">#{langMB.tr('Full name')}</f:facet>#{e.student.user.fullName}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Enrollment')}</f:facet><span class="badge st-#{e.status}">#{langMB.code(e.status)}</span></h:column><h:column><f:facet name="header">#{langMB.tr('Tuition')}</f:facet>#{langMB.money(e.tuitionFee)}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Present')}</f:facet>#{rosterMB.present(e)}</h:column><h:column><f:facet name="header">#{langMB.tr('Absent')}</f:facet>#{rosterMB.absent(e)}</h:column></h:dataTable></div>
 </ui:define></ui:composition></html>

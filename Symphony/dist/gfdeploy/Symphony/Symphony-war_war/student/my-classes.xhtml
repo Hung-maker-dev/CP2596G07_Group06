@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>My Classes</h1>
-<div class="card"><h:dataTable value="#{teachingMB.mine}" var="r" styleClass="t"><h:column><f:facet name="header">class</f:facet>#{r[0].classCode} - #{r[0].subject.subjectName} (#{r[0].level})</h:column><h:column><f:facet name="header">Instructor</f:facet>#{r[0].faculty.user.fullName}</h:column><h:column><f:facet name="header">room</f:facet>#{r[0].room.roomName}, #{r[0].branch.branchName}</h:column>
-<h:column><f:facet name="header">time session</f:facet>#{r[0].startDate} → #{r[0].endDate}</h:column><h:column><f:facet name="header">session learning continue theo</f:facet>#{r[1].sessionDate} #{r[1].startTime}-#{r[1].endTime}</h:column></h:dataTable></div>
+<h1>#{langMB.tr('My classes')}</h1>
+<div class="card"><h:dataTable value="#{teachingMB.mine}" var="r" styleClass="t"><h:column><f:facet name="header">#{langMB.tr('Class')}</f:facet>#{r[0].classCode} - #{r[0].subject.subjectName} (#{langMB.code(r[0].level)})</h:column><h:column><f:facet name="header">#{langMB.tr('Instructor')}</f:facet>#{r[0].faculty.user.fullName}</h:column><h:column><f:facet name="header">#{langMB.tr('Room')}</f:facet>#{r[0].room.roomName}, #{r[0].branch.branchName}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Time')}</f:facet>#{r[0].startDate} → #{r[0].endDate}</h:column><h:column><f:facet name="header">#{langMB.tr('Next class session')}</f:facet>#{r[1].sessionDate} #{langMB.time(r[1].startTime)}-#{langMB.time(r[1].endTime)}</h:column></h:dataTable></div>
 </ui:define></ui:composition></html>
