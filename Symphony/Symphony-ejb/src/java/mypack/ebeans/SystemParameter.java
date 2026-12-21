@@ -20,17 +20,17 @@ import java.util.Objects;
 public class SystemParameter implements Serializable {
 
     @Id
-    @NotBlank(message = "ParamKey không được để trống")
-    @Size(max = 50, message = "ParamKey tối đa 50 ký tự")
+    @NotBlank(message = "Parameter key is required")
+    @Size(max = 50, message = "Parameter key can have up to 50 characters")
     @Column(name = "ParamKey", nullable = false, length = 50)
     private String paramKey;
 
-    @NotBlank(message = "ParamValue không được để trống")
-    @Size(max = 100, message = "ParamValue tối đa 100 ký tự")
+    @NotBlank(message = "Value is required")
+    @Size(max = 100, message = "Value can have up to 100 characters")
     @Column(name = "ParamValue", nullable = false, length = 100)
     private String paramValue;
 
-    @Size(max = 255, message = "Description tối đa 255 ký tự")
+    @Size(max = 255, message = "Description can have up to 255 characters")
     @Column(name = "Description", nullable = true, length = 255)
     private String description;
 

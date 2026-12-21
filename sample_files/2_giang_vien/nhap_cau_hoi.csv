@@ -1,0 +1,3 @@
+﻿SubjectCode,Topic,Type,Difficulty,Content,OptionA,OptionB,OptionC,OptionD,Correct,a,b,c
+SUB03,Queries,SingleChoice,Easy,Which clause filters rows before grouping?,WHERE,HAVING,ORDER BY,TOP,A,1.0,-1.2,0.25
+SUB03,Joins,SingleChoice,Medium,Which join returns all rows of the left table?,INNER JOIN,LEFT JOIN,CROSS JOIN,RIGHT JOIN,B,1.1,0.0,0.25

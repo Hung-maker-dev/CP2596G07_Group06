@@ -24,42 +24,42 @@ public class Clazz implements Serializable {
     @Column(name = "ClassID")
     private Integer classID;
 
-    @NotBlank(message = "ClassCode không được để trống")
-    @Size(max = 20, message = "ClassCode tối đa 20 ký tự")
+    @NotBlank(message = "Class code is required")
+    @Size(max = 20, message = "Class code can have up to 20 characters")
     @Column(name = "ClassCode", nullable = false, length = 20)
     private String classCode;
 
-    @NotNull(message = "Vui lòng chọn subject")
+    @NotNull(message = "Please select: course")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "SubjectID", nullable = false)
     private Subject subject;
 
-    @NotBlank(message = "Level không được để trống")
-    @Size(max = 10, message = "Level tối đa 10 ký tự")
-    @Pattern(regexp = "^(Basic|Advanced)$", message = "Level không hợp lệ")
+    @NotBlank(message = "Level is required")
+    @Size(max = 10, message = "Level can have up to 10 characters")
+    @Pattern(regexp = "^(Basic|Advanced)$", message = "Level is not valid")
     @Column(name = "Level", nullable = false, length = 10)
     private String level;
 
-    @NotNull(message = "Vui lòng chọn branch")
+    @NotNull(message = "Please select: branch")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "BranchID", nullable = false)
     private Branch branch;
 
-    @NotNull(message = "StartDate không được để trống")
+    @NotNull(message = "Start date is required")
     @Column(name = "StartDate", nullable = false)
     private LocalDate startDate;
 
-    @NotNull(message = "EndDate không được để trống")
+    @NotNull(message = "End date is required")
     @Column(name = "EndDate", nullable = false)
     private LocalDate endDate;
 
-    @NotNull(message = "Capacity không được để trống")
-    @Min(value = 1, message = "Capacity phải từ 1 trở lên")
+    @NotNull(message = "Capacity is required")
+    @Min(value = 1, message = "Capacity must be at least 1")
     @Column(name = "Capacity", nullable = false)
     private Integer capacity;
 
-    @Size(max = 10, message = "Status tối đa 10 ký tự")
-    @Pattern(regexp = "^(Draft|Open|Closed|InProgress|Finished)$", message = "Status không hợp lệ")
+    @Size(max = 10, message = "Status can have up to 10 characters")
+    @Pattern(regexp = "^(Draft|Open|Closed|InProgress|Finished)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 10)
     private String status = "Draft";
 
@@ -71,8 +71,8 @@ public class Clazz implements Serializable {
     @JoinColumn(name = "RoomID", nullable = true)
     private Room room;
 
-    @Column(name = "CreatedAt", nullable = false, insertable = false, updatable = false)
-    private LocalDateTime createdAt;
+    @Column(name = "CreatedAt", nullable = false, updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     public Clazz() {}
 

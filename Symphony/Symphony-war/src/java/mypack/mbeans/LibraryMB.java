@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -44,13 +45,13 @@ public class LibraryMB implements Serializable {
     public String search() { return null; }
     public String log() {
         if (branch == null) branch = auth.getUser().getBranch();
-        if (branch == null) { msg(false, "Please Select Branch"); return null; }
-        if (code == null || !code.trim().matches("^[A-Za-z0-9]{3,20}$")) { msg(false, "Code Student (QR) Invalid"); return null; }
+        if (branch == null) { msg(false, Lang.t("Please select a branch")); return null; }
+        if (code == null || !code.trim().matches("^[A-Za-z0-9]{3,20}$")) { msg(false, Lang.t("The student ID (QR) is not valid")); return null; }
         Student s = students.findBy("studentCode", code.trim().toUpperCase()).stream().findFirst().orElse(null);
-        if (s == null || !"Active".equals(s.getStatus())) { msg(false, "Not Found Student Currently active Activity"); return null; }
-        if (visits.findBy("student", s).stream().anyMatch(v -> v.getVisitTime() != null && v.getVisitTime().isAfter(LocalDateTime.now().minusMinutes(5)))) { msg(false, "Visit To of Student This information is ghi Receive"); return null; }
+        if (s == null || !"Active".equals(s.getStatus())) { msg(false, Lang.t("No active student found")); return null; }
+        if (visits.findBy("student", s).stream().anyMatch(v -> v.getVisitTime() != null && v.getVisitTime().isAfter(LocalDateTime.now().minusMinutes(5)))) { msg(false, Lang.t("A visit by this student was just recorded")); return null; }
         LibraryVisit v = new LibraryVisit(); v.setStudent(s); v.setBranch(branch); v.setLoggedBy(auth.getUser()); visits.create(v);
-        code = null; msg(true, "Completed ghi Receive visit To of " + s.getUser().getFullName()); return null;
+        code = null; msg(true, Lang.t("Visit recorded for ") + s.getUser().getFullName()); return null;
     }
     public List<LibraryVisit> getToday() { return visits.findAll().stream().filter(v -> v.getVisitTime() != null && v.getVisitTime().toLocalDate().equals(LocalDate.now())).sorted(Comparator.comparing(LibraryVisit::getVisitID).reversed()).limit(30).toList(); }
     public List<Branch> getBranches() { return branches.findBy("status", "Active"); }

@@ -24,34 +24,34 @@ public class Evaluation implements Serializable {
     @Column(name = "EvaluationID")
     private Integer evaluationID;
 
-    @NotNull(message = "Vui lòng chọn enrollment")
+    @NotNull(message = "Please select: enrollment")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "EnrollmentID", nullable = false)
     private Enrollment enrollment;
 
-    @NotNull(message = "CourseRating không được để trống")
-    @Min(value = 1, message = "CourseRating phải từ 1 trở lên")
-    @Max(value = 5, message = "CourseRating tối đa 5")
+    @NotNull(message = "Course rating is required")
+    @Min(value = 1, message = "Course rating must be at least 1")
+    @Max(value = 5, message = "Course rating can be at most 5")
     @Column(name = "CourseRating", nullable = false)
     private Short courseRating;
 
-    @NotNull(message = "FacultyRating không được để trống")
-    @Min(value = 1, message = "FacultyRating phải từ 1 trở lên")
-    @Max(value = 5, message = "FacultyRating tối đa 5")
+    @NotNull(message = "Instructor rating is required")
+    @Min(value = 1, message = "Instructor rating must be at least 1")
+    @Max(value = 5, message = "Instructor rating can be at most 5")
     @Column(name = "FacultyRating", nullable = false)
     private Short facultyRating;
 
-    @NotNull(message = "FacilityRating không được để trống")
-    @Min(value = 1, message = "FacilityRating phải từ 1 trở lên")
-    @Max(value = 5, message = "FacilityRating tối đa 5")
+    @NotNull(message = "Facilities rating is required")
+    @Min(value = 1, message = "Facilities rating must be at least 1")
+    @Max(value = 5, message = "Facilities rating can be at most 5")
     @Column(name = "FacilityRating", nullable = false)
     private Short facilityRating;
 
     @Column(name = "Comment", nullable = true)
     private String comment;
 
-    @Column(name = "CreatedAt", nullable = false, insertable = false, updatable = false)
-    private LocalDateTime createdAt;
+    @Column(name = "CreatedAt", nullable = false, updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     public Evaluation() {}
 

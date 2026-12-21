@@ -34,5 +34,10 @@ public class HallTicketMB {
         if (a == null || !"Accepted".equals(a.getStatus()) || !a.getStudent().getUser().equals(auth.getUser())) return null;
         return a;
     }
+    /** Accepted applications of the student, newest first. */
+    public List<ExamApplication> getList() {
+        return apps.findBy("status", "Accepted").stream().filter(a -> a.getStudent().getUser().equals(auth.getUser()))
+                .sorted(Comparator.comparing(ExamApplication::getApplicationID).reversed()).toList();
+    }
     public Integer getId() { return id; } public void setId(Integer v) { id = v; }
 }

@@ -24,29 +24,29 @@ public class Room implements Serializable {
     @Column(name = "RoomID")
     private Integer roomID;
 
-    @NotNull(message = "Vui lòng chọn branch")
+    @NotNull(message = "Please select: branch")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "BranchID", nullable = false)
     private Branch branch;
 
-    @NotBlank(message = "RoomName không được để trống")
-    @Size(max = 100, message = "RoomName tối đa 100 ký tự")
+    @NotBlank(message = "Room name is required")
+    @Size(max = 100, message = "Room name can have up to 100 characters")
     @Column(name = "RoomName", nullable = false, length = 100)
     private String roomName;
 
-    @NotBlank(message = "RoomType không được để trống")
-    @Size(max = 10, message = "RoomType tối đa 10 ký tự")
-    @Pattern(regexp = "^(Classroom|ExamHall|Lab)$", message = "RoomType không hợp lệ")
+    @NotBlank(message = "Room type is required")
+    @Size(max = 10, message = "Room type can have up to 10 characters")
+    @Pattern(regexp = "^(Classroom|ExamHall|Lab)$", message = "Room type is not valid")
     @Column(name = "RoomType", nullable = false, length = 10)
     private String roomType;
 
-    @NotNull(message = "Capacity không được để trống")
-    @Min(value = 1, message = "Capacity phải từ 1 trở lên")
+    @NotNull(message = "Capacity is required")
+    @Min(value = 1, message = "Capacity must be at least 1")
     @Column(name = "Capacity", nullable = false)
     private Integer capacity;
 
-    @Size(max = 10, message = "Status tối đa 10 ký tự")
-    @Pattern(regexp = "^(Active|Inactive)$", message = "Status không hợp lệ")
+    @Size(max = 10, message = "Status can have up to 10 characters")
+    @Pattern(regexp = "^(Active|Inactive)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 10)
     private String status = "Active";
 

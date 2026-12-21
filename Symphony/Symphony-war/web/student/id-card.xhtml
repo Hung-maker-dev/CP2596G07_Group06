@@ -2,8 +2,8 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Student ID Card</h1>
-<div class="card" style="max-width:380px;text-align:center"><h:panelGroup rendered="#{cardMB.student != null}"><h2>#{cardMB.student.user.fullName}</h2><p><b>#{cardMB.student.studentCode}</b></p>
+<h1>#{langMB.tr('Student card')}</h1>
+<div class="card" style="max-width:380px;text-align:center"><h:panelGroup rendered="#{cardMB.student != null}"><h:graphicImage value="#{cardMB.photoSrc}" alt="#{langMB.tr('Student photo')}" styleClass="profile-photo" rendered="#{cardMB.photoSrc != null}"/><h:outputText value="#{langMB.tr('No photo yet. Add one in My Profile.')}" rendered="#{cardMB.photoSrc == null}"/><h2>#{cardMB.student.user.fullName}</h2><p><b>#{cardMB.student.studentCode}</b></p>
 <img alt="QR" width="180" height="180" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&amp;data=#{cardMB.student.studentCode}"/>
-<p>Info code QR to enter exam, lab and library.</p></h:panelGroup><h:outputText value="No student profile found" rendered="#{cardMB.student == null}"/></div>
+<p>#{langMB.tr('Use the QR code to enter exams, labs, and the library.')}</p></h:panelGroup><h:outputText value="#{langMB.tr('No student profile yet')}" rendered="#{cardMB.student == null}"/></div>
 </ui:define></ui:composition></html>

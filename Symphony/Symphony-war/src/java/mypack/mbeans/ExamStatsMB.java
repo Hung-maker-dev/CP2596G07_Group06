@@ -8,6 +8,8 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
+import mypack.util.Chart;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -27,13 +29,15 @@ import mypack.sbeans.*;
 @Named("examStatsMB")
 @ViewScoped
 public class ExamStatsMB implements Serializable {
+    @Inject private AccessMB access;
+    @Inject private AuthMB auth;
     @EJB private ExamFacade exams;
     @EJB private ExamApplicationFacade apps;
     @EJB private ExamResultFacade results;
     private Exam exam;
 
-    public List<Exam> getExams() { return exams.findAll().stream().sorted(Comparator.comparing(Exam::getTitle)).toList(); }
-    private List<ExamApplication> apps() { return exam == null ? List.of() : apps.findBy("exam", exam); }
+    public List<Exam> getExams() { return access.scope(exams.findAll(), Exam::getBranch).stream().sorted(Comparator.comparing(Exam::getTitle)).toList(); }
+    private List<ExamApplication> apps() { return exam == null || !access.inScope(exam.getBranch()) ? List.of() : apps.findBy("exam", exam); }
     private List<ExamResult> res() { return apps().stream().flatMap(a -> results.findBy("application", a).stream()).toList(); }
     public long getRegistered() { return apps().stream().filter(a -> !"Cancelled".equals(a.getStatus()) && !"Draft".equals(a.getStatus())).count(); }
     public long getAccepted() { return apps().stream().filter(a -> "Accepted".equals(a.getStatus())).count(); }
@@ -53,4 +57,22 @@ public class ExamStatsMB implements Serializable {
         return l.isEmpty() ? "-" : String.format("%.1f%%", 100.0 * l.stream().filter(ExamResult::getIsPassed).count() / l.size());
     }
     public Exam getExam() { return exam; } public void setExam(Exam e) { exam = e; }
+    /** The same figures as the cards of the page; a role gets only the charts of the cards it can read. */
+    public List<Chart> getCharts() {
+        if (exam == null || !access.inScope(exam.getBranch())) return List.of();
+        List<Chart> out = new ArrayList<>();
+        Chart scores = new Chart(Lang.t("Number of candidates by score range")).columns();
+        for (Object[] b : getBuckets()) scores.add((String) b[0], (Long) b[1]);
+        out.add(scores);
+        if (!auth.hasRole("Faculty")) {
+            out.add(new Chart(Lang.t("Registration and attendance")).add(Lang.t("Registered"), getRegistered()).add(Lang.t("Accepted"), getAccepted()).add(Lang.code("Present"), getPresent()).add(Lang.code("Absent"), getAbsent()));
+            if (getBasic() + getAdvanced() > 0) out.add(new Chart(Lang.t("Recommended placement")).add(Lang.code("Basic"), getBasic()).add(Lang.code("Advanced"), getAdvanced()));
+        }
+        List<ExamResult> judged = res().stream().filter(r -> r.getIsPassed() != null).toList();
+        if (!auth.hasRole("Advisor") && !judged.isEmpty()) {
+            long passed = judged.stream().filter(ExamResult::getIsPassed).count();
+            out.add(new Chart(Lang.t("Final exam results")).add(Lang.t("Passed"), passed).add(Lang.t("Not passed"), judged.size() - passed));
+        }
+        return out;
+    }
 }

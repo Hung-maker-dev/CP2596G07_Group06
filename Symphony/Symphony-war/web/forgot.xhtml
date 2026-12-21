@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
-<ui:composition template="/template.xhtml"><ui:define name="content">
-<div class="card auth"><h1>Info password password</h1>
-<h:form rendered="#{!resetMB.step2}"><h:inputText value="#{resetMB.email}" required="true" requiredMessage="Vui Info enter email"/><br/><br/><h:commandButton value="Submit code book again" action="#{resetMB.request}" styleClass="btn"/></h:form>
-<h:form rendered="#{resetMB.step2}"><div class="grid"><h:outputLabel value="email"/><h:inputText value="#{resetMB.email}" required="true"/>
-<h:outputLabel value="code"/><h:inputText value="#{resetMB.token}" required="true" requiredMessage="Vui Info enter code"/>
-<h:outputLabel value="Password new"/><h:inputSecret value="#{resetMB.newPw}" required="true" requiredMessage="Vui Info enter password password new"/>
-<h:outputLabel value="enter again"/><h:inputSecret value="#{resetMB.confirmPw}" required="true" requiredMessage="Vui Info enter again"/>
-<span/><h:commandButton value="book again password password" action="#{resetMB.reset}" styleClass="btn"/></div></h:form></div>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
+<ui:composition template="/WEB-INF/auth-template.xhtml"><ui:define name="title">#{langMB.tr('Forgot password')} - Symphony Limited</ui:define><ui:define name="content">
+<h1>#{langMB.tr('Forgot password')}</h1>
+<h:form id="fe" rendered="#{!resetMB.step2}"><p>#{langMB.tr('Enter the email of your account. We will send you a code to set a new password.')}</p>
+  <div class="field"><h:inputText id="em" value="#{resetMB.email}" required="true" requiredMessage="#{langMB.tr('Please enter your email')}" pt:placeholder=" " autocomplete="username" pt:inputmode="email"/><h:outputLabel for="em" value="#{langMB.tr('Email')}"/><h:message for="em" styleClass="msg"/></div>
+  <h:commandButton value="#{langMB.tr('Send reset code')}" action="#{resetMB.request}" styleClass="btn"/></h:form>
+<h:form id="fp" rendered="#{resetMB.step2}">
+  <div class="field"><h:inputText id="em" value="#{resetMB.email}" required="true" requiredMessage="#{langMB.tr('Please enter your email')}" pt:placeholder=" " autocomplete="username" pt:inputmode="email"/><h:outputLabel for="em" value="#{langMB.tr('Email')}"/><h:message for="em" styleClass="msg"/></div>
+  <div class="field"><h:inputText id="tk" value="#{resetMB.token}" required="true" requiredMessage="#{langMB.tr('Please enter the code')}" pt:placeholder=" " autocomplete="one-time-code"/><h:outputLabel for="tk" value="#{langMB.tr('Code')}"/><h:message for="tk" styleClass="msg"/></div>
+  <div class="field"><h:inputSecret id="p1" value="#{resetMB.newPw}" required="true" requiredMessage="#{langMB.tr('Please enter a new password')}" pt:placeholder=" " autocomplete="new-password"/><h:outputLabel for="p1" value="#{langMB.tr('New password')}"/><h:message for="p1" styleClass="msg"/></div>
+  <div class="field"><h:inputSecret id="p2" value="#{resetMB.confirmPw}" required="true" requiredMessage="#{langMB.tr('Please enter it again')}" pt:placeholder=" " autocomplete="new-password"/><h:outputLabel for="p2" value="#{langMB.tr('Enter it again')}"/><h:message for="p2" styleClass="msg"/></div>
+  <h:commandButton value="#{langMB.tr('Reset password')}" action="#{resetMB.reset}" styleClass="btn"/></h:form>
+<p class="auth-foot"><h:link outcome="/login" value="#{langMB.tr('Back to log in')}"/></p>
 </ui:define></ui:composition></html>

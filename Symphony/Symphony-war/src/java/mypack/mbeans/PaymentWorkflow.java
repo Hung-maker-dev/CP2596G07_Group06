@@ -1,5 +1,6 @@
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import java.time.LocalDateTime;
@@ -19,18 +20,22 @@ public class PaymentWorkflow {
     public Payment confirm(Integer paymentId, AppUser actor) {
         Payment payment = payments.find(paymentId);
         if (payment == null || !"Pending".equals(payment.getStatus())) {
-            throw new IllegalStateException("Payment Not exist information or Completed is process Management");
+            throw new IllegalStateException(Lang.t("The payment does not exist or has already been processed"));
         }
 
         LocalDateTime now = LocalDateTime.now();
         if ("Tuition".equals(payment.getFeeType())) {
             Enrollment enrollment = payment.getEnrollment();
             if (enrollment == null || !"Reserved".equals(enrollment.getStatus())) {
-                throw new IllegalStateException("Registration Not information information Status hold seat");
+                throw new IllegalStateException(Lang.t("The enrollment no longer has a held seat"));
             }
             enrollment.setStatus("Enrolled");
             enrollment.setEnrolledAt(now);
             enrollments.edit(enrollment);
+        }
+
+        if ("ExamFee".equals(payment.getFeeType()) && (payment.getApplication() == null || !"PendingPayment".equals(payment.getApplication().getStatus()))) {
+            throw new IllegalStateException(Lang.t("The exam application was cancelled or rejected; please reject this payment"));
         }
 
         payment.setStatus("Confirmed");

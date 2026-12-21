@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -37,12 +38,12 @@ public class ResultPublicMB implements Serializable {
 
     public String search() {
         result = null;
-        if (roll == null || !roll.trim().matches("^[A-Za-z0-9]{3,20}$")) { msg(false, "Candidate Number Invalid"); return null; }
+        if (roll == null || !roll.trim().matches("^[A-Za-z0-9]{3,20}$")) { msg(false, Lang.t("The candidate number is not valid")); return null; }
         ExamApplication a = apps.findBy("rollNumber", roll.trim().toUpperCase()).stream().findFirst().orElse(null);
-        if (a == null) { msg(false, "Candidate Number Not exist information"); return null; }
-        if (!Boolean.TRUE.equals(a.getExam().getResultsPublished())) { msg(false, "Results No is publish information"); return null; }
+        if (a == null) { msg(false, Lang.t("The candidate number does not exist")); return null; }
+        if (!Boolean.TRUE.equals(a.getExam().getResultsPublished())) { msg(false, Lang.t("The result has not been published yet")); return null; }
         result = results.findBy("application", a).stream().findFirst().orElse(null);
-        if (result == null) msg(false, "No Results for Candidate Number This");
+        if (result == null) msg(false, Lang.t("There is no result for this candidate number yet"));
         return null;
     }
     public SubjectLevel getLevel() {

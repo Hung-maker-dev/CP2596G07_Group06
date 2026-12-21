@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -41,14 +42,14 @@ public class CounselingBookMB implements Serializable {
     }
     public String book(CounselingAppointment a) {
         CounselingAppointment c = slots.find(a.getAppointmentID()); Student s = me();
-        if (s == null) { msg(false, "Not Found Profile Student"); return null; }
-        if (!"Open".equals(c.getStatus()) || c.getStudent() != null) { msg(false, "Time Slot This Completed Has User book"); return null; }
-        c.setStudent(s); c.setStatus("Booked"); slots.edit(c); msg(true, "Completed Book an Advising Session"); return null;
+        if (s == null) { msg(false, Lang.t("Student profile not found")); return null; }
+        if (!"Open".equals(c.getStatus()) || c.getStudent() != null) { msg(false, Lang.t("Someone has already booked this time slot")); return null; }
+        c.setStudent(s); c.setStatus("Booked"); slots.edit(c); msg(true, Lang.t("Advising session booked")); return null;
     }
     public String cancel(CounselingAppointment a) {
         CounselingAppointment c = slots.find(a.getAppointmentID());
-        if (c.getStudent() == null || !c.getStudent().equals(me()) || !"Booked".equals(c.getStatus())) { msg(false, "Not can Cancel Schedule This"); return null; }
-        if (!c.getStartTime().isAfter(LocalDateTime.now().plusHours(2))) { msg(false, "Only is Cancel Before Time appointment Few least 2 Time"); return null; }
-        c.setStudent(null); c.setStatus("Open"); slots.edit(c); msg(true, "Completed Cancel Schedule appointment"); return null;
+        if (c.getStudent() == null || !c.getStudent().equals(me()) || !"Booked".equals(c.getStatus())) { msg(false, Lang.t("This appointment cannot be cancelled")); return null; }
+        if (!c.getStartTime().isAfter(LocalDateTime.now().plusHours(2))) { msg(false, Lang.t("You can only cancel at least 2 hours before the appointment")); return null; }
+        c.setStudent(null); c.setStatus("Open"); slots.edit(c); msg(true, Lang.t("Appointment cancelled")); return null;
     }
 }

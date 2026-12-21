@@ -24,23 +24,23 @@ public class Attendance implements Serializable {
     @Column(name = "AttendanceID")
     private Integer attendanceID;
 
-    @NotNull(message = "Vui lòng chọn session")
+    @NotNull(message = "Please select: class session")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "SessionID", nullable = false)
     private ClassSession session;
 
-    @NotNull(message = "Vui lòng chọn student")
+    @NotNull(message = "Please select: student")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "StudentID", nullable = false)
     private Student student;
 
-    @NotBlank(message = "Status không được để trống")
-    @Size(max = 10, message = "Status tối đa 10 ký tự")
-    @Pattern(regexp = "^(Present|Absent|Late|Excused)$", message = "Status không hợp lệ")
+    @NotBlank(message = "Status is required")
+    @Size(max = 10, message = "Status can have up to 10 characters")
+    @Pattern(regexp = "^(Present|Absent|Late|Excused)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 10)
     private String status;
 
-    @Size(max = 255, message = "Note tối đa 255 ký tự")
+    @Size(max = 255, message = "Note can have up to 255 characters")
     @Column(name = "Note", nullable = true, length = 255)
     private String note;
 

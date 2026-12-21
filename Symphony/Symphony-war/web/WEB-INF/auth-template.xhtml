@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html lang="#{langMB.lang}" xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:insert name="metadata"/>
+<h:head>
+  <title><ui:insert name="title">Symphony Limited</ui:insert></title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..900&amp;family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="#{resource['css/symphony.css']}?v=30"/>
+  <script src="#{resource['js/ui.js']}?v=3"></script>
+  <link rel="icon" type="image/png" href="#{resource['images/favicon.png']}"/>
+  <link rel="apple-touch-icon" href="#{resource['images/logo.png']}"/>
+</h:head>
+<h:body>
+<!-- Frame of the log-in, register and forgot-password pages: no site menu, the form on the left, the reasons to join on the right -->
+<ui:include src="/WEB-INF/ask.xhtml"/>
+<main id="content" class="auth-page"><h:messages styleClass="msg" errorClass="err" globalOnly="true"/>
+  <section class="auth">
+    <div class="auth-top">
+      <h:link outcome="/index" styleClass="brand" title="#{langMB.tr('Home page')}"><img class="brand-mark" src="#{resource['images/logo.png']}" width="44" height="44" alt=""/><span>Symphony Limited</span></h:link>
+      <span class="lang-switch"><a href="#{langMB.link('en')}" class="#{langMB.english ? 'lang-active' : ''}" title="English">EN</a><a href="#{langMB.link('vi')}" class="#{langMB.english ? '' : 'lang-active'}" title="Tiếng Việt">VI</a></span>
+    </div>
+    <ui:insert name="content"/>
+  </section>
+  <aside class="auth-why">
+    <h2 class="display">#{langMB.tr('Start at the right level')}</h2>
+    <p>#{langMB.tr('One account for your entrance exam, your classes and your certificate.')}</p>
+    <ul>
+      <li><strong>#{langMB.tr('Know your level.')}</strong><span>#{langMB.tr('The entrance exam recommends Basic or Advanced.')}</span></li>
+      <li><strong>#{langMB.tr('Practise in the lab.')}</strong><span>#{langMB.tr('Book a lab seat with an instructor in the room.')}</span></li>
+      <li><strong>#{langMB.tr('Follow your course.')}</strong><span>#{langMB.tr('Timetable, materials, assignments and tuition in one place.')}</span></li>
+      <li><strong>#{langMB.tr('Prove what you learned.')}</strong><span>#{langMB.tr('Anyone can check your certificate online.')}</span></li>
+    </ul>
+    <h:panelGroup layout="block" styleClass="auth-art" rendered="#{not empty classPublicMB.classes}">
+      <div class="auth-bars" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="auth-count"><strong>#{classPublicMB.classes.size()}</strong><span>#{langMB.tr('Open Classes')}</span></div>
+      <dl><ui:repeat value="#{classPublicMB.classes}" var="c" size="3"><div><dt>#{c.subject.subjectName}</dt><dd>#{langMB.tr('Starts')} #{c.startDate}</dd></div></ui:repeat></dl>
+    </h:panelGroup>
+  </aside>
+</main>
+</h:body></html>

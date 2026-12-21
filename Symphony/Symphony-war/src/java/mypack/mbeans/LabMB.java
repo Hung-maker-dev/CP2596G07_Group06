@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -37,7 +38,7 @@ public class LabMB extends CrudBase<Room> {
     @Override public String reload() { super.reload(); list = list.stream().filter(r -> "Lab".equals(r.getRoomType())).toList(); return null; }
     @Override protected void beforeSave(Room r) {
         r.setRoomType("Lab");
-        if (facade.findBy("branch", r.getBranch()).stream().anyMatch(o -> o.getRoomName().equalsIgnoreCase(r.getRoomName().trim()) && !o.getRoomID().equals(r.getRoomID()))) throw new IllegalArgumentException("Name lab Completed exist information in Branch");
+        if (facade.findBy("branch", r.getBranch()).stream().anyMatch(o -> o.getRoomName().equalsIgnoreCase(r.getRoomName().trim()) && !o.getRoomID().equals(r.getRoomID()))) throw new IllegalArgumentException(Lang.t("This lab name already exists in the branch"));
         r.setRoomName(r.getRoomName().trim());
     }
     @Override public List<?> options(String key) { return branches.findBy("status", "Active"); }

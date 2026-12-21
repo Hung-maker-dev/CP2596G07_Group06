@@ -24,18 +24,18 @@ public class LibraryVisit implements Serializable {
     @Column(name = "VisitID")
     private Integer visitID;
 
-    @NotNull(message = "Vui lòng chọn student")
+    @NotNull(message = "Please select: student")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "StudentID", nullable = false)
     private Student student;
 
-    @NotNull(message = "Vui lòng chọn branch")
+    @NotNull(message = "Please select: branch")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "BranchID", nullable = false)
     private Branch branch;
 
-    @Column(name = "VisitTime", nullable = false, insertable = false, updatable = false)
-    private LocalDateTime visitTime;
+    @Column(name = "VisitTime", nullable = false, updatable = false)
+    private LocalDateTime visitTime = LocalDateTime.now();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "LoggedBy", nullable = true)

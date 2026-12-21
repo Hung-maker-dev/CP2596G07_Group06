@@ -8,6 +8,9 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
+import mypack.util.AuditService;
+import jakarta.inject.Inject;
 import jakarta.ejb.EJB;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
@@ -21,6 +24,7 @@ import mypack.sbeans.*;
 @Named("attendanceMB")
 @ViewScoped
 public class AttendanceMB extends LearningBase {
+    @Inject private AuditService audit;
     @EJB private ClassSessionFacade sessions;
     @EJB private AttendanceFacade attendance;
     @EJB private StudentFeedbackFacade feedbacks;
@@ -38,22 +42,24 @@ public class AttendanceMB extends LearningBase {
         return null;
     }
     public String save() {
-        if (!auth.hasRole("Faculty") || session == null || !classOk() || !session.getClazz().equals(cls)) { msg(false, "Please Select session Learning of Class You Currently teach"); return null; }
-        if (session.getSessionDate().isAfter(LocalDate.now())) { msg(false, "Not can Attendance session Learning No information ra"); return null; }
+        if (!auth.hasRole("Faculty") || session == null || !classOk() || !session.getClazz().equals(cls)) { msg(false, Lang.t("Please select a session of a class you are teaching")); return null; }
+        if (session.getSessionDate().isAfter(LocalDate.now())) { msg(false, Lang.t("You cannot take attendance for a session that has not taken place yet")); return null; }
         List<Student> rows = getRows(); Set<String> ok = Set.of("Present", "Absent", "Late", "Excused");
         for (Student s : rows) {
             String st = status.get(s.getStudentID());
-            if (st == null || !ok.contains(st)) { msg(false, "No Select Status for " + s.getUser().getFullName()); return null; }
-            String n = note.get(s.getStudentID()); if (n != null && n.length() > 255) { msg(false, "Notes of " + s.getUser().getFullName() + " Maximum 255 registration auto"); return null; }
+            if (st == null || !ok.contains(st)) { msg(false, Lang.t("Attendance status not selected for ") + s.getUser().getFullName()); return null; }
+            String n = note.get(s.getStudentID()); if (n != null && n.length() > 255) { msg(false, Lang.t("The note of ") + s.getUser().getFullName() + Lang.t(" can have up to 255 characters")); return null; }
         }
         Map<Integer, Attendance> old = attendance.findBy("session", session).stream().collect(Collectors.toMap(a -> a.getStudent().getStudentID(), a -> a));
         for (Student s : rows) {
-            Attendance a = old.get(s.getStudentID()); boolean isNew = a == null;
+            Attendance a = old.get(s.getStudentID()); boolean isNew = a == null; String was = isNew ? null : a.getStatus();
             if (isNew) { a = new Attendance(); a.setSession(session); a.setStudent(s); }
             a.setStatus(status.get(s.getStudentID())); String n = note.get(s.getStudentID()); a.setNote(n == null || n.isBlank() ? null : n.trim());
             if (isNew) attendance.create(a); else attendance.edit(a);
+            if (!isNew && !java.util.Objects.equals(was, a.getStatus())) audit.log(auth.getUser(), "Update", "Attendance", a.getAttendanceID(), "Status=" + was, "Status=" + a.getStatus());
         }
         ClassSession cs = sessions.find(session.getSessionID()); cs.setStatus("Done"); sessions.edit(cs);
+        if (old.isEmpty()) audit.record(auth.getUser(), "TakeAttendance", cs, rows.size() + " students");
         SystemParameter p = params.find("AbsenceWarningRate"); double limit = p == null ? 20 : Double.parseDouble(p.getParamValue());
         long held = sessions.findBy("clazz", cls).stream().filter(x -> !x.getSessionDate().isAfter(LocalDate.now())).count();
         List<String> warn = new ArrayList<>();
@@ -61,7 +67,7 @@ public class AttendanceMB extends LearningBase {
             long abs = attendance.findBy("student", s).stream().filter(a -> a.getSession().getClazz().equals(cls) && "Absent".equals(a.getStatus())).count();
             if (held > 0 && 100.0 * abs / held > limit) warn.add(s.getUser().getFullName() + " (" + abs + "/" + held + ")");
         }
-        msg(true, "Completed Save Attendance" + (warn.isEmpty() ? "" : ". CImage Report Absent Over " + (int) limit + "%: " + String.join(", ", warn)));
+        msg(true, Lang.t("Attendance saved") + (warn.isEmpty() ? "" : Lang.t(". WARNING: absent more than ") + (int) limit + "%: " + String.join(", ", warn)));
         return null;
     }
     /** Student view: own attendance per session. */

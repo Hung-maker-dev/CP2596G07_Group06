@@ -8,6 +8,8 @@
 
 package mypack.mbeans;
 
+import mypack.util.Chart;
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.model.SelectItem;
 import jakarta.faces.view.ViewScoped;
@@ -33,13 +35,13 @@ public class EvaluationMB extends LearningBase {
     public List<Enrollment> getEligible() { Student s = meStudent(); return s == null ? List.of() : enrollments.findBy("student", s).stream().filter(this::eligible).toList(); }
     private boolean ok(Integer v) { return v != null && v >= 1 && v <= 5; }
     public String submit() {
-        if (target == null) { msg(false, "Please select a course to evaluate."); return null; }
+        if (target == null) { msg(false, Lang.t("Please select a course to evaluate")); return null; }
         Enrollment e = enrollments.find(target.getEnrollmentID());
-        if (!e.getStudent().equals(meStudent()) || !eligible(e)) { msg(false, "You can only evaluate a completed course that you have not reviewed yet."); return null; }
-        if (!ok(course) || !ok(facultyRating) || !ok(facility)) { msg(false, "Each rating must be between 1 and 5."); return null; }
-        if (comment != null && comment.length() > 1000) { msg(false, "Feedback must be 1,000 characters or fewer."); return null; }
+        if (!e.getStudent().equals(meStudent()) || !eligible(e)) { msg(false, Lang.t("You can only evaluate a course you have completed and not evaluated yet")); return null; }
+        if (!ok(course) || !ok(facultyRating) || !ok(facility)) { msg(false, Lang.t("Each criterion must be rated from 1 to 5")); return null; }
+        if (comment != null && comment.length() > 1000) { msg(false, Lang.t("The comment can have up to 1000 characters")); return null; }
         Evaluation v = new Evaluation(); v.setEnrollment(e); v.setCourseRating(course.shortValue()); v.setFacultyRating(facultyRating.shortValue()); v.setFacilityRating(facility.shortValue()); v.setComment(comment == null || comment.isBlank() ? null : comment.trim());
-        evaluations.create(v); target = null; course = facultyRating = facility = null; comment = null; msg(true, "Thank you for your feedback."); return null;
+        evaluations.create(v); target = null; course = facultyRating = facility = null; comment = null; msg(true, Lang.t("Thank you for your evaluation")); return null;
     }
     public List<Evaluation> getReviews() { return cls == null || !classOk() ? List.of() : evaluations.findAll().stream().filter(v -> v.getEnrollment().getClazz().equals(cls)).toList(); }
     private String avg(java.util.function.ToIntFunction<Evaluation> f) { return getReviews().isEmpty() ? "-" : String.format("%.2f", getReviews().stream().mapToInt(f).average().getAsDouble()); }
@@ -51,4 +53,12 @@ public class EvaluationMB extends LearningBase {
     public Integer getFacultyRating() { return facultyRating; } public void setFacultyRating(Integer v) { facultyRating = v; }
     public Integer getFacility() { return facility; } public void setFacility(Integer v) { facility = v; }
     public String getComment() { return comment; } public void setComment(String v) { comment = v; }
+    /** Average of every criterion, and how many students gave each course rating. */
+    public List<Chart> getCharts() {
+        List<Evaluation> all = getReviews();
+        if (all.isEmpty()) return List.of();
+        Chart stars = new Chart(Lang.t("Number of students by course rating")).columns();
+        for (int i = 1; i <= 5; i++) { final int k = i; stars.add(k + "/5", all.stream().filter(v -> v.getCourseRating() == k).count()); }
+        return List.of(new Chart(Lang.t("Average rating (1-5)")).scale("", 5).add(Lang.t("Course"), Chart.number(getAvgCourse())).add(Lang.t("Instructor"), Chart.number(getAvgFaculty())).add(Lang.t("Facilities"), Chart.number(getAvgFacility())), stars);
+    }
 }

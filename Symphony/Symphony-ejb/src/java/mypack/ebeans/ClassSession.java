@@ -24,20 +24,20 @@ public class ClassSession implements Serializable {
     @Column(name = "SessionID")
     private Integer sessionID;
 
-    @NotNull(message = "Vui lòng chọn class")
+    @NotNull(message = "Please select: class")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ClassID", nullable = false)
     private Clazz clazz;
 
-    @NotNull(message = "SessionDate không được để trống")
+    @NotNull(message = "Session date is required")
     @Column(name = "SessionDate", nullable = false)
     private LocalDate sessionDate;
 
-    @NotNull(message = "StartTime không được để trống")
+    @NotNull(message = "Start time is required")
     @Column(name = "StartTime", nullable = false)
     private LocalTime startTime;
 
-    @NotNull(message = "EndTime không được để trống")
+    @NotNull(message = "End time is required")
     @Column(name = "EndTime", nullable = false)
     private LocalTime endTime;
 
@@ -49,12 +49,12 @@ public class ClassSession implements Serializable {
     @JoinColumn(name = "RoomID", nullable = true)
     private Room room;
 
-    @Size(max = 150, message = "Topic tối đa 150 ký tự")
+    @Size(max = 150, message = "Topic can have up to 150 characters")
     @Column(name = "Topic", nullable = true, length = 150)
     private String topic;
 
-    @Size(max = 10, message = "Status tối đa 10 ký tự")
-    @Pattern(regexp = "^(Planned|Done|Cancelled)$", message = "Status không hợp lệ")
+    @Size(max = 10, message = "Status can have up to 10 characters")
+    @Pattern(regexp = "^(Planned|Done|Cancelled)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 10)
     private String status = "Planned";
 

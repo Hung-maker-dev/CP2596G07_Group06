@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import jakarta.annotation.PostConstruct;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -31,6 +32,14 @@ public abstract class LearningBase implements Serializable {
     @EJB protected EnrollmentFacade enrollments;
     @Inject protected AuthMB auth;
     protected Clazz cls;
+
+    /** The page opens with the running class of the user (else the first one), so its data is visible at once. */
+    @PostConstruct
+    protected void openFirstClass() {
+        if (!auth.hasRole("Faculty") && !auth.hasRole("Student")) return;
+        List<Clazz> mine = getMyClasses();
+        cls = mine.stream().filter(c -> "InProgress".equals(c.getStatus())).findFirst().orElse(mine.isEmpty() ? null : mine.get(0));
+    }
 
     protected void msg(boolean ok, String m) { FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(ok ? FacesMessage.SEVERITY_INFO : FacesMessage.SEVERITY_ERROR, m, null)); }
     protected Faculty meFaculty() { return faculties.findBy("user", auth.getUser()).stream().findFirst().orElse(null); }

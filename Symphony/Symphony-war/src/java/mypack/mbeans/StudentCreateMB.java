@@ -8,6 +8,8 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
+import mypack.util.AuditService;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -25,6 +27,9 @@ import mypack.util.PasswordUtil;
 @Named("studentNewMB")
 @ViewScoped
 public class StudentCreateMB implements Serializable {
+    @Inject private AuthMB auth;
+    @Inject private AuditService audit;
+    @Inject private AccessMB access;
     @EJB private AppUserFacade users;
     @EJB private StudentFacade students;
     @EJB private BranchFacade branches;
@@ -35,20 +40,23 @@ public class StudentCreateMB implements Serializable {
 
     public String save() {
         try {
-            if (dob.isAfter(LocalDate.now()) || dob.isBefore(LocalDate.of(1940, 1, 1))) { msg(false, "Date of Birth Invalid (Not is information future lai)"); return null; }
-            if (!password.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$")) { msg(false, "Password ban start Minimum 8 registration auto, including characters hoa, characters Standard and Number"); return null; }
+            if (dob.isAfter(LocalDate.now()) || dob.isBefore(LocalDate.of(1940, 1, 1))) { msg(false, Lang.t("The date of birth is not valid (it cannot be in the future)")); return null; }
+            if (!password.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$")) { msg(false, Lang.t("The initial password must have at least 8 characters, with upper-case and lower-case letters and digits")); return null; }
             String e = Email.trim().toLowerCase();
-            if (users.existsBy("email", e, "userID", null)) { msg(false, "Email Completed exist information"); return null; }
+            if (users.existsBy("email", e, "userID", null)) { msg(false, Lang.t("This email already exists")); return null; }
+            if (access.isScoped() && branch == null) branch = auth.getUser().getBranch();
+            if (!access.inScope(branch)) { msg(false, Lang.t("You can only work with the data of your own branch.")); return null; }
             AppUser u = new AppUser(); u.setEmail(e); u.setFullName(name.trim()); u.setPhone(phone); u.setRole("Student"); u.setBranch(branch);
             u.setPasswordHash(PasswordUtil.hash(password)); u.setIsEmailVerified(true); users.create(u);
             Student s = new Student(); s.setUser(u); s.setStudentCode("SV" + String.format("%06d", u.getUserID()));
             s.setDateOfBirth(dob); s.setGender(gender); s.setAddress(address); students.create(s);
-            msg(true, "Completed Create Profile Student " + s.getStudentCode());
+            audit.record(auth.getUser(), "Create", s, AuditService.text(AuditService.values(s)));
+            msg(true, Lang.t("Student profile created: ") + s.getStudentCode());
             name = Email = phone = address = gender = password = null; dob = null; branch = null;
-        } catch (Exception ex) { Throwable t = ex; while (t.getCause() != null) t = t.getCause(); msg(false, "Not can Save: " + t.getMessage()); }
+        } catch (Exception ex) { Throwable t = ex; while (t.getCause() != null) t = t.getCause(); msg(false, Lang.t("Could not save: ") + t.getMessage()); }
         return null;
     }
-    public List<Branch> getBranches() { return branches.findBy("status", "Active"); }
+    public List<Branch> getBranches() { return access.scope(branches.findBy("status", "Active"), b -> b); }
     public String getName() { return name; } public void setName(String v) { name = v; }
     public String getEmail() { return Email; } public void setEmail(String v) { Email = v; }
     public String getPhone() { return phone; } public void setPhone(String v) { phone = v; }

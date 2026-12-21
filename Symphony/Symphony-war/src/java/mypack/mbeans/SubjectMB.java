@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
@@ -27,7 +28,7 @@ public class SubjectMB extends CrudBase<Subject> {
     @Override protected Object idOf(Subject t) { return t.getSubjectID(); }
     @Override protected String idField() { return "subjectID"; }
     @Override protected String[] searchFields() { return new String[]{"subjectCode","subjectName","category"}; }
-    @Override protected String[] uniqueField() { return new String[]{"subjectCode", "Code Course"}; }
+    @Override protected String[] uniqueField() { return new String[]{"subjectCode", Lang.t("Course code")}; }
     @Override protected Object uniqueValue(Subject t) { return t.getSubjectCode(); }
     @Override public List<?> options(String key) {
         return List.of();

@@ -24,36 +24,36 @@ public class Student implements Serializable {
     @Column(name = "StudentID")
     private Integer studentID;
 
-    @NotNull(message = "Vui lòng chọn user")
+    @NotNull(message = "Please select: user")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "UserID", nullable = false)
     private AppUser user;
 
-    @NotBlank(message = "StudentCode không được để trống")
-    @Size(max = 20, message = "StudentCode tối đa 20 ký tự")
+    @NotBlank(message = "Student ID is required")
+    @Size(max = 20, message = "Student ID can have up to 20 characters")
     @Column(name = "StudentCode", nullable = false, length = 20)
     private String studentCode;
 
-    @Past(message = "DateOfBirth không được ở tương lai")
+    @Past(message = "Date of birth cannot be in the future")
     @Column(name = "DateOfBirth", nullable = true)
     private LocalDate dateOfBirth;
 
-    @Size(max = 10, message = "Gender tối đa 10 ký tự")
-    @Pattern(regexp = "^(Male|Female|Other)$", message = "Gender không hợp lệ")
+    @Size(max = 10, message = "Gender can have up to 10 characters")
+    @Pattern(regexp = "^(Male|Female|Other)$", message = "Gender is not valid")
     @Column(name = "Gender", nullable = true, length = 10)
     private String gender;
 
-    @Size(max = 255, message = "Address tối đa 255 ký tự")
+    @Size(max = 255, message = "Address can have up to 255 characters")
     @Column(name = "Address", nullable = true, length = 255)
     private String address;
 
-    @Size(max = 10, message = "Status tối đa 10 ký tự")
-    @Pattern(regexp = "^(Active|Inactive)$", message = "Status không hợp lệ")
+    @Size(max = 10, message = "Status can have up to 10 characters")
+    @Pattern(regexp = "^(Active|Inactive)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 10)
     private String status = "Active";
 
-    @Column(name = "CreatedAt", nullable = false, insertable = false, updatable = false)
-    private LocalDateTime createdAt;
+    @Column(name = "CreatedAt", nullable = false, updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     public Student() {}
 

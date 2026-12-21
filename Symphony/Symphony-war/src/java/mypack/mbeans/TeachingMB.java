@@ -26,13 +26,14 @@ import mypack.util.*;
 @Named("teachingMB")
 @ViewScoped
 public class TeachingMB extends LearningBase {
+    @Inject private AccessMB access;
     @EJB private ClassSessionFacade sessions;
     @EJB private FacultySubjectFacade teach;
     @EJB private SubjectFacade subjects;
     private Faculty selected;
 
-    public List<Faculty> getFaculties() { return faculties.findAll().stream().sorted(Comparator.comparing(f -> f.getUser().getFullName())).toList(); }
-    public Faculty getFaculty() { return auth.hasRole("Faculty") ? meFaculty() : selected; }
+    public List<Faculty> getFaculties() { return access.scope(faculties.findAll(), f -> f.getUser().getBranch()).stream().sorted(Comparator.comparing(f -> f.getUser().getFullName())).toList(); }
+    public Faculty getFaculty() { return auth.hasRole("Faculty") ? meFaculty() : selected != null && access.inScope(selected.getUser().getBranch()) ? selected : null; }
     public String getSubjectNames() { Faculty f = getFaculty(); return f == null ? "" : teach.findBy("facultyID", f.getFacultyID()).stream().map(x -> subjects.find(x.getSubjectID()).getSubjectName()).collect(Collectors.joining(", ")); }
     /** Row: class, sessions done, sessions total, enrolled students. */
     public List<Object[]> getHistory() {

@@ -24,18 +24,18 @@ public class AuditLog implements Serializable {
     @Column(name = "LogID")
     private Integer logID;
 
-    @NotNull(message = "Vui lòng chọn user")
+    @NotNull(message = "Please select: user")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "UserID", nullable = false)
     private AppUser user;
 
-    @NotBlank(message = "Action không được để trống")
-    @Size(max = 50, message = "Action tối đa 50 ký tự")
+    @NotBlank(message = "Action is required")
+    @Size(max = 50, message = "Action can have up to 50 characters")
     @Column(name = "Action", nullable = false, length = 50)
     private String action;
 
-    @NotBlank(message = "EntityName không được để trống")
-    @Size(max = 50, message = "EntityName tối đa 50 ký tự")
+    @NotBlank(message = "Table is required")
+    @Size(max = 50, message = "Table can have up to 50 characters")
     @Column(name = "EntityName", nullable = false, length = 50)
     private String entityName;
 
@@ -48,8 +48,8 @@ public class AuditLog implements Serializable {
     @Column(name = "NewValue", nullable = true)
     private String newValue;
 
-    @Column(name = "CreatedAt", nullable = false, insertable = false, updatable = false)
-    private LocalDateTime createdAt;
+    @Column(name = "CreatedAt", nullable = false, updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     public AuditLog() {}
 

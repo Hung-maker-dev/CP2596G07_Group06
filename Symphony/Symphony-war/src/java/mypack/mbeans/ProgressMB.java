@@ -8,6 +8,10 @@
 
 package mypack.mbeans;
 
+import mypack.util.Chart;
+import mypack.util.Lang;
+import mypack.util.AuditService;
+import jakarta.inject.Inject;
 import jakarta.ejb.EJB;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
@@ -21,6 +25,7 @@ import mypack.sbeans.*;
 @Named("progressMB")
 @ViewScoped
 public class ProgressMB extends LearningBase {
+    @Inject private AuditService audit;
     @EJB private AttendanceFacade attendance;
     @EJB private AssignmentFacade assignments;
     @EJB private AssignmentSubmissionFacade submissions;
@@ -55,11 +60,12 @@ public class ProgressMB extends LearningBase {
     }
     public String saveComment() {
         Faculty f = meFaculty();
-        if (!auth.hasRole("Faculty") || f == null || !classOk() || student == null) { msg(false, "Please Select Class of You and One Student"); return null; }
-        if (getRows().stream().noneMatch(r -> r[0].equals(student))) { msg(false, "Student Not information Class This"); return null; }
-        if (text == null || text.trim().length() < 5 || text.length() > 1000) { msg(false, "Feedback must From 5 To 1000 registration auto"); return null; }
+        if (!auth.hasRole("Faculty") || f == null || !classOk() || student == null) { msg(false, Lang.t("Please select one of your classes and a student")); return null; }
+        if (getRows().stream().noneMatch(r -> r[0].equals(student))) { msg(false, Lang.t("The student is not in this class")); return null; }
+        if (text == null || text.trim().length() < 5 || text.length() > 1000) { msg(false, Lang.t("The comment must have 5 to 1000 characters")); return null; }
         StudentFeedback x = new StudentFeedback(); x.setClazz(cls); x.setStudent(student); x.setFaculty(f); x.setFeedbackType("Comment"); x.setContent(text.trim()); feedbacks.create(x);
-        text = null; student = null; msg(true, "Completed Save Feedback"); return null;
+        audit.record(auth.getUser(), "Create", x, "Comment for " + student.getStudentCode());
+        text = null; student = null; msg(true, Lang.t("Comment saved")); return null;
     }
     public List<StudentFeedback> getComments() {
         return cls == null || !classOk() ? List.of() : feedbacks.findBy("clazz", cls).stream().filter(f -> "Comment".equals(f.getFeedbackType())).sorted(Comparator.comparing(StudentFeedback::getFeedbackID).reversed()).toList();
@@ -67,4 +73,14 @@ public class ProgressMB extends LearningBase {
     public List<Student> getStudents() { return getRows().stream().map(r -> (Student) r[0]).toList(); }
     public Student getStudent() { return student; } public void setStudent(Student s) { student = s; }
     public String getText() { return text; } public void setText(String t) { text = t; }
+    /** Attendance and average score of every student of the class. */
+    public List<Chart> getCharts() {
+        if (getRows().isEmpty()) return List.of();
+        Chart att = new Chart(Lang.t("Attendance by student (sessions)"), Lang.code("Present"), Lang.code("Absent"), Lang.code("Late"), Lang.code("Excused")), avg = new Chart(Lang.t("Average assignment score by student"));
+        for (Object[] r : getRows()) {
+            String name = ((Student) r[0]).getUser().getFullName();
+            att.add(name, (Long) r[1], (Long) r[2], (Long) r[3], (Long) r[4]); avg.add(name, Chart.number((String) r[9]));
+        }
+        return List.of(att, avg.known());
+    }
 }

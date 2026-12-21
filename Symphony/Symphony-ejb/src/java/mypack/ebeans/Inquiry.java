@@ -24,19 +24,19 @@ public class Inquiry implements Serializable {
     @Column(name = "InquiryID")
     private Integer inquiryID;
 
-    @NotBlank(message = "FullName không được để trống")
-    @Size(max = 100, message = "FullName tối đa 100 ký tự")
+    @NotBlank(message = "Full name is required")
+    @Size(max = 100, message = "Full name can have up to 100 characters")
     @Column(name = "FullName", nullable = false, length = 100)
     private String fullName;
 
-    @NotBlank(message = "Email không được để trống")
-    @Size(max = 100, message = "Email tối đa 100 ký tự")
-    @Email(message = "Email không hợp lệ")
+    @NotBlank(message = "Email is required")
+    @Size(max = 100, message = "Email can have up to 100 characters")
+    @Email(message = "The email is not valid")
     @Column(name = "Email", nullable = false, length = 100)
     private String email;
 
-    @Size(max = 20, message = "Phone tối đa 20 ký tự")
-    @Pattern(regexp = "^[0-9]{9,11}$", message = "Số điện thoại phải gồm 9-11 chữ số")
+    @Size(max = 20, message = "Phone can have up to 20 characters")
+    @Pattern(regexp = "^[0-9]{9,11}$", message = "The phone number must have 9-11 digits")
     @Column(name = "Phone", nullable = true, length = 20)
     private String phone;
 
@@ -48,12 +48,12 @@ public class Inquiry implements Serializable {
     @JoinColumn(name = "SubjectID", nullable = true)
     private Subject subject;
 
-    @NotBlank(message = "Message không được để trống")
+    @NotBlank(message = "Message is required")
     @Column(name = "Message", nullable = false)
     private String message;
 
-    @Size(max = 10, message = "Status tối đa 10 ký tự")
-    @Pattern(regexp = "^(New|Assigned|Following|Converted|Closed)$", message = "Status không hợp lệ")
+    @Size(max = 10, message = "Status can have up to 10 characters")
+    @Pattern(regexp = "^(New|Assigned|Following|Converted|Closed)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 10)
     private String status = "New";
 
@@ -68,8 +68,8 @@ public class Inquiry implements Serializable {
     @JoinColumn(name = "StudentID", nullable = true)
     private Student student;
 
-    @Column(name = "CreatedAt", nullable = false, insertable = false, updatable = false)
-    private LocalDateTime createdAt;
+    @Column(name = "CreatedAt", nullable = false, updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     public Inquiry() {}
 

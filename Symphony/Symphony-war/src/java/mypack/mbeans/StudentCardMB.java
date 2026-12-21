@@ -22,4 +22,11 @@ public class StudentCardMB {
     @EJB private StudentFacade students;
     @Inject private AuthMB auth;
     public Student getStudent() { return students.findBy("user", auth.getUser()).stream().findFirst().orElse(null); }
+    /** Photo of the logged-in student, uploaded in My Profile; null when there is none. */
+    public String getPhotoSrc() {
+        Student s = getStudent();
+        String url = s == null ? null : s.getUser().getPhotoUrl();
+        if (url == null) return null;
+        return url.matches("https?://.*") ? url : "/user-photo?id=" + s.getUser().getUserID();   // h:graphicImage adds the context path
+    }
 }

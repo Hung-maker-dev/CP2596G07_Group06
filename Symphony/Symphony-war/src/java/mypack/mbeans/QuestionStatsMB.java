@@ -8,6 +8,8 @@
 
 package mypack.mbeans;
 
+import mypack.util.Chart;
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -44,9 +46,23 @@ public class QuestionStatsMB implements Serializable {
         Map<Integer, List<ExamAnswer>> g = answers.findAll().stream().collect(Collectors.groupingBy(ExamAnswer::getQuestionID));
         return questions.findBy("subject", subject).stream().map(q -> {
             List<ExamAnswer> l = g.getOrDefault(q.getQuestionID(), List.of()); long ok = l.stream().filter(a -> Boolean.TRUE.equals(a.getIsCorrect())).count(); double r = l.isEmpty() ? -1 : (double) ok / l.size();
-            String sug = l.size() < 5 ? "No enough Data" : r >= 0.8 ? "Easy" : r >= 0.4 ? "Medium" : "Hard";
+            String sug = l.size() < 5 ? Lang.t("Not enough data") : r >= 0.8 ? "Easy" : r >= 0.4 ? "Medium" : "Hard";
             return new Object[]{q, l.size(), l.isEmpty() ? "-" : String.format("%.0f%%", r * 100), q.getDifficulty(), sug, l.size() >= 5 && !sug.equals(q.getDifficulty())};
         }).toList();
     }
     public Subject getSubject() { return subject; } public void setSubject(Subject s) { subject = s; }
+    /** Correct rate for each declared difficulty, and declared against suggested difficulty. */
+    public List<Chart> getCharts() {
+        List<Object[]> rows = getRows();
+        if (rows.isEmpty()) return List.of();
+        List<ExamAnswer> all = answers.findAll();
+        Chart rate = new Chart(Lang.t("Correct rate by declared difficulty")).scale("%", 100), declared = new Chart(Lang.t("Questions by declared difficulty")), real = new Chart(Lang.t("Questions by suggested difficulty"));
+        for (String d : List.of("Easy", "Medium", "Hard")) {
+            Set<Integer> ids = rows.stream().filter(r -> d.equals(r[3])).map(r -> ((Question) r[0]).getQuestionID()).collect(Collectors.toSet());
+            rate.add(Lang.code(d), all.stream().filter(a -> ids.contains(a.getQuestionID())).mapToInt(a -> Boolean.TRUE.equals(a.getIsCorrect()) ? 100 : 0).average().orElse(Double.NaN));
+            declared.add(Lang.code(d), ids.size()); real.add(Lang.code(d), rows.stream().filter(r -> d.equals(r[4])).count());
+        }
+        real.add(Lang.t("Not enough data"), rows.stream().filter(r -> (Integer) r[1] < 5).count());
+        return List.of(rate, declared, real);
+    }
 }

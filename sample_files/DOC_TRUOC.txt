@@ -1,0 +1,27 @@
+FILE MẪU ĐỂ THỬ CHỨC NĂNG TẢI TỆP LÊN
+Mọi tên người, số tiền và số tham chiếu ở đây đều là dữ liệu giả.
+Mật khẩu chung của các tài khoản mẫu: Symphony@123
+
+1_sinh_vien  (đăng nhập ví dụ: student60@symphony.edu.vn, lớp C17 đang học)
+  phieu_nop_le_phi_thi.png      Đăng ký thi: minh chứng nộp lệ phí
+  phieu_nop_hoc_phi.jpg         Thanh toán: minh chứng nộp học phí
+  phieu_nop_goi_lab.pdf         Phòng lab: minh chứng mua gói lab
+  bai_lam_*.java .sql .docx     Bài tập: nộp cho "bài 2, nâng cao" (còn hạn 12 ngày)
+  anh_dai_dien.png              Hồ sơ: ảnh đại diện
+
+2_giang_vien (faculty8@symphony.edu.vn dạy Java, lớp C17)
+  tai_lieu_bai_giang.pdf        Tài liệu học tập
+  de_bai_tap.docx               Bài tập: tệp đính kèm
+  nhap_cau_hoi.xlsx             Ngân hàng câu hỏi: 5 câu Java (mỗi lần nhập sẽ thêm 5 câu)
+  nhap_cau_hoi.csv              2 câu SQL Server, dùng faculty10 hoặc admin1
+  nhap_diem_cuoi_khoa_C15.xlsx  Nhập kết quả: "Thi cuối khóa CCNA Networking - C15", dùng faculty13
+
+3_tu_van     (advisor6@symphony.edu.vn, chi nhánh Cần Thơ)
+  nhap_diem_thi_tai_phong.csv   Nhập kết quả: "Thi đầu vào Java SE Programming tại phòng thi"
+
+4_quan_tri   (admin1@symphony.edu.vn)
+  banner_trang_chu.png, anh_tin_tuc.jpg   Nội dung website: ảnh banner và tin tức
+
+5_tep_sai_de_thu_loi: website phải báo lỗi rõ ràng và không lưu gì.
+
+Hai tệp nhập điểm chỉ khớp với dữ liệu ban đầu trong database/symphony_db.sql và chỉ nhập được một lần.

@@ -24,28 +24,28 @@ public class Assignment implements Serializable {
     @Column(name = "AssignmentID")
     private Integer assignmentID;
 
-    @NotNull(message = "Vui lòng chọn class")
+    @NotNull(message = "Please select: class")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ClassID", nullable = false)
     private Clazz clazz;
 
-    @NotBlank(message = "Title không được để trống")
-    @Size(max = 150, message = "Title tối đa 150 ký tự")
+    @NotBlank(message = "Title is required")
+    @Size(max = 150, message = "Title can have up to 150 characters")
     @Column(name = "Title", nullable = false, length = 150)
     private String title;
 
     @Column(name = "Description", nullable = true)
     private String description;
 
-    @Size(max = 255, message = "AttachmentUrl tối đa 255 ký tự")
+    @Size(max = 255, message = "Attachment can have up to 255 characters")
     @Column(name = "AttachmentUrl", nullable = true, length = 255)
     private String attachmentUrl;
 
-    @NotNull(message = "DueDate không được để trống")
+    @NotNull(message = "Due date is required")
     @Column(name = "DueDate", nullable = false)
     private LocalDateTime dueDate;
 
-    @NotNull(message = "Vui lòng chọn createdBy")
+    @NotNull(message = "Please select: creator")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "CreatedBy", nullable = false)
     private Faculty createdBy;

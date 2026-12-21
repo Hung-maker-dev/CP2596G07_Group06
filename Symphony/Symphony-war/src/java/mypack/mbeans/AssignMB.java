@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -54,15 +55,15 @@ public class AssignMB implements Serializable {
         return rooms.findBy("branch", cls.getBranch()).stream().filter(r -> "Active".equals(r.getStatus()) && !"ExamHall".equals(r.getRoomType()) && r.getCapacity() >= n).toList();
     }
     public String save() {
-        if (cls == null || faculty == null || room == null) { msg(false, "Please Select Class, Instructor and Classroom"); return null; }
-        if (!getFaculties().contains(faculty)) { msg(false, "Instructor Not teach Course This or Not information active Activity"); return null; }
-        if (!getRooms().contains(room)) { msg(false, "Room Not information Branch of Class or Not enough Capacity for student Number " + Math.max(getEnrolled(), cls.getCapacity())); return null; }
+        if (cls == null || faculty == null || room == null) { msg(false, Lang.t("Please select a class, an instructor, and a classroom")); return null; }
+        if (!getFaculties().contains(faculty)) { msg(false, Lang.t("The instructor does not teach this course or is no longer active")); return null; }
+        if (!getRooms().contains(room)) { msg(false, Lang.t("The room is not in the class's branch or is too small for the class size of ") + Math.max(getEnrolled(), cls.getCapacity())); return null; }
         List<String> cf = checker.classConflicts(cls, faculty, room);
         if (!cf.isEmpty()) { cf.forEach(m -> msg(false, m)); return null; }
         Clazz c = classes.find(cls.getClassID()); c.setFaculty(faculty); c.setRoom(room); classes.edit(c);
         for (ClassSession s : sessions.findBy("clazz", c)) if ("Planned".equals(s.getStatus()) && !s.getSessionDate().isBefore(LocalDate.now())) { s.setFaculty(faculty); s.setRoom(room); sessions.edit(s); }
         audit.log(auth.getUser(), "Assign", "Class", c.getClassID(), faculty.getUser().getFullName() + " / " + room.getRoomName());
-        msg(true, "Completed Assignment Instructor and Room for Class " + c.getClassCode()); return null;
+        msg(true, Lang.t("Instructor and room assigned to class ") + c.getClassCode()); return null;
     }
     public Clazz getCls() { return cls; } public void setCls(Clazz c) { cls = c; }
     public Faculty getFaculty() { return faculty; } public void setFaculty(Faculty f) { faculty = f; }

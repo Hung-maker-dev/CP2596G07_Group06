@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -37,6 +38,7 @@ public class LabBookMB implements Serializable {
     @EJB private StudentFacade students;
     @EJB private SystemParameterFacade params;
     @Inject private AuthMB auth;
+    @Inject private AuditService audit;
     private String method = "Cash", ref, bank;
     private transient Part proofFile;
     protected void msg(boolean ok, String m) { FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(ok ? FacesMessage.SEVERITY_INFO : FacesMessage.SEVERITY_ERROR, m, null)); }
@@ -57,16 +59,16 @@ public class LabBookMB implements Serializable {
     }
     public String buy() {
         Student s = me(); BigDecimal fee = getFee();
-        if (s == null || fee == null) { msg(false, "Only Student Completed Registration Course New mua is package lab"); return null; }
-        if (isHasPackage() || isPackagePending()) { msg(false, "You Completed Has package lab or Currently pending Confirm Payment"); return null; }
-        if (!"Cash".equals(method) && (ref == null || ref.isBlank() || bank == null || bank.isBlank())) { msg(false, "Payment DD/Cheque need Number tham Information and Bank"); return null; }
-        if (ref != null && !ref.isBlank() && !ref.matches("^[A-Za-z0-9-]{3,50}$")) { msg(false, "Number tham Information only including characters, Number, information information ngang (3-50 registration auto)"); return null; }
+        if (s == null || fee == null) { msg(false, Lang.t("Only students enrolled in a course can buy the lab package")); return null; }
+        if (isHasPackage() || isPackagePending()) { msg(false, Lang.t("You already have a lab package or a payment waiting for confirmation")); return null; }
+        if (!"Cash".equals(method) && (ref == null || ref.isBlank() || bank == null || bank.isBlank())) { msg(false, Lang.t("A DD/cheque payment needs a reference number and a bank")); return null; }
+        if (ref != null && !ref.isBlank() && !ref.matches("^[A-Za-z0-9-]{3,50}$")) { msg(false, Lang.t("The reference number can only contain letters, digits, and hyphens (3-50 characters)")); return null; }
         Payment p = new Payment(); p.setStudent(s); p.setBranch(enrollments.findBy("student", s).stream().filter(e -> !"Cancelled".equals(e.getStatus())).findFirst().get().getClazz().getBranch());
         p.setFeeType("LabPackage"); p.setAmount(fee); p.setMethod(method); p.setReferenceNo(ref == null || ref.isBlank() ? null : ref); p.setBankName(bank == null || bank.isBlank() ? null : bank);
         String storedProof = null;
-        try { storedProof = FileStore.saveProof(proofFile); p.setProofUrl(storedProof); payments.create(p); }
-        catch (IOException | RuntimeException ex) { FileStore.delete(storedProof); msg(false, "Not can Submit Proof of Payment: " + ex.getMessage()); return null; }
-        ref = bank = null; proofFile = null; msg(true, "Completed Submit Payment package lab " + fee + " USD, pending Advising student Confirm"); return null;
+        try { storedProof = FileStore.saveProof(proofFile); p.setProofUrl(storedProof); payments.create(p); audit.record(auth.getUser(), "Create", p, "FeeType=" + p.getFeeType() + "; Amount=" + p.getAmount()); }
+        catch (IOException | RuntimeException ex) { FileStore.delete(storedProof); msg(false, Lang.t("The payment proof could not be sent: ") + ex.getMessage()); return null; }
+        ref = bank = null; proofFile = null; msg(true, Lang.t("Lab package payment sent: ") + fee + Lang.t(" USD, waiting for an advisor to confirm")); return null;
     }
     public long left(LabSlot x) { return x.getSeats() - bookings.findBy("labSlot", x).stream().filter(LabBookMB::live).count(); }
     public List<LabSlot> getSlots() { return slots.findBy("status", "Open").stream().filter(x -> start(x).isAfter(LocalDateTime.now())).sorted(Comparator.comparing(LabBookMB::start)).toList(); }
@@ -74,25 +76,25 @@ public class LabBookMB implements Serializable {
 
     public String book(LabSlot x) {
         Student s = me(); LabSlot l = slots.find(x.getLabSlotID());
-        if (s == null || !isHasPackage()) { msg(false, "You need mua package lab and is Confirm Payment Before khi book seat"); return null; }
-        if (!"Open".equals(l.getStatus()) || !start(l).isAfter(LocalDateTime.now())) { msg(false, "Time Slot Not Available"); return null; }
-        if (left(l) <= 0) { msg(false, "Time Slot Completed information seat"); return null; }
+        if (s == null || !isHasPackage()) { msg(false, Lang.t("You need a lab package with a confirmed payment before booking")); return null; }
+        if (!"Open".equals(l.getStatus()) || !start(l).isAfter(LocalDateTime.now())) { msg(false, Lang.t("This time slot is no longer open")); return null; }
+        if (left(l) <= 0) { msg(false, Lang.t("This time slot is full")); return null; }
         List<LabBooking> mine = bookings.findBy("student", s);
-        if (mine.stream().anyMatch(b -> live(b) && b.getLabSlot().getSlotDate().equals(l.getSlotDate()) && b.getLabSlot().getStartTime().isBefore(l.getEndTime()) && l.getStartTime().isBefore(b.getLabSlot().getEndTime()))) { msg(false, "You Completed Has Schedule lab duplicate Time"); return null; }
+        if (mine.stream().anyMatch(b -> live(b) && b.getLabSlot().getSlotDate().equals(l.getSlotDate()) && b.getLabSlot().getStartTime().isBefore(l.getEndTime()) && l.getStartTime().isBefore(b.getLabSlot().getEndTime()))) { msg(false, Lang.t("You already have a lab booking at the same time")); return null; }
         LabBooking b = mine.stream().filter(y -> y.getLabSlot().equals(l)).findFirst().orElse(null);
-        if (b != null && live(b)) { msg(false, "You Completed book Time Slot This"); return null; }
+        if (b != null && live(b)) { msg(false, Lang.t("You have already booked this time slot")); return null; }
         Set<Integer> used = bookings.findBy("labSlot", l).stream().filter(LabBookMB::live).map(LabBooking::getSeatNo).collect(Collectors.toSet());
         int seat = 1; while (used.contains(seat)) seat++;
         if (b == null) { b = new LabBooking(); b.setLabSlot(l); b.setStudent(s); }
         b.setSeatNo(seat); b.setStatus("Booked");
         if (b.getBookingID() == null) bookings.create(b); else bookings.edit(b);
-        msg(true, "Completed book seat Number " + seat); return null;
+        msg(true, Lang.t("Booked seat number ") + seat); return null;
     }
     public String cancel(LabBooking x) {
         LabBooking b = bookings.find(x.getBookingID());
-        if (!b.getStudent().equals(me()) || !"Booked".equals(b.getStatus())) { msg(false, "Not can Cancel Schedule This"); return null; }
-        if (!start(b.getLabSlot()).isAfter(LocalDateTime.now().plusHours(1))) { msg(false, "Only is Cancel Before Time Start Few least 1 Time"); return null; }
-        b.setStatus("Cancelled"); bookings.edit(b); msg(true, "Completed Cancel book seat"); return null;
+        if (!b.getStudent().equals(me()) || !"Booked".equals(b.getStatus())) { msg(false, Lang.t("This appointment cannot be cancelled")); return null; }
+        if (!start(b.getLabSlot()).isAfter(LocalDateTime.now().plusHours(1))) { msg(false, Lang.t("You can only cancel at least 1 hour before the start time")); return null; }
+        b.setStatus("Cancelled"); bookings.edit(b); msg(true, Lang.t("Booking cancelled")); return null;
     }
     public String getMethod() { return method; } public void setMethod(String v) { method = v; }
     public String getRef() { return ref; } public void setRef(String v) { ref = v; }

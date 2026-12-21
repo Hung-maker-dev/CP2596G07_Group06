@@ -28,13 +28,20 @@ import mypack.sbeans.*;
 public class ReceiptMB {
     @EJB private PaymentFacade payments;
     @Inject private AuthMB auth;
+    @Inject private AccessMB access;
     private Integer id;
     public Payment getPayment() {
         if (id == null) return null;
         Payment p = payments.find(id);
         if (p == null || !"Confirmed".equals(p.getStatus())) return null;
         if (auth.hasRole("Student") && !p.getStudent().getUser().equals(auth.getUser())) return null;
-        return p;
+        return access.inScope(p.getBranch()) ? p : null;
+    }
+    /** Receipts that the current user may open, newest first. */
+    public List<Payment> getList() {
+        List<Payment> all = payments.findBy("status", "Confirmed");
+        List<Payment> own = auth.hasRole("Student") ? all.stream().filter(p -> p.getStudent().getUser().equals(auth.getUser())).toList() : access.scope(all, Payment::getBranch);
+        return own.stream().sorted(Comparator.comparing(Payment::getReceiptIssuedAt, Comparator.nullsFirst(Comparator.naturalOrder())).reversed()).toList();
     }
     public Integer getId() { return id; } public void setId(Integer v) { id = v; }
 }

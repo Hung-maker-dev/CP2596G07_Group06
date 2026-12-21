@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
@@ -43,12 +44,12 @@ public class FacultyMB extends CrudBase<Faculty> {
     private List<Subject> teach = new ArrayList<>();
     public List<Subject> getTeach() { return teach; } public void setTeach(List<Subject> t) { teach = t; }
     @Override protected void beforeSave(Faculty f) {
-        if (f.getUser() == null || !"Faculty".equals(f.getUser().getRole())) throw new IllegalArgumentException("Account must Has Role Faculty");
-        if (facade.findBy("user", f.getUser()).stream().anyMatch(o -> !o.getFacultyID().equals(f.getFacultyID()))) throw new IllegalArgumentException("Account This Completed Has Profile Instructor");
-        if (teach == null || teach.isEmpty()) throw new IllegalArgumentException("Select Few least One Course Has can teach");
-        if (f.getFacultyID() != null) for (Clazz c : classFacade.findBy("faculty", f)) if (!"Finished".equals(c.getStatus()) && !teach.contains(c.getSubject())) throw new IllegalArgumentException("Currently is Assignment Class " + c.getClassCode() + " should Not can information Course " + c.getSubject().getSubjectName());
+        if (f.getUser() == null || !"Faculty".equals(f.getUser().getRole())) throw new IllegalArgumentException(Lang.t("The account must have the Faculty role"));
+        if (facade.findBy("user", f.getUser()).stream().anyMatch(o -> !o.getFacultyID().equals(f.getFacultyID()))) throw new IllegalArgumentException(Lang.t("This account already has an instructor profile"));
+        if (teach == null || teach.isEmpty()) throw new IllegalArgumentException(Lang.t("Select at least one course the instructor can teach"));
+        if (f.getFacultyID() != null) for (Clazz c : classFacade.findBy("faculty", f)) if (!"Finished".equals(c.getStatus()) && !teach.contains(c.getSubject())) throw new IllegalArgumentException(Lang.t("Assigned to class ") + c.getClassCode() + Lang.t(" , so this course cannot be removed: ") + c.getSubject().getSubjectName());
     }
-    protected void afterSave(Faculty f) {
+    @Override protected void afterSave(Faculty f) {
         teachFacade.findBy("facultyID", f.getFacultyID()).forEach(teachFacade::remove);
         for (Subject s : teach) { FacultySubject fs = new FacultySubject(); fs.setFacultyID(f.getFacultyID()); fs.setSubjectID(s.getSubjectID()); teachFacade.create(fs); }
         teach = new ArrayList<>();

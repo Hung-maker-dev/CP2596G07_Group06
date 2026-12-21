@@ -3,34 +3,30 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
 <section class="dashboard-toolbar">
-  <div><h1>Admin Dashboard</h1><p>Overview revenue, admissions, exam results and use Info facility facility facility quality.</p></div>
+  <div><h1>#{langMB.tr('Admin dashboard')}</h1><p>#{langMB.tr('Overview of revenue, admissions, exam results, and facility use.')}</p></div>
   <h:form styleClass="toolbar-actions"><h:selectOneMenu value="#{analyticsMB.type}" onchange="submit()"><f:selectItems value="#{analyticsMB.types}"/></h:selectOneMenu>
-  <h:outputLink value="#{request.contextPath}/admin/analytics-export" styleClass="btn sec"><f:param name="r" value="#{analyticsMB.type}"/>export Info report</h:outputLink></h:form>
+  <h:outputLink value="#{request.contextPath}/admin/analytics-export" styleClass="btn sec"><f:param name="r" value="#{analyticsMB.type}"/>#{langMB.tr('Export report')}</h:outputLink></h:form>
 </section>
 <section class="kpi-grid">
-  <article class="kpi"><div class="kpi-label">Confirmed Revenue</div><div class="kpi-value">#{analyticsMB.confirmedRevenue} USD</div><div class="kpi-note">total payment Confirmed</div></article>
-  <article class="kpi"><div class="kpi-label">Student currently learning</div><div class="kpi-value">#{analyticsMB.enrolledCount}</div><div class="kpi-note">Enrollment Enrolled or Completed</div></article>
-  <article class="kpi"><div class="kpi-label">rate fee pass Info exam</div><div class="kpi-value">#{analyticsMB.passRate}</div><div class="kpi-note">#{analyticsMB.resultCount} results completed record receive</div></article>
-  <article class="kpi"><div class="kpi-label">use Info lab</div><div class="kpi-value">#{analyticsMB.labSeats == 0 ? '0,0%' : analyticsMB.labBookings * 100 / analyticsMB.labSeats}</div><div class="kpi-note">#{analyticsMB.labBookings} visit book / #{analyticsMB.labSeats} seat</div></article>
+  <article class="kpi"><div class="kpi-label">#{langMB.tr('Confirmed revenue')}</div><div class="kpi-value">#{langMB.money(analyticsMB.confirmedRevenue)} USD</div><div class="kpi-note">#{langMB.tr('Total of confirmed payments')}</div></article>
+  <article class="kpi"><div class="kpi-label">#{langMB.tr('Current students')}</div><div class="kpi-value">#{analyticsMB.enrolledCount}</div><div class="kpi-note">#{langMB.tr('Enrollments in progress or completed')}</div></article>
+  <article class="kpi"><div class="kpi-label">#{langMB.tr('Exam pass rate')}</div><div class="kpi-value">#{analyticsMB.passRate}</div><div class="kpi-note">#{analyticsMB.resultCount} #{langMB.tr('recorded results')}</div></article>
+  <article class="kpi"><div class="kpi-label">#{langMB.tr('Lab use')}</div><div class="kpi-value">#{analyticsMB.labUse}</div><div class="kpi-note">#{analyticsMB.labBookings} #{langMB.tr('bookings /')} #{analyticsMB.labSeats} #{langMB.tr('seats')}</div></article>
 </section>
 <section class="chart-grid">
-  <article class="chart-card"><h2>Monthly Revenue</h2><p class="kpi-note">Tuition, exam and package lab</p>
+  <article class="chart-card"><h2>#{langMB.tr('Revenue by month')}</h2><p class="legend"><span>#{langMB.tr('Tuition')}</span><span>#{langMB.tr('Other fees')}</span></p>
     <div class="bar-chart">
-      <div class="bar"><div class="bar-stack"><div class="bar-primary" style="height:96px"></div><div class="bar-secondary" style="height:32px"></div></div><span class="bar-label">T7</span></div>
-      <div class="bar"><div class="bar-stack"><div class="bar-primary" style="height:112px"></div><div class="bar-secondary" style="height:38px"></div></div><span class="bar-label">T8</span></div>
-      <div class="bar"><div class="bar-stack"><div class="bar-primary" style="height:104px"></div><div class="bar-secondary" style="height:44px"></div></div><span class="bar-label">T9</span></div>
-      <div class="bar"><div class="bar-stack"><div class="bar-primary" style="height:128px"></div><div class="bar-secondary" style="height:48px"></div></div><span class="bar-label">T10</span></div>
-      <div class="bar"><div class="bar-stack"><div class="bar-primary" style="height:140px"></div><div class="bar-secondary" style="height:52px"></div></div><span class="bar-label">T11</span></div>
-      <div class="bar"><div class="bar-stack"><div class="bar-primary" style="height:152px"></div><div class="bar-secondary" style="height:58px"></div></div><span class="bar-label">T12</span></div>
+      <ui:repeat value="#{analyticsMB.months}" var="m"><div class="bar" title="#{langMB.tr('Tuition')} #{langMB.money(m[1])} #{langMB.tr('USD, other fees')} #{langMB.money(m[2])} USD"><div class="bar-stack"><div class="bar-primary" style="height:#{m[3]}px"></div><div class="bar-secondary" style="height:#{m[4]}px"></div></div><span class="bar-label">#{m[0]}</span></div></ui:repeat>
     </div>
   </article>
-  <article class="chart-card"><h2>Admission Status</h2>
+  <article class="chart-card"><h2>#{langMB.tr('Admissions status')}</h2>
     <div class="kpi-grid" style="grid-template-columns:1fr; gap:10px">
-      <div class="kpi"><div class="kpi-label">Info continue receive</div><div class="kpi-value">1.468</div></div>
-      <div class="kpi"><div class="kpi-label">Enrolled</div><div class="kpi-value">1.284</div></div>
-      <div class="kpi"><div class="kpi-label">rate fee Info Info</div><div class="kpi-value">87,5%</div></div>
+      <div class="kpi"><div class="kpi-label">#{langMB.tr('Inquiries received')}</div><div class="kpi-value">#{analyticsMB.inquiryCount}</div></div>
+      <div class="kpi"><div class="kpi-label">#{langMB.tr('Enrolled')}</div><div class="kpi-value">#{analyticsMB.enrolledCount}</div></div>
+      <div class="kpi"><div class="kpi-label">#{langMB.tr('Inquiries converted to students')}</div><div class="kpi-value">#{analyticsMB.conversionRate}</div></div>
     </div>
   </article>
 </section>
+<ui:include src="/WEB-INF/charts.xhtml"><ui:param name="charts" value="#{analyticsMB.charts}"/></ui:include>
 <div class="card"><table class="t"><ui:repeat value="#{analyticsMB.rows}" var="r" varStatus="st"><tr style="#{st.first ? 'font-weight:700' : ''}"><ui:repeat value="#{r}" var="c"><td>#{c}</td></ui:repeat></tr></ui:repeat></table></div>
 </ui:define></ui:composition></html>

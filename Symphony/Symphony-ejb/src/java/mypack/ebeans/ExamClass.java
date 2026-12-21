@@ -21,12 +21,12 @@ import java.util.Objects;
 public class ExamClass implements Serializable {
 
     @Id
-    @NotNull(message = "ExamID không được để trống")
+    @NotNull(message = "Exam is required")
     @Column(name = "ExamID", nullable = false)
     private Integer examID;
 
     @Id
-    @NotNull(message = "ClassID không được để trống")
+    @NotNull(message = "Class is required")
     @Column(name = "ClassID", nullable = false)
     private Integer classID;
 

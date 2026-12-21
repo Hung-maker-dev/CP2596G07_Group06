@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h:panelGroup rendered="#{courseMB.subject == null}"><h1>#{langMB.tr('Courses')}</h1><div class="empty-state"><h2>#{langMB.tr('Course not found')}</h2><p>#{langMB.tr('This course does not exist or is no longer offered.')}</p><h:link outcome="/subjects" value="#{langMB.tr('All courses')}" styleClass="btn"/></div></h:panelGroup>
+<h:panelGroup rendered="#{courseMB.subject != null}">
+<p class="crumb"><h:link outcome="/subjects" value="#{langMB.tr('All courses')}"/></p>
+<section class="hello course-head"><div class="lead-shape" aria-hidden="true"><i></i><i></i><i></i></div>
+  <p class="course-code">#{courseMB.subject.subjectCode} · #{empty courseMB.subject.category ? langMB.tr('IT program') : langMB.tr(courseMB.subject.category)}</p>
+  <h1>#{courseMB.subject.subjectName}</h1>
+  <h:panelGroup rendered="#{not empty courseMB.subject.description}"><p>#{langMB.tr(courseMB.subject.description)}</p></h:panelGroup>
+  <div class="cta-row">
+    <h:link outcome="/student/exam-apply" value="#{langMB.tr('Register for the entrance exam')}" styleClass="btn accent" rendered="#{!authMB.loggedIn or authMB.hasRole('Student')}"/>
+    <h:link outcome="/inquiry" value="#{langMB.tr('Contact an advisor')}" styleClass="btn ghost"><f:param name="course" value="#{courseMB.subject.subjectID}"/></h:link>
+  </div>
+</section>
+
+<section class="levels">
+  <ui:repeat value="#{courseMB.levels}" var="l"><article class="card"><h2>#{langMB.code(l.level)}</h2>
+    <dl><div><dt>#{langMB.tr('Tuition')}</dt><dd>#{langMB.money(l.tuitionFee)} USD</dd></div><div><dt>#{langMB.tr('Duration')}</dt><dd>#{l.durationMonths} #{langMB.tr('months')}</dd></div>
+    <div><dt>#{langMB.tr('Minimum entrance score')}</dt><dd>#{l.minPlacementScore}</dd></div></dl></article></ui:repeat>
+  <h:panelGroup layout="block" styleClass="card" rendered="#{courseMB.entrance != null}"><h2>#{langMB.tr('Entrance exam')}</h2>
+    <dl><div><dt>#{langMB.tr('Exam fee')}</dt><dd>#{langMB.money(courseMB.entrance.examFee)} USD</dd></div><div><dt>#{langMB.tr('Duration (minutes)')}</dt><dd>#{courseMB.entrance.durationMinutes}</dd></div>
+    <div><dt>#{langMB.tr('Score scale')}</dt><dd>#{courseMB.entrance.maxScore}</dd></div></dl></h:panelGroup>
+</section>
+
+<h:panelGroup layout="block" styleClass="course-body" rendered="#{not empty courseMB.topics or not empty courseMB.steps}">
+  <h:panelGroup layout="block" styleClass="card" rendered="#{not empty courseMB.topics}"><h2>#{langMB.tr('What you will learn')}</h2><ul class="ticks"><ui:repeat value="#{courseMB.topics}" var="t"><li>#{langMB.tr(t)}</li></ui:repeat></ul></h:panelGroup>
+  <h:panelGroup layout="block" styleClass="card" rendered="#{not empty courseMB.steps}"><h2>#{langMB.tr('Learning path')}</h2><ol class="path-steps"><ui:repeat value="#{courseMB.steps}" var="t"><li>#{langMB.tr(t)}</li></ui:repeat></ol></h:panelGroup>
+</h:panelGroup>
+
+<div class="card"><h2>#{langMB.tr('How to join')}</h2><ol class="path-steps join-steps"><li>#{langMB.tr('Create an account and register for the entrance exam before its deadline.')}</li><li>#{langMB.tr('Pay the exam fee. An advisor confirms it and gives you a candidate number.')}</li><li>#{langMB.tr('Take the exam. Your score decides the suitable level.')}</li><li>#{langMB.tr('Choose a class and pay the tuition to keep your seat.')}</li></ol></div>
+<div class="card course-classes"><h2>#{langMB.tr('Open Classes')}</h2>
+<h:panelGroup rendered="#{empty courseMB.classes}"><p>#{langMB.tr('No class is open for this course at the moment. Send us a request and an advisor will contact you.')}</p></h:panelGroup>
+<h:dataTable value="#{courseMB.classes}" var="c" styleClass="t" rendered="#{not empty courseMB.classes}">
+<h:column><f:facet name="header">#{langMB.tr('Class')}</f:facet>#{c.classCode}</h:column><h:column><f:facet name="header">#{langMB.tr('Level')}</f:facet>#{langMB.code(c.level)}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Branch')}</f:facet>#{c.branch.branchName}</h:column><h:column><f:facet name="header">#{langMB.tr('Register for the exam by')}</f:facet><b>#{classPublicMB.deadline(c) == null ? langMB.tr('Ask an advisor') : langMB.time(classPublicMB.deadline(c))}</b></h:column><h:column><f:facet name="header">#{langMB.tr('Start date')}</f:facet>#{c.startDate}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('End')}</f:facet>#{c.endDate}</h:column><h:column><f:facet name="header">#{langMB.tr('Tuition (USD)')}</f:facet>#{langMB.money(courseMB.levelOf(c).tuitionFee)}</h:column></h:dataTable></div>
+</h:panelGroup>
+</ui:define></ui:composition></html>

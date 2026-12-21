@@ -2,10 +2,10 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Enter Exam Results</h1>
-<h:form id="fi" enctype="multipart/form-data" styleClass="card"><h3>Import from Excel / CSV (Choose a File from Your Computer)</h3><h:inputFile value="#{resultEntryMB.file}" pt:accept="#{resultEntryMB.accept}"/> <h:commandButton value="enter Info" action="#{resultEntryMB.importFile}" styleClass="btn"/>
-<p>Info: RollNumber, Score. Select Info exam before khi enter. if has Info sai then Info Info score which.</p></h:form>
-<h:form styleClass="card"><h:selectOneMenu value="#{resultEntryMB.exam}" converter="entityConverter" onchange="submit()"><f:selectItem itemLabel="-- Select Exam --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{resultEntryMB.exams}" var="o" itemValue="#{o}" itemLabel="#{o.title}"/></h:selectOneMenu>
-<h:dataTable value="#{resultEntryMB.rows}" var="a" styleClass="t"><h:column><f:facet name="header">Candidate Number</f:facet>#{a.rollNumber}</h:column><h:column><f:facet name="header">candidate student</f:facet>#{a.student.user.fullName}</h:column>
-<h:column><f:facet name="header">score</f:facet><h:inputText value="#{resultEntryMB.scores[a.applicationID]}" style="max-width:100px"/></h:column></h:dataTable><br/><h:commandButton value="Save results" action="#{resultEntryMB.save}" styleClass="btn"/></h:form>
+<h1>#{langMB.tr('Enter exam results')}</h1>
+<h:form id="fi" enctype="multipart/form-data" styleClass="card"><h3>#{langMB.tr('Import from Excel / CSV (choose a file from your computer)')}</h3><h:inputFile value="#{resultEntryMB.file}" pt:accept="#{resultEntryMB.accept}"/> <h:commandButton value="#{langMB.tr('Import file')}" action="#{resultEntryMB.importFile}" styleClass="btn"/>
+<p>#{langMB.tr('Columns: RollNumber, Score. Select an exam before importing. If any row is wrong, no scores are saved.')}</p></h:form>
+<h:form styleClass="card"><h:selectOneMenu value="#{resultEntryMB.exam}" converter="entityConverter" onchange="submit()"><f:selectItem itemLabel="#{langMB.tr('-- Select an exam --')}" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{resultEntryMB.exams}" var="o" itemValue="#{o}" itemLabel="#{o.title}"/></h:selectOneMenu>
+<h:dataTable value="#{resultEntryMB.rows}" var="a" styleClass="t"><h:column><f:facet name="header">#{langMB.tr('Candidate number')}</f:facet>#{a.rollNumber}</h:column><h:column><f:facet name="header">#{langMB.tr('Candidate')}</f:facet>#{a.student.user.fullName}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Score')}</f:facet><h:inputText value="#{resultEntryMB.scores[a.applicationID]}" style="max-width:100px"/></h:column></h:dataTable><br/><h:commandButton value="#{langMB.tr('Save results')}" action="#{resultEntryMB.save}" styleClass="btn"/></h:form>
 </ui:define></ui:composition></html>

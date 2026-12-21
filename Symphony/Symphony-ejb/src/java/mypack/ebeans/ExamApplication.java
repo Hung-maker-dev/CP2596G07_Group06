@@ -24,12 +24,12 @@ public class ExamApplication implements Serializable {
     @Column(name = "ApplicationID")
     private Integer applicationID;
 
-    @NotNull(message = "Vui lòng chọn exam")
+    @NotNull(message = "Please select: exam")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ExamID", nullable = false)
     private Exam exam;
 
-    @NotNull(message = "Vui lòng chọn student")
+    @NotNull(message = "Please select: student")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "StudentID", nullable = false)
     private Student student;
@@ -42,20 +42,20 @@ public class ExamApplication implements Serializable {
     @JoinColumn(name = "ExamSessionID", nullable = true)
     private ExamSession examSession;
 
-    @Size(max = 20, message = "RollNumber tối đa 20 ký tự")
+    @Size(max = 20, message = "Candidate number can have up to 20 characters")
     @Column(name = "RollNumber", nullable = true, length = 20)
     private String rollNumber;
 
-    @Min(value = 1, message = "SeatNumber phải từ 1 trở lên")
+    @Min(value = 1, message = "Seat number must be at least 1")
     @Column(name = "SeatNumber", nullable = true)
     private Integer seatNumber;
 
-    @Size(max = 15, message = "Status tối đa 15 ký tự")
-    @Pattern(regexp = "^(Draft|PendingPayment|Accepted|Rejected|Cancelled)$", message = "Status không hợp lệ")
+    @Size(max = 15, message = "Status can have up to 15 characters")
+    @Pattern(regexp = "^(Draft|PendingPayment|Accepted|Rejected|Cancelled)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 15)
     private String status = "Draft";
 
-    @Size(max = 255, message = "RejectReason tối đa 255 ký tự")
+    @Size(max = 255, message = "Rejection reason can have up to 255 characters")
     @Column(name = "RejectReason", nullable = true, length = 255)
     private String rejectReason;
 
@@ -63,8 +63,8 @@ public class ExamApplication implements Serializable {
     @JoinColumn(name = "ReviewedBy", nullable = true)
     private AppUser reviewedBy;
 
-    @Size(max = 10, message = "AttendanceStatus tối đa 10 ký tự")
-    @Pattern(regexp = "^(Present|Absent)$", message = "AttendanceStatus không hợp lệ")
+    @Size(max = 10, message = "Attendance status can have up to 10 characters")
+    @Pattern(regexp = "^(Present|Absent)$", message = "Attendance status is not valid")
     @Column(name = "AttendanceStatus", nullable = true, length = 10)
     private String attendanceStatus;
 
@@ -77,8 +77,8 @@ public class ExamApplication implements Serializable {
     @Column(name = "SubmittedAt", nullable = true)
     private LocalDateTime submittedAt;
 
-    @Column(name = "CreatedAt", nullable = false, insertable = false, updatable = false)
-    private LocalDateTime createdAt;
+    @Column(name = "CreatedAt", nullable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     @Column(name = "Theta", nullable = true)
     private BigDecimal theta;
@@ -117,6 +117,7 @@ public class ExamApplication implements Serializable {
     public LocalDateTime getSubmittedAt() { return submittedAt; }
     public void setSubmittedAt(LocalDateTime submittedAt) { this.submittedAt = submittedAt; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public BigDecimal getTheta() { return theta; }
     public void setTheta(BigDecimal theta) { this.theta = theta; }
     public BigDecimal getThetaSE() { return thetaSE; }

@@ -8,6 +8,8 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
+import mypack.util.AuditService;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -33,6 +35,7 @@ public class PayTuitionMB implements Serializable {
     @EJB private EnrollmentFacade enrollments;
     @EJB private PaymentFacade payments;
     @Inject private AuthMB auth;
+    @Inject private AuditService audit;
     private Enrollment enrollment;
     private String method = "Cash", ref, bank;
     private transient Part proofFile;
@@ -49,21 +52,21 @@ public class PayTuitionMB implements Serializable {
     }
     public String submit() {
         Student s = me();
-        if (s == null || enrollment == null) { msg(false, "Please Select Registration need Close Tuition"); return null; }
+        if (s == null || enrollment == null) { msg(false, Lang.t("Please select the enrollment to pay for")); return null; }
         Enrollment e = enrollments.find(enrollment.getEnrollmentID());
-        if (!e.getStudent().equals(s) || !"Reserved".equals(e.getStatus())) { msg(false, "Registration This Not can Payment"); return null; }
-        if (!e.getPaymentDeadline().isAfter(LocalDateTime.now())) { msg(false, "Completed Over Payment Deadline Tuition (must Close Before Date khai teach Few least 1 Date)"); return null; }
-        if (payments.findBy("enrollment", e).stream().anyMatch(p -> "Pending".equals(p.getStatus()) || "Confirmed".equals(p.getStatus()))) { msg(false, "Completed Has Payment Currently pending Confirm or Confirmed for Registration This"); return null; }
+        if (!e.getStudent().equals(s) || !"Reserved".equals(e.getStatus())) { msg(false, Lang.t("This enrollment cannot be paid")); return null; }
+        if (!e.getPaymentDeadline().isAfter(LocalDateTime.now())) { msg(false, Lang.t("The tuition deadline has passed (tuition is due at least 1 day before the class starts)")); return null; }
+        if (payments.findBy("enrollment", e).stream().anyMatch(p -> "Pending".equals(p.getStatus()) || "Confirmed".equals(p.getStatus()))) { msg(false, Lang.t("This enrollment already has a payment that is pending or confirmed")); return null; }
         boolean needRef = !"Cash".equals(method);
-        if (needRef && (ref == null || ref.isBlank() || bank == null || bank.isBlank())) { msg(false, "Payment DD/Cheque need Number tham Information and Name Bank"); return null; }
-        if (ref != null && !ref.isBlank() && !ref.matches("^[A-Za-z0-9-]{3,50}$")) { msg(false, "Number tham Information only including characters, Number, information information ngang (3-50 registration auto)"); return null; }
+        if (needRef && (ref == null || ref.isBlank() || bank == null || bank.isBlank())) { msg(false, Lang.t("A DD/cheque payment needs a reference number and a bank name")); return null; }
+        if (ref != null && !ref.isBlank() && !ref.matches("^[A-Za-z0-9-]{3,50}$")) { msg(false, Lang.t("The reference number can only contain letters, digits, and hyphens (3-50 characters)")); return null; }
         Payment p = new Payment(); p.setStudent(s); p.setBranch(e.getClazz().getBranch()); p.setFeeType("Tuition"); p.setEnrollment(e);
         p.setAmount(e.getTuitionFee()); p.setMethod(method); p.setReferenceNo(ref == null || ref.isBlank() ? null : ref); p.setBankName(bank == null || bank.isBlank() ? null : bank);
         String storedProof = null;
-        try { storedProof = FileStore.saveProof(proofFile); p.setProofUrl(storedProof); payments.create(p); }
-        catch (IOException | RuntimeException ex) { FileStore.delete(storedProof); msg(false, "Not can Submit Proof of Payment: " + ex.getMessage()); return null; }
+        try { storedProof = FileStore.saveProof(proofFile); p.setProofUrl(storedProof); payments.create(p); audit.record(auth.getUser(), "Create", p, "FeeType=" + p.getFeeType() + "; Amount=" + p.getAmount()); }
+        catch (IOException | RuntimeException ex) { FileStore.delete(storedProof); msg(false, Lang.t("The payment proof could not be sent: ") + ex.getMessage()); return null; }
         enrollment = null; ref = bank = null; proofFile = null; method = "Cash";
-        msg(true, "Completed Submit Information Payment, pending Advising student Confirm"); return null;
+        msg(true, Lang.t("Payment details sent, waiting for an advisor to confirm")); return null;
     }
     public Enrollment getEnrollment() { return enrollment; } public void setEnrollment(Enrollment v) { enrollment = v; }
     public String getMethod() { return method; } public void setMethod(String v) { method = v; }

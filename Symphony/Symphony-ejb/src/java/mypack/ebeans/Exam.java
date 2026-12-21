@@ -24,29 +24,29 @@ public class Exam implements Serializable {
     @Column(name = "ExamID")
     private Integer examID;
 
-    @NotNull(message = "Vui lòng chọn examType")
+    @NotNull(message = "Please select: exam type")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ExamTypeID", nullable = false)
     private ExamType examType;
 
-    @NotNull(message = "Vui lòng chọn paper")
+    @NotNull(message = "Please select: exam paper")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "PaperID", nullable = false)
     private ExamPaper paper;
 
-    @NotNull(message = "Vui lòng chọn branch")
+    @NotNull(message = "Please select: branch")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "BranchID", nullable = false)
     private Branch branch;
 
-    @NotBlank(message = "Title không được để trống")
-    @Size(max = 150, message = "Title tối đa 150 ký tự")
+    @NotBlank(message = "Title is required")
+    @Size(max = 150, message = "Title can have up to 150 characters")
     @Column(name = "Title", nullable = false, length = 150)
     private String title;
 
-    @NotBlank(message = "Mode không được để trống")
-    @Size(max = 10, message = "Mode tối đa 10 ký tự")
-    @Pattern(regexp = "^(Online|Offline)$", message = "Mode không hợp lệ")
+    @NotBlank(message = "Exam format is required")
+    @Size(max = 10, message = "Exam format can have up to 10 characters")
+    @Pattern(regexp = "^(Online|Offline)$", message = "Exam format is not valid")
     @Column(name = "Mode", nullable = false, length = 10)
     private String mode;
 
@@ -56,8 +56,8 @@ public class Exam implements Serializable {
     @Column(name = "RegistrationEnd", nullable = true)
     private LocalDateTime registrationEnd;
 
-    @Size(max = 10, message = "Status tối đa 10 ký tự")
-    @Pattern(regexp = "^(Draft|Open|Closed|Finished)$", message = "Status không hợp lệ")
+    @Size(max = 10, message = "Status can have up to 10 characters")
+    @Pattern(regexp = "^(Draft|Open|Closed|Finished)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 10)
     private String status = "Draft";
 
@@ -68,26 +68,26 @@ public class Exam implements Serializable {
     @JoinColumn(name = "CreatedBy", nullable = true)
     private AppUser createdBy;
 
-    @Column(name = "CreatedAt", nullable = false, insertable = false, updatable = false)
-    private LocalDateTime createdAt;
+    @Column(name = "CreatedAt", nullable = false, updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     @Column(name = "IsAdaptive", nullable = false)
     private Boolean isAdaptive = false;
 
-    @Min(value = 1, message = "MinItems phải từ 1 trở lên")
+    @Min(value = 1, message = "Minimum questions must be at least 1")
     @Column(name = "MinItems", nullable = false)
     private Integer minItems = 5;
 
-    @Min(value = 1, message = "MaxItems phải từ 1 trở lên")
+    @Min(value = 1, message = "Maximum questions must be at least 1")
     @Column(name = "MaxItems", nullable = false)
     private Integer maxItems = 20;
 
-    @DecimalMin(value = "0", inclusive = false, message = "TargetSE không hợp lệ")
+    @DecimalMin(value = "0", inclusive = false, message = "Target error (SE) is not valid")
     @Column(name = "TargetSE", nullable = false)
     private BigDecimal targetSE = new BigDecimal("0.35");
 
-    @Size(max = 10, message = "Estimator tối đa 10 ký tự")
-    @Pattern(regexp = "^(EAP|MLE)$", message = "Estimator không hợp lệ")
+    @Size(max = 10, message = "Estimation method can have up to 10 characters")
+    @Pattern(regexp = "^(EAP|MLE)$", message = "Estimation method is not valid")
     @Column(name = "Estimator", nullable = false, length = 10)
     private String estimator = "EAP";
 

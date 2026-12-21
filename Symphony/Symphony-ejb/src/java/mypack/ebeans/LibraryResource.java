@@ -24,36 +24,36 @@ public class LibraryResource implements Serializable {
     @Column(name = "ResourceID")
     private Integer resourceID;
 
-    @NotNull(message = "Vui lòng chọn branch")
+    @NotNull(message = "Please select: branch")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "BranchID", nullable = false)
     private Branch branch;
 
-    @NotBlank(message = "Title không được để trống")
-    @Size(max = 200, message = "Title tối đa 200 ký tự")
+    @NotBlank(message = "Title is required")
+    @Size(max = 200, message = "Title can have up to 200 characters")
     @Column(name = "Title", nullable = false, length = 200)
     private String title;
 
-    @Size(max = 100, message = "Author tối đa 100 ký tự")
+    @Size(max = 100, message = "Author can have up to 100 characters")
     @Column(name = "Author", nullable = true, length = 100)
     private String author;
 
-    @Size(max = 50, message = "Category tối đa 50 ký tự")
+    @Size(max = 50, message = "Category can have up to 50 characters")
     @Column(name = "Category", nullable = true, length = 50)
     private String category;
 
-    @NotBlank(message = "ResourceType không được để trống")
-    @Size(max = 15, message = "ResourceType tối đa 15 ký tự")
-    @Pattern(regexp = "^(Book|Journal|Document|Media)$", message = "ResourceType không hợp lệ")
+    @NotBlank(message = "Material type is required")
+    @Size(max = 15, message = "Material type can have up to 15 characters")
+    @Pattern(regexp = "^(Book|Journal|Document|Media)$", message = "Material type is not valid")
     @Column(name = "ResourceType", nullable = false, length = 15)
     private String resourceType;
 
-    @Size(max = 100, message = "Location tối đa 100 ký tự")
+    @Size(max = 100, message = "Location can have up to 100 characters")
     @Column(name = "Location", nullable = true, length = 100)
     private String location;
 
-    @Size(max = 10, message = "Status tối đa 10 ký tự")
-    @Pattern(regexp = "^(Active|Inactive)$", message = "Status không hợp lệ")
+    @Size(max = 10, message = "Status can have up to 10 characters")
+    @Pattern(regexp = "^(Active|Inactive)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 10)
     private String status = "Active";
 

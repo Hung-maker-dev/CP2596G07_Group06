@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
@@ -27,7 +28,7 @@ public class ExamTypeMB extends CrudBase<ExamType> {
     @Override protected Object idOf(ExamType t) { return t.getExamTypeID(); }
     @Override protected String idField() { return "examTypeID"; }
     @Override protected String[] searchFields() { return new String[]{"typeName"}; }
-    @Override protected String[] uniqueField() { return new String[]{"typeName", "Name Exam Type"}; }
+    @Override protected String[] uniqueField() { return new String[]{"typeName", Lang.t("Exam type name")}; }
     @Override protected Object uniqueValue(ExamType t) { return t.getTypeName(); }
     @Override public List<?> options(String key) {
         return List.of();

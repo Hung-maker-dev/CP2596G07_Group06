@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -29,16 +30,23 @@ public class InquiryPublicMB implements Serializable {
     private Branch branch;
     private Subject subject;
 
+    /** ?course= comes from the course page: the course is already chosen. */
+    @jakarta.annotation.PostConstruct
+    public void init() {
+        String id = FacesContext.getCurrentInstance().getExternalContext().getRequestParameterMap().get("course");
+        if (id != null && id.matches("\\d{1,9}")) subject = getSubjects().stream().filter(s -> s.getSubjectID().equals(Integer.valueOf(id))).findFirst().orElse(null);
+    }
+
     private void err(String m) { FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, m, null)); }
 
     public String send() {
-        if (!Email.matches("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$")) { err("Email Invalid"); return null; }
-        if (phone != null && !phone.isBlank() && !phone.matches("^[0-9]{9,11}$")) { err("Phone Number must including 9-11 characters Number"); return null; }
+        if (!Email.matches("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$")) { err(Lang.t("The email is not valid")); return null; }
+        if (phone != null && !phone.isBlank() && !phone.matches("^[0-9]{9,11}$")) { err(Lang.t("The phone number must have 9-11 digits")); return null; }
         Inquiry q = new Inquiry();
         q.setFullName(name.trim()); q.setEmail(Email.trim()); q.setPhone(phone == null || phone.isBlank() ? null : phone);
         q.setBranch(branch); q.setSubject(subject); q.setMessage(message.trim());
         inquiryFacade.create(q);
-        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Information information You, information My will contact system information", null));
+        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, Lang.t("Thank you, we will contact you soon"), null));
         name = Email = phone = message = null; branch = null; subject = null;
         return null;
     }

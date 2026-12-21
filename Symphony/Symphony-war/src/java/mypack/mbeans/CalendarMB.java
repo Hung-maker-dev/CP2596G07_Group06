@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -34,7 +35,7 @@ public class CalendarMB implements Serializable {
         if (from == null || to == null || to.isBefore(from) || from.plusDays(400).isBefore(to)) return List.of();
         return service.events(auth.getUser(), from, to);
     }
-    public String show() { if (from == null || to == null || to.isBefore(from)) msg(false, "Range Date Invalid"); return null; }
+    public String show() { if (from == null || to == null || to.isBefore(from)) msg(false, Lang.t("The date range is not valid")); return null; }
     public LocalDate getFrom() { return from; } public void setFrom(LocalDate d) { from = d; }
     public LocalDate getTo() { return to; } public void setTo(LocalDate d) { to = d; }
 }

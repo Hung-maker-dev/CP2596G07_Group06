@@ -8,6 +8,8 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
+import mypack.util.AuditService;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -29,7 +31,9 @@ import mypack.util.FileStore;
 @ViewScoped
 public class ProfileMB implements Serializable {
     @EJB private AppUserFacade users;
+    @EJB private LoginTokenFacade tokens;
     @Inject private AuthMB auth;
+    @Inject private AuditService audit;
     private AppUser u;
     private transient Part photoFile;
     private String oldPw, newPw, confirmPw;
@@ -37,24 +41,24 @@ public class ProfileMB implements Serializable {
 
     @jakarta.annotation.PostConstruct public void init() { u = users.find(auth.getUser().getUserID()); }
     public String save() {
-        if (u.getFullName() == null || u.getFullName().isBlank()) { msg(false, "Last name Name Not is to available"); return null; }
-        if (u.getPhone() != null && !u.getPhone().isBlank() && !u.getPhone().matches("^[0-9]{9,11}$")) { msg(false, "Phone Number must including 9-11 characters Number"); return null; }
+        if (u.getFullName() == null || u.getFullName().isBlank()) { msg(false, Lang.t("The full name is required")); return null; }
+        if (u.getPhone() != null && !u.getPhone().isBlank() && !u.getPhone().matches("^[0-9]{9,11}$")) { msg(false, Lang.t("The phone number must have 9-11 digits")); return null; }
         if (u.getPhone() != null && u.getPhone().isBlank()) u.setPhone(null);
         String oldPhoto = u.getPhotoUrl(), newPhoto = null;
         try {
             if (photoFile != null && photoFile.getSize() > 0) { newPhoto = FileStore.saveImage(photoFile); u.setPhotoUrl(newPhoto); }
             u = users.edit(u); auth.refresh(u);
         } catch (IOException | RuntimeException ex) {
-            FileStore.delete(newPhoto); u.setPhotoUrl(oldPhoto); msg(false, "Not can Update Profile Photo: " + ex.getMessage()); return null;
+            FileStore.delete(newPhoto); u.setPhotoUrl(oldPhoto); msg(false, Lang.t("The profile photo could not be updated: ") + ex.getMessage()); return null;
         }
         if (newPhoto != null && oldPhoto != null && !oldPhoto.equals(newPhoto)) FileStore.delete(oldPhoto);
-        photoFile = null; msg(true, "Completed Update Profile"); return null;
+        photoFile = null; msg(true, Lang.t("Profile updated")); return null;
     }
     public String changePassword() {
-        if (!PasswordUtil.verify(oldPw, u.getPasswordHash())) { msg(false, "Password Current Not Correct"); return null; }
-        if (!newPw.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$")) { msg(false, "Password New Minimum 8 registration auto, including characters hoa, characters Standard and Number"); return null; }
-        if (!newPw.equals(confirmPw)) { msg(false, "Password enter again Not match"); return null; }
-        u.setPasswordHash(PasswordUtil.hash(newPw)); u = users.edit(u); oldPw = newPw = confirmPw = null; msg(true, "Completed change Password"); return null;
+        if (!PasswordUtil.verify(oldPw, u.getPasswordHash())) { msg(false, Lang.t("The current password is not correct")); return null; }
+        if (!newPw.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$")) { msg(false, Lang.t("The new password must have at least 8 characters, with upper-case and lower-case letters and digits")); return null; }
+        if (!newPw.equals(confirmPw)) { msg(false, Lang.t("The passwords do not match")); return null; }
+        u.setPasswordHash(PasswordUtil.hash(newPw)); u = users.edit(u); tokens.revokeAll(u); oldPw = newPw = confirmPw = null; audit.record(auth.getUser(), "ChangePassword", u, null); msg(true, Lang.t("Password changed")); return null;
     }
     public AppUser getU() { return u; }
     public Part getPhotoFile() { return photoFile; } public void setPhotoFile(Part v) { photoFile = v; }
@@ -62,7 +66,7 @@ public class ProfileMB implements Serializable {
     public String getPhotoSrc() {
         if (u == null || u.getPhotoUrl() == null) return null;
         if (u.getPhotoUrl().startsWith("https://") || u.getPhotoUrl().startsWith("http://")) return u.getPhotoUrl();
-        return FacesContext.getCurrentInstance().getExternalContext().getRequestContextPath() + "/user-photo?id=" + u.getUserID();
+        return "/user-photo?id=" + u.getUserID();
     }
     public String getOldPw() { return oldPw; } public void setOldPw(String v) { oldPw = v; }
     public String getNewPw() { return newPw; } public void setNewPw(String v) { newPw = v; }

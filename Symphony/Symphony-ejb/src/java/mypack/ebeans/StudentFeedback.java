@@ -24,24 +24,24 @@ public class StudentFeedback implements Serializable {
     @Column(name = "FeedbackID")
     private Integer feedbackID;
 
-    @NotNull(message = "Vui lòng chọn class")
+    @NotNull(message = "Please select: class")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ClassID", nullable = false)
     private Clazz clazz;
 
-    @NotNull(message = "Vui lòng chọn student")
+    @NotNull(message = "Please select: student")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "StudentID", nullable = false)
     private Student student;
 
-    @NotNull(message = "Vui lòng chọn faculty")
+    @NotNull(message = "Please select: instructor")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "FacultyID", nullable = false)
     private Faculty faculty;
 
-    @NotBlank(message = "FeedbackType không được để trống")
-    @Size(max = 10, message = "FeedbackType tối đa 10 ký tự")
-    @Pattern(regexp = "^(Comment|Final)$", message = "FeedbackType không hợp lệ")
+    @NotBlank(message = "Feedback type is required")
+    @Size(max = 10, message = "Feedback type can have up to 10 characters")
+    @Pattern(regexp = "^(Comment|Final)$", message = "Feedback type is not valid")
     @Column(name = "FeedbackType", nullable = false, length = 10)
     private String feedbackType;
 
@@ -57,8 +57,8 @@ public class StudentFeedback implements Serializable {
     @Column(name = "RecommendedMaterials", nullable = true)
     private String recommendedMaterials;
 
-    @Column(name = "CreatedAt", nullable = false, insertable = false, updatable = false)
-    private LocalDateTime createdAt;
+    @Column(name = "CreatedAt", nullable = false, updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     public StudentFeedback() {}
 

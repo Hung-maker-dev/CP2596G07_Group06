@@ -24,25 +24,25 @@ public class AssignmentSubmission implements Serializable {
     @Column(name = "SubmissionID")
     private Integer submissionID;
 
-    @NotNull(message = "Vui lòng chọn assignment")
+    @NotNull(message = "Please select: assignment")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "AssignmentID", nullable = false)
     private Assignment assignment;
 
-    @NotNull(message = "Vui lòng chọn student")
+    @NotNull(message = "Please select: student")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "StudentID", nullable = false)
     private Student student;
 
-    @NotBlank(message = "FileUrl không được để trống")
-    @Size(max = 255, message = "FileUrl tối đa 255 ký tự")
+    @NotBlank(message = "File is required")
+    @Size(max = 255, message = "File can have up to 255 characters")
     @Column(name = "FileUrl", nullable = false, length = 255)
     private String fileUrl;
 
-    @Column(name = "SubmittedAt", nullable = false, insertable = false, updatable = false)
-    private LocalDateTime submittedAt;
+    @Column(name = "SubmittedAt", nullable = false)
+    private LocalDateTime submittedAt = LocalDateTime.now();
 
-    @DecimalMin(value = "0", inclusive = true, message = "Grade không hợp lệ")
+    @DecimalMin(value = "0", inclusive = true, message = "Score is not valid")
     @Column(name = "Grade", nullable = true)
     private BigDecimal grade;
 
@@ -63,6 +63,7 @@ public class AssignmentSubmission implements Serializable {
     public String getFileUrl() { return fileUrl; }
     public void setFileUrl(String fileUrl) { this.fileUrl = fileUrl; }
     public LocalDateTime getSubmittedAt() { return submittedAt; }
+    public void setSubmittedAt(LocalDateTime submittedAt) { this.submittedAt = submittedAt; }
     public BigDecimal getGrade() { return grade; }
     public void setGrade(BigDecimal grade) { this.grade = grade; }
     public String getFeedback() { return feedback; }

@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -35,6 +36,7 @@ public class ExamMonitorMB implements Serializable {
     @EJB private FacultyFacade faculties;
     @EJB private FacultySubjectFacade teach;
     @Inject private AuthMB auth;
+    @Inject private AccessMB access;
     @Inject private AuditService audit;
     private Exam exam;
     private Integer minutes = 10;
@@ -42,24 +44,24 @@ public class ExamMonitorMB implements Serializable {
 
     public List<Exam> getExams() {
         Set<Integer> ids = auth.hasRole("Faculty") ? faculties.findBy("user", auth.getUser()).stream().findFirst().map(f -> teach.findBy("facultyID", f.getFacultyID()).stream().map(FacultySubject::getSubjectID).collect(Collectors.toSet())).orElse(Set.of()) : null;
-        return exams.findAll().stream().filter(e -> "Online".equals(e.getMode()) && !"Draft".equals(e.getStatus()) && (ids == null || ids.contains(e.getPaper().getSubject().getSubjectID()))).sorted(Comparator.comparing(Exam::getTitle)).toList();
+        return access.scope(exams.findAll(), Exam::getBranch).stream().filter(e -> "Online".equals(e.getMode()) && !"Draft".equals(e.getStatus()) && (ids == null || ids.contains(e.getPaper().getSubject().getSubjectID()))).sorted(Comparator.comparing(Exam::getTitle)).toList();
     }
     private boolean ok() { return exam != null && getExams().contains(exam); }
     /** Row: application, state, answered, minutes left. */
     public List<Object[]> getRows() {
         if (!ok()) return List.of(); int dur = exam.getExamType().getDurationMinutes();
         return apps.findBy("exam", exam).stream().filter(a -> "Accepted".equals(a.getStatus())).sorted(Comparator.comparing(ExamApplication::getRollNumber)).map(a -> new Object[]{a,
-                a.getSubmittedAt() != null ? "Submitted" : a.getStartedAt() != null ? "In Progress" : "Not Started", answers.findBy("applicationID", a.getApplicationID()).size(),
+                a.getSubmittedAt() != null ? "Submitted" : a.getStartedAt() != null ? "In progress" : "Not started", answers.findBy("applicationID", a.getApplicationID()).size(),
                 a.getStartedAt() != null && a.getSubmittedAt() == null ? Math.max(0, Duration.between(LocalDateTime.now(), a.getStartedAt().plusMinutes(dur)).toMinutes()) : "-"}).toList();
     }
     public long count(String state) { return getRows().stream().filter(r -> state.equals(r[1])).count(); }
     public String extend(ExamApplication x) {
         if (!ok()) return null;
-        if (minutes == null || minutes < 1 || minutes > 60) { msg(false, "Time gia deadline must From 1 To 60 minutes"); return null; }
+        if (minutes == null || minutes < 1 || minutes > 60) { msg(false, Lang.t("The extra time must be from 1 to 60 minutes")); return null; }
         ExamApplication a = apps.find(x.getApplicationID());
-        if (!a.getExam().equals(exam) || a.getStartedAt() == null || a.getSubmittedAt() != null) { msg(false, "Only gia deadline for candidate Student In Progress Assignment"); return null; }
+        if (!a.getExam().equals(exam) || a.getStartedAt() == null || a.getSubmittedAt() != null) { msg(false, Lang.t("Extra time is only for candidates who are taking the exam")); return null; }
         a.setStartedAt(a.getStartedAt().plusMinutes(minutes)); apps.edit(a); audit.log(auth.getUser(), "ExtendTime", "ExamApplication", a.getApplicationID(), "+" + minutes + " minutes");
-        msg(true, "Completed gia deadline " + minutes + " minutes for " + a.getStudent().getUser().getFullName()); return null;
+        msg(true, Lang.t("Extra time given: ") + minutes + Lang.t(" minutes for ") + a.getStudent().getUser().getFullName()); return null;
     }
     public String refresh() { return null; }
     public Exam getExam() { return exam; } public void setExam(Exam e) { exam = e; }

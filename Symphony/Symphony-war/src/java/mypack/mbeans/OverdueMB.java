@@ -26,11 +26,12 @@ import mypack.sbeans.*;
 @Named("overdueMB")
 @ViewScoped
 public class OverdueMB implements Serializable {
+    @Inject private AccessMB access;
     @EJB private EnrollmentFacade enrollments;
     private String classCode;
     public List<Enrollment> getRows() {
         String k = classCode == null ? "" : classCode.trim().toLowerCase();
-        return enrollments.findBy("status", "Reserved").stream().filter(e -> e.getPaymentDeadline().isBefore(LocalDateTime.now()))
+        return access.scope(enrollments.findBy("status", "Reserved"), e -> e.getClazz().getBranch()).stream().filter(e -> e.getPaymentDeadline().isBefore(LocalDateTime.now()))
                 .filter(e -> k.isEmpty() || e.getClazz().getClassCode().toLowerCase().contains(k)).sorted(Comparator.comparing(Enrollment::getPaymentDeadline)).toList();
     }
     public String search() { return null; }

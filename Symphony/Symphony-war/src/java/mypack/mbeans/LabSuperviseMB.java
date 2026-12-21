@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -32,6 +33,7 @@ public class LabSuperviseMB implements Serializable {
     @EJB private FacultyFacade faculties;
     @EJB private StudentFacade students;
     @Inject private AuthMB auth;
+    @Inject private AuditService audit;
     private LabSlot slot;
     private String code;
     protected void msg(boolean ok, String m) { FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(ok ? FacesMessage.SEVERITY_INFO : FacesMessage.SEVERITY_ERROR, m, null)); }
@@ -41,30 +43,30 @@ public class LabSuperviseMB implements Serializable {
     public String select(LabSlot s) { slot = s; return null; }
     public List<LabBooking> getRows() { return slot == null || !getMySlots().contains(slot) ? List.of() : bookings.findBy("labSlot", slot).stream().filter(b -> !"Cancelled".equals(b.getStatus())).sorted(Comparator.comparing(LabBooking::getSeatNo)).toList(); }
     private LabBooking find() {
-        if (slot == null || !getMySlots().contains(slot)) { msg(false, "Please Select Time Slot You guide guide"); return null; }
-        if (code == null || !code.trim().matches("^[A-Za-z0-9]{3,20}$")) { msg(false, "Code Student (QR) Invalid"); return null; }
+        if (slot == null || !getMySlots().contains(slot)) { msg(false, Lang.t("Please select a time slot you supervise")); return null; }
+        if (code == null || !code.trim().matches("^[A-Za-z0-9]{3,20}$")) { msg(false, Lang.t("The student ID (QR) is not valid")); return null; }
         Student s = students.findBy("studentCode", code.trim().toUpperCase()).stream().findFirst().orElse(null);
         LabBooking b = s == null ? null : bookings.findBy("labSlot", slot).stream().filter(x -> x.getStudent().equals(s) && !"Cancelled".equals(x.getStatus())).findFirst().orElse(null);
-        if (b == null) msg(false, "Student Not Has book seat in Time Slot This");
+        if (b == null) msg(false, Lang.t("The student has no booking in this time slot"));
         return b;
     }
     public String checkIn() {
         LabBooking b = find(); if (b == null) return null;
         LocalDateTime st = slot.getSlotDate().atTime(slot.getStartTime()), en = slot.getSlotDate().atTime(slot.getEndTime()), now = LocalDateTime.now();
-        if (!"Booked".equals(b.getStatus())) { msg(false, "Student Completed check-in then or is Evaluate information Absent"); return null; }
-        if (now.isBefore(st.minusMinutes(15)) || now.isAfter(en)) { msg(false, "Only check-in From 15 minutes Before Time Start To information Time Slot"); return null; }
-        b.setStatus("Attended"); b.setCheckInAt(now); bookings.edit(b); code = null; msg(true, "Completed check-in: " + b.getStudent().getUser().getFullName()); return null;
+        if (!"Booked".equals(b.getStatus())) { msg(false, Lang.t("The student has already checked in or was marked absent")); return null; }
+        if (now.isBefore(st.minusMinutes(15)) || now.isAfter(en)) { msg(false, Lang.t("Check-in is only open from 15 minutes before the start until the slot ends")); return null; }
+        b.setStatus("Attended"); b.setCheckInAt(now); bookings.edit(b); audit.record(auth.getUser(), "CheckIn", b, b.getStudent().getStudentCode()); code = null; msg(true, Lang.t("Checked in: ") + b.getStudent().getUser().getFullName()); return null;
     }
     public String checkOut() {
         LabBooking b = find(); if (b == null) return null;
-        if (!"Attended".equals(b.getStatus()) || b.getCheckOutAt() != null) { msg(false, "Student No check-in or Completed check-out"); return null; }
-        b.setCheckOutAt(LocalDateTime.now()); bookings.edit(b); code = null; msg(true, "Completed check-out: " + b.getStudent().getUser().getFullName()); return null;
+        if (!"Attended".equals(b.getStatus()) || b.getCheckOutAt() != null) { msg(false, Lang.t("The student has not checked in or has already checked out")); return null; }
+        b.setCheckOutAt(LocalDateTime.now()); bookings.edit(b); audit.record(auth.getUser(), "CheckOut", b, b.getStudent().getStudentCode()); code = null; msg(true, Lang.t("Checked out: ") + b.getStudent().getUser().getFullName()); return null;
     }
     public String noShows() {
         if (slot == null || !getMySlots().contains(slot)) return null;
-        if (slot.getSlotDate().atTime(slot.getEndTime()).isAfter(LocalDateTime.now())) { msg(false, "Only ghi Receive Absent After khi Time Slot End"); return null; }
-        int n = 0; for (LabBooking b : bookings.findBy("labSlot", slot)) if ("Booked".equals(b.getStatus())) { b.setStatus("NoShow"); bookings.edit(b); n++; }
-        msg(true, "Completed ghi Receive " + n + " Student Absent"); return null;
+        if (slot.getSlotDate().atTime(slot.getEndTime()).isAfter(LocalDateTime.now())) { msg(false, Lang.t("Absences can only be recorded after the time slot ends")); return null; }
+        int n = 0; for (LabBooking b : bookings.findBy("labSlot", slot)) if ("Booked".equals(b.getStatus())) { b.setStatus("NoShow"); bookings.edit(b); audit.record(auth.getUser(), "NoShow", b, b.getStudent().getStudentCode()); n++; }
+        msg(true, Lang.t("Recorded: ") + n + Lang.t(" absent students")); return null;
     }
     public LabSlot getSlot() { return slot; }
     public String getCode() { return code; } public void setCode(String c) { code = c; }

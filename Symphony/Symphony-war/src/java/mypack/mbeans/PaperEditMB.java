@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -57,30 +58,30 @@ public class PaperEditMB implements Serializable {
         return questions.findBy("subject", paper.getSubject()).stream().filter(q -> "Active".equals(q.getStatus()) && !in.contains(q.getQuestionID())).toList();
     }
     public String add() {
-        if (paper == null || addQ == null) { msg(false, "Please Select Exam Paper and Question"); return null; }
-        if (isLocked()) { msg(false, "Exam Paper Completed is User in Exam Has candidate Student Registration, Not can Edit"); return null; }
-        if (!getBank().contains(addQ)) { msg(false, "Question Invalid or Completed Has in Paper"); return null; }
+        if (paper == null || addQ == null) { msg(false, Lang.t("Please select an exam paper and a question")); return null; }
+        if (isLocked()) { msg(false, Lang.t("This paper is used in an exam that already has applicants, so it cannot be edited")); return null; }
+        if (!getBank().contains(addQ)) { msg(false, Lang.t("The question is not valid or is already in the paper")); return null; }
         ExamPaperQuestion q = new ExamPaperQuestion(); q.setPaperID(paper.getPaperID()); q.setQuestionID(addQ.getQuestionID()); q.setMark(BigDecimal.ONE);
-        q.setSortOrder(paperQs.findBy("paperID", paper.getPaperID()).stream().mapToInt(ExamPaperQuestion::getSortOrder).max().orElse(0) + 1); paperQs.create(q); addQ = null; load(); msg(true, "Completed Add Question, information edit Score then Save"); return null;
+        q.setSortOrder(paperQs.findBy("paperID", paper.getPaperID()).stream().mapToInt(ExamPaperQuestion::getSortOrder).max().orElse(0) + 1); paperQs.create(q); addQ = null; load(); msg(true, Lang.t("Question added, adjust the scores and then save")); return null;
     }
     public String save() {
         if (paper == null) return null;
-        if (isLocked()) { msg(false, "Exam Paper Completed is User in Exam Has candidate Student Registration, Not can Edit"); return null; }
+        if (isLocked()) { msg(false, Lang.t("This paper is used in an exam that already has applicants, so it cannot be edited")); return null; }
         List<ExamPaperQuestion> all = paperQs.findBy("paperID", paper.getPaperID()), keep = new ArrayList<>(); Map<Integer, BigDecimal> m = new HashMap<>(); Map<Integer, Integer> o = new HashMap<>(); Set<Integer> used = new HashSet<>(); BigDecimal sum = BigDecimal.ZERO;
         for (ExamPaperQuestion q : all) {
             if (Boolean.TRUE.equals(removes.get(q.getQuestionID()))) continue;
             BigDecimal mk; int od;
-            try { mk = new BigDecimal(marks.get(q.getQuestionID()).trim()); od = Integer.parseInt(orders.get(q.getQuestionID()).trim()); } catch (RuntimeException e) { msg(false, "Score and Display Order must is Number Valid"); return null; }
-            if (mk.signum() <= 0 || od < 1 || !used.add(od)) { msg(false, "Score must information information 0; Display Order must From 1 and Not duplicate nhau"); return null; }
+            try { mk = new BigDecimal(marks.get(q.getQuestionID()).trim()); od = Integer.parseInt(orders.get(q.getQuestionID()).trim()); } catch (RuntimeException e) { msg(false, Lang.t("Scores and order must be valid numbers")); return null; }
+            if (mk.signum() <= 0 || od < 1 || !used.add(od)) { msg(false, Lang.t("Scores must be greater than 0; order must start from 1 without duplicates")); return null; }
             keep.add(q); m.put(q.getQuestionID(), mk); o.put(q.getQuestionID(), od); sum = sum.add(mk);
         }
-        if (keep.isEmpty()) { msg(false, "Exam Paper must information Few least One Question"); return null; }
+        if (keep.isEmpty()) { msg(false, Lang.t("The paper must have at least one question")); return null; }
         BigDecimal max = paper.getExamType().getMaxScore();
-        if (sum.compareTo(max) != 0) { msg(false, "Total Score must using thang Score " + max + " (Current is " + sum + ")"); return null; }
-        for (Exam e : exams.findBy("paper", paper)) if (Boolean.TRUE.equals(e.getIsAdaptive()) && keep.size() < e.getMaxItems()) { msg(false, "Exam Adaptive application \"" + e.getTitle() + "\" need Few least " + e.getMaxItems() + " Question"); return null; }
+        if (sum.compareTo(max) != 0) { msg(false, Lang.t("The total score must equal the maximum score of ") + max + Lang.t(" (currently ") + sum + ")"); return null; }
+        for (Exam e : exams.findBy("paper", paper)) if (Boolean.TRUE.equals(e.getIsAdaptive()) && keep.size() < e.getMaxItems()) { msg(false, Lang.t("The adaptive exam \"") + e.getTitle() + Lang.t("\" needs at least ") + e.getMaxItems() + Lang.t(" questions")); return null; }
         for (ExamPaperQuestion q : all) if (!keep.contains(q)) paperQs.remove(q);
         for (ExamPaperQuestion q : keep) { q.setMark(m.get(q.getQuestionID())); q.setSortOrder(o.get(q.getQuestionID())); paperQs.edit(q); }
-        audit.log(auth.getUser(), "Update", "ExamPaper", paper.getPaperID(), "Total Score " + sum); msg(true, "Completed Save Exam Paper"); load(); return null;
+        audit.log(auth.getUser(), "Update", "ExamPaper", paper.getPaperID(), "Total score " + sum); msg(true, Lang.t("Exam paper saved")); load(); return null;
     }
     public ExamPaper getPaper() { return paper; }
     public Question getAddQ() { return addQ; } public void setAddQ(Question q) { addQ = q; }

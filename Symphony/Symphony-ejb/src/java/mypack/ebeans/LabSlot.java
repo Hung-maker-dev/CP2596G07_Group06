@@ -24,25 +24,25 @@ public class LabSlot implements Serializable {
     @Column(name = "LabSlotID")
     private Integer labSlotID;
 
-    @NotNull(message = "Vui lòng chọn room")
+    @NotNull(message = "Please select: room")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "RoomID", nullable = false)
     private Room room;
 
-    @NotNull(message = "SlotDate không được để trống")
+    @NotNull(message = "Date is required")
     @Column(name = "SlotDate", nullable = false)
     private LocalDate slotDate;
 
-    @NotNull(message = "StartTime không được để trống")
+    @NotNull(message = "Start time is required")
     @Column(name = "StartTime", nullable = false)
     private LocalTime startTime;
 
-    @NotNull(message = "EndTime không được để trống")
+    @NotNull(message = "End time is required")
     @Column(name = "EndTime", nullable = false)
     private LocalTime endTime;
 
-    @NotNull(message = "Seats không được để trống")
-    @Min(value = 1, message = "Seats phải từ 1 trở lên")
+    @NotNull(message = "Number of seats is required")
+    @Min(value = 1, message = "Number of seats must be at least 1")
     @Column(name = "Seats", nullable = false)
     private Integer seats;
 
@@ -50,8 +50,8 @@ public class LabSlot implements Serializable {
     @JoinColumn(name = "SupervisorID", nullable = true)
     private Faculty supervisor;
 
-    @Size(max = 10, message = "Status tối đa 10 ký tự")
-    @Pattern(regexp = "^(Open|Closed)$", message = "Status không hợp lệ")
+    @Size(max = 10, message = "Status can have up to 10 characters")
+    @Pattern(regexp = "^(Open|Closed)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 10)
     private String status = "Open";
 

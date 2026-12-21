@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -38,7 +39,7 @@ public class RoomAvailMB implements Serializable {
         if (branch == null || date == null || start == null || end == null || !end.isAfter(start)) return List.of();
         return rooms.findBy("branch", branch).stream().filter(r -> "Active".equals(r.getStatus()) && checker.conflicts(null, null, date, start, end, null, r).isEmpty()).toList();
     }
-    public String search() { if (branch == null || start == null || end == null || !end.isAfter(start)) msg(false, "Please Select Branch and Time Slot Valid (Time End After Time Start)"); return null; }
+    public String search() { if (branch == null || start == null || end == null || !end.isAfter(start)) msg(false, Lang.t("Please select a branch and a valid time range (the end time must be after the start time)")); return null; }
     public Branch getBranch() { return branch; } public void setBranch(Branch b) { branch = b; }
     public LocalDate getDate() { return date; } public void setDate(LocalDate d) { date = d; }
     public LocalTime getStart() { return start; } public void setStart(LocalTime t) { start = t; }

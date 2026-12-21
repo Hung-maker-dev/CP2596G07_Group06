@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
@@ -22,6 +23,7 @@ import mypack.util.PasswordUtil;
 public class AppUserMB extends CrudBase<AppUser> {
     @EJB private AppUserFacade facade;
     @EJB private BranchFacade branchFacade;
+    @EJB private mypack.sbeans.LoginTokenFacade tokens;
 
     @Override protected AbstractFacade<AppUser> facade() { return facade; }
     @Override protected AppUser create() { return new AppUser(); }
@@ -38,11 +40,11 @@ public class AppUserMB extends CrudBase<AppUser> {
     @Inject private AuthMB auth;
     @Override protected void beforeSave(AppUser u) {
         if (u.getUserID() != null) return;
-        if (initialPassword == null || !initialPassword.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$")) throw new IllegalArgumentException("Password ban start Minimum 8 registration auto, including characters hoa, characters Standard and Number");
+        if (initialPassword == null || !initialPassword.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$")) throw new IllegalArgumentException(Lang.t("The initial password must have at least 8 characters, with upper-case and lower-case letters and digits"));
         u.setPasswordHash(PasswordUtil.hash(initialPassword)); u.setIsEmailVerified(true); u.setEmail(u.getEmail().trim().toLowerCase());
     }
     public String toggleLock(AppUser u) {
-        if (u.getUserID().equals(auth.getUser().getUserID())) { msg(false, "Not can Course information Account Currently Log In"); return null; }
-        AppUser c = facade.find(u.getUserID()); c.setStatus("Locked".equals(c.getStatus()) ? "Active" : "Locked"); facade.edit(c); reload(); return null;
+        if (u.getUserID().equals(auth.getUser().getUserID())) { msg(false, Lang.t("You cannot lock the account you are signed in with")); return null; }
+        AppUser c = facade.find(u.getUserID()); c.setStatus("Locked".equals(c.getStatus()) ? "Active" : "Locked"); facade.edit(c); tokens.revokeAll(c); audit("Locked".equals(c.getStatus()) ? "Lock" : "Unlock", c, c.getEmail()); reload(); return null;
     }
 }

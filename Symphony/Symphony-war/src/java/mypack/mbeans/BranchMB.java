@@ -8,6 +8,7 @@
 
 package mypack.mbeans;
 
+import mypack.util.Lang;
 import jakarta.ejb.EJB;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
@@ -27,7 +28,7 @@ public class BranchMB extends CrudBase<Branch> {
     @Override protected Object idOf(Branch t) { return t.getBranchID(); }
     @Override protected String idField() { return "branchID"; }
     @Override protected String[] searchFields() { return new String[]{"branchName","address"}; }
-    @Override protected String[] uniqueField() { return new String[]{"branchName", "Name Branch"}; }
+    @Override protected String[] uniqueField() { return new String[]{"branchName", Lang.t("Branch name")}; }
     @Override protected Object uniqueValue(Branch t) { return t.getBranchName(); }
     @Override public List<?> options(String key) {
         return List.of();

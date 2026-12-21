@@ -24,22 +24,22 @@ public class ContentItem implements Serializable {
     @Column(name = "ContentID")
     private Integer contentID;
 
-    @NotBlank(message = "ContentType không được để trống")
-    @Size(max = 10, message = "ContentType tối đa 10 ký tự")
-    @Pattern(regexp = "^(AboutUs|WhyJoin|HowToJoin|News|Banner|FAQ)$", message = "ContentType không hợp lệ")
+    @NotBlank(message = "Content type is required")
+    @Size(max = 10, message = "Content type can have up to 10 characters")
+    @Pattern(regexp = "^(AboutUs|WhyJoin|HowToJoin|News|Banner|FAQ)$", message = "Content type is not valid")
     @Column(name = "ContentType", nullable = false, length = 10)
     private String contentType;
 
-    @Size(max = 100, message = "Category tối đa 100 ký tự")
+    @Size(max = 100, message = "Category can have up to 100 characters")
     @Column(name = "Category", nullable = true, length = 100)
     private String category;
 
-    @NotBlank(message = "TitleEn không được để trống")
-    @Size(max = 200, message = "TitleEn tối đa 200 ký tự")
+    @NotBlank(message = "English title is required")
+    @Size(max = 200, message = "English title can have up to 200 characters")
     @Column(name = "TitleEn", nullable = false, length = 200)
     private String titleEn;
 
-    @Size(max = 200, message = "TitleVi tối đa 200 ký tự")
+    @Size(max = 200, message = "Vietnamese title can have up to 200 characters")
     @Column(name = "TitleVi", nullable = true, length = 200)
     private String titleVi;
 
@@ -49,16 +49,16 @@ public class ContentItem implements Serializable {
     @Column(name = "BodyVi", nullable = true)
     private String bodyVi;
 
-    @Size(max = 255, message = "ImageUrl tối đa 255 ký tự")
+    @Size(max = 255, message = "Image can have up to 255 characters")
     @Column(name = "ImageUrl", nullable = true, length = 255)
     private String imageUrl;
 
-    @Min(value = 0, message = "DisplayOrder phải từ 0 trở lên")
+    @Min(value = 0, message = "Display order must be at least 0")
     @Column(name = "DisplayOrder", nullable = false)
     private Integer displayOrder = 0;
 
-    @Size(max = 10, message = "Status tối đa 10 ký tự")
-    @Pattern(regexp = "^(Draft|Published)$", message = "Status không hợp lệ")
+    @Size(max = 10, message = "Status can have up to 10 characters")
+    @Pattern(regexp = "^(Draft|Published)$", message = "Status is not valid")
     @Column(name = "Status", nullable = false, length = 10)
     private String status = "Draft";
 

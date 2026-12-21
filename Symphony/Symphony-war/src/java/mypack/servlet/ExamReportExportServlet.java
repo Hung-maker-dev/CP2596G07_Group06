@@ -8,6 +8,7 @@
 
 package mypack.servlet;
 
+import mypack.util.AccessService;
 import jakarta.ejb.EJB;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
@@ -20,12 +21,15 @@ import mypack.sbeans.*;
 @WebServlet("/staff/exam-report-export")
 public class ExamReportExportServlet extends HttpServlet {
     @EJB private ExamFacade exams;
+    @EJB private AppUserFacade users;
+    @EJB private AccessService access;
     @EJB private ExamApplicationFacade apps;
     @EJB private ExamResultFacade results;
     private static String q(Object o) { return "\"" + (o == null ? "" : o.toString().replace("\"", "\"\"")) + "\""; }
     @Override protected void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException {
         Exam e; try { e = exams.find(Integer.valueOf(req.getParameter("exam"))); } catch (RuntimeException ex) { e = null; }
         if (e == null) { res.sendError(404); return; }
+        if (!access.inScope(users.find(req.getSession().getAttribute("loginUserId")), AccessService.functionOf(req.getServletPath()), e.getBranch())) { res.sendError(403); return; }
         res.setContentType("text/csv;charset=UTF-8"); res.setHeader("Content-Disposition", "attachment; filename=exam-report-" + e.getExamID() + ".csv");
         PrintWriter w = res.getWriter(); w.write('\uFEFF'); w.println("RollNumber,FullName,Status,Attendance,Score,SuggestedLevel,Passed");
         for (ExamApplication a : apps.findBy("exam", e)) {

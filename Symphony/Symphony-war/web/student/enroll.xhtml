@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Enrollment enter class</h1>
+<h1>#{langMB.tr('Enroll in a class')}</h1>
 <h:form id="fe">
 <ui:repeat value="#{enrollStudentMB.results}" var="r"><div class="card">
-<h3>#{r.application.exam.title}</h3><p>Score: <b>#{r.score}</b> &#160; Recommended Level: <span class="badge">#{r.suggestedLevel}</span></p>
-<p>Recheck: <b>#{r.recheckStatus}</b> #{r.recheckNote}</p><h:panelGroup rendered="#{r.recheckStatus eq 'None' and r.application.exam.resultsPublished}"><h:inputText value="#{enrollStudentMB.reason}" style="max-width:360px"/> <h:commandButton value="request request recheck" action="#{enrollStudentMB.requestRecheck(r)}" styleClass="btn sec"/></h:panelGroup><h:dataTable value="#{enrollStudentMB.eligible(r)}" var="c" styleClass="t" rendered="#{not empty enrollStudentMB.eligible(r)}">
-<h:column><f:facet name="header">class</f:facet>#{c.classCode}</h:column><h:column><f:facet name="header">Branch</f:facet>#{c.branch.branchName}</h:column>
-<h:column><f:facet name="header">Starts</f:facet>#{c.startDate}</h:column><h:column><f:facet name="header">Tuition (USD)</f:facet>#{enrollStudentMB.fee(c).tuitionFee}</h:column>
-<h:column><f:facet name="header">seat available</f:facet>#{enrollStudentMB.seats(c)}</h:column>
-<h:column><h:commandButton value="Registration" action="#{enrollStudentMB.request(r, c)}" styleClass="btn"/></h:column></h:dataTable>
-<h:outputText value="current no has class Info valid Info seat." rendered="#{empty enrollStudentMB.eligible(r)}"/></div></ui:repeat>
-<h:outputText value="No results available exam start enter ability Info. Results exam online will current Info here sau khi submit assignment." rendered="#{empty enrollStudentMB.results}"/></h:form>
-<h:form id="fm" styleClass="card"><h3>status status enrollment of Info</h3><h:dataTable value="#{enrollStudentMB.mine}" var="e" styleClass="t">
-<h:column><f:facet name="header">class</f:facet>#{e.clazz.classCode}</h:column><h:column><f:facet name="header">Info</f:facet>#{e.clazz.subject.subjectName}</h:column>
-<h:column><f:facet name="header">Tuition</f:facet>#{e.tuitionFee}</h:column><h:column><f:facet name="header">Payment Deadline</f:facet>#{e.paymentDeadline}</h:column>
-<h:column><f:facet name="header">Status</f:facet><span class="badge">#{e.status}</span></h:column></h:dataTable></h:form>
+<h3>#{r.application.exam.title}</h3><p>#{langMB.tr('Score:')} <b>#{r.score}</b> &#160; #{langMB.tr('Recommended level:')} <span class="badge">#{langMB.code(r.suggestedLevel)}</span></p>
+<p>#{langMB.tr('Recheck:')} <b>#{langMB.code(r.recheckStatus)}</b> #{r.recheckNote}</p><h:panelGroup rendered="#{r.recheckStatus eq 'None' and r.application.exam.resultsPublished}"><div class="line"><h:inputText value="#{enrollStudentMB.reason}" pt:placeholder="#{langMB.tr('Reason for the recheck')}"/> <h:commandButton value="#{langMB.tr('Request a recheck')}" action="#{enrollStudentMB.requestRecheck(r)}" styleClass="btn sec"/></div></h:panelGroup><h:dataTable value="#{enrollStudentMB.eligible(r)}" var="c" styleClass="t" rendered="#{not empty enrollStudentMB.eligible(r)}">
+<h:column><f:facet name="header">#{langMB.tr('Class')}</f:facet>#{c.classCode}</h:column><h:column><f:facet name="header">#{langMB.tr('Branch')}</f:facet>#{c.branch.branchName}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Start date')}</f:facet>#{c.startDate}</h:column><h:column><f:facet name="header">#{langMB.tr('Tuition (USD)')}</f:facet>#{langMB.money(enrollStudentMB.fee(c).tuitionFee)}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Seats left')}</f:facet>#{enrollStudentMB.seats(c)}</h:column>
+<h:column><h:commandButton value="#{langMB.tr('Register')}" action="#{enrollStudentMB.request(r, c)}" styleClass="btn"/></h:column></h:dataTable>
+<h:panelGroup layout="block" styleClass="hint" rendered="#{empty enrollStudentMB.eligible(r)}">#{langMB.tr('There is no suitable class with seats left at the moment.')}</h:panelGroup></div></ui:repeat>
+<h:panelGroup layout="block" styleClass="hint" rendered="#{empty enrollStudentMB.results}">#{langMB.tr('There is no entrance exam result yet. Online exam results will appear here after you submit the exam.')}</h:panelGroup></h:form>
+<h:form id="fm" styleClass="card"><h3>#{langMB.tr('My enrollment status')}</h3><h:dataTable value="#{enrollStudentMB.mine}" var="e" styleClass="t">
+<h:column><f:facet name="header">#{langMB.tr('Class')}</f:facet>#{e.clazz.classCode}</h:column><h:column><f:facet name="header">#{langMB.tr('Course')}</f:facet>#{e.clazz.subject.subjectName}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Tuition')}</f:facet>#{langMB.money(e.tuitionFee)}</h:column><h:column><f:facet name="header">#{langMB.tr('Payment due date')}</f:facet>#{langMB.time(e.paymentDeadline)}</h:column>
+<h:column><f:facet name="header">#{langMB.tr('Status')}</f:facet><span class="badge st-#{e.status}">#{langMB.code(e.status)}</span></h:column></h:dataTable></h:form>
 </ui:define></ui:composition></html>
