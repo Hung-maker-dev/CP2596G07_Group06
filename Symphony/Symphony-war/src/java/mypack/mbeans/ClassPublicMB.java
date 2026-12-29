@@ -52,6 +52,20 @@ public class ClassPublicMB implements Serializable {
                 .filter(e -> e != null && "Open".equals(e.getStatus()) && "Entrance".equals(e.getExamType().getTypeName()) && e.getRegistrationEnd() != null && e.getRegistrationEnd().isAfter(now))
                 .map(Exam::getRegistrationEnd).min(Comparator.naturalOrder()).orElse(null);
     }
+    /** Entrance exam registration windows linked to a class, including future and closed rounds. */
+    public List<Exam> examRounds(Clazz c) {
+        return examClasses.findBy("classID", c.getClassID()).stream().map(x -> exams.find(x.getExamID()))
+                .filter(e -> e != null && "Entrance".equals(e.getExamType().getTypeName()))
+                .sorted(Comparator.comparing(Exam::getRegistrationStart, Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
+    }
+    public String roundStatus(Exam e) {
+        LocalDateTime now = LocalDateTime.now();
+        if (!"Open".equals(e.getStatus())) return e.getStatus();
+        if (e.getRegistrationStart() != null && now.isBefore(e.getRegistrationStart())) return "Upcoming";
+        if (e.getRegistrationEnd() != null && now.isAfter(e.getRegistrationEnd())) return "Expired";
+        return "Registration open";
+    }
     public List<Branch> getBranches() { return branches.findBy("status", "Active"); }
     public String search() { return null; }
     public String getKeyword() { return keyword; } public void setKeyword(String v) { keyword = v; }

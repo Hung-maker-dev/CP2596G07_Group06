@@ -16,6 +16,7 @@ import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 import mypack.ebeans.*;
@@ -50,6 +51,28 @@ public class EnrollStudentMB implements Serializable {
             if ("Entrance".equals(a.getExam().getExamType().getTypeName()) && resultAvailable(a)) out.addAll(results.findBy("application", a));
         }
         return out;
+    }
+    /** Practice scores are visible immediately, but never participate in class placement. */
+    public List<ExamResult> getPracticeResults() {
+        Student s = me(); if (s == null) return List.of();
+        List<ExamResult> out = new ArrayList<>();
+        for (ExamApplication a : apps.findBy("student", s)) {
+            if ("Practice".equalsIgnoreCase(a.getExam().getExamType().getTypeName())
+                    && "Online".equals(a.getExam().getMode()) && a.getSubmittedAt() != null)
+                out.addAll(results.findBy("application", a));
+        }
+        out.sort(Comparator.comparing(ExamResult::getResultID).reversed());
+        return out;
+    }
+    public String practiceAssessment(ExamResult r) {
+        if (r == null || r.getScore() == null) return "-";
+        BigDecimal max = r.getApplication().getExam().getExamType().getMaxScore();
+        if (max == null || max.signum() <= 0) return "-";
+        BigDecimal percent = r.getScore().multiply(new BigDecimal("100")).divide(max, 2, java.math.RoundingMode.HALF_UP);
+        if (percent.compareTo(new BigDecimal("80")) >= 0) return Lang.t("Strong understanding");
+        if (percent.compareTo(new BigDecimal("60")) >= 0) return Lang.t("Good progress");
+        if (percent.compareTo(new BigDecimal("40")) >= 0) return Lang.t("More practice recommended");
+        return Lang.t("Review the fundamentals");
     }
     public long seats(Clazz c) { return c.getCapacity() - enrollments.findBy("clazz", c).stream().filter(EnrollStudentMB::active).count(); }
     public List<Clazz> eligible(ExamResult r) {

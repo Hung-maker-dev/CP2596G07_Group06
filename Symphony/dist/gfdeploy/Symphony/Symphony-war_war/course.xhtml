@@ -11,6 +11,12 @@
   <h:panelGroup rendered="#{not empty courseMB.subject.description}"><p>#{langMB.tr(courseMB.subject.description)}</p></h:panelGroup>
   <div class="cta-row">
     <h:link outcome="/student/exam-apply" value="#{langMB.tr('Register for the entrance exam')}" styleClass="btn accent" rendered="#{!authMB.loggedIn or authMB.hasRole('Student')}"/>
+    <h:panelGroup rendered="#{authMB.hasRole('Student') and not empty courseMB.practiceExams}">
+      <h:form id="practiceStart">
+        <ui:repeat value="#{courseMB.practiceExams}" var="p" rendered="#{courseMB.practiceExams.size() eq 1}"><h:commandButton value="#{langMB.tr('Take practice exam')}" action="#{examTakeMB.openPractice(p)}" styleClass="btn sec"/></ui:repeat>
+        <h:panelGroup rendered="#{courseMB.practiceExams.size() gt 1}"><h:selectOneMenu value="#{courseMB.selectedPractice}" converter="entityConverter"><f:selectItem itemLabel="#{langMB.tr('-- Select a practice exam --')}" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{courseMB.practiceExams}" var="p" itemValue="#{p}" itemLabel="#{p.title}"/></h:selectOneMenu> <h:commandButton value="#{langMB.tr('Choose and start practice exam')}" action="#{examTakeMB.openPractice(courseMB.selectedPractice)}" styleClass="btn sec"/></h:panelGroup>
+      </h:form>
+    </h:panelGroup>
     <h:link outcome="/inquiry" value="#{langMB.tr('Contact an advisor')}" styleClass="btn ghost"><f:param name="course" value="#{courseMB.subject.subjectID}"/></h:link>
   </div>
 </section>
@@ -35,6 +41,7 @@
 <h:dataTable value="#{courseMB.classes}" var="c" styleClass="t" rendered="#{not empty courseMB.classes}">
 <h:column><f:facet name="header">#{langMB.tr('Class')}</f:facet>#{c.classCode}</h:column><h:column><f:facet name="header">#{langMB.tr('Level')}</f:facet>#{langMB.code(c.level)}</h:column>
 <h:column><f:facet name="header">#{langMB.tr('Branch')}</f:facet>#{c.branch.branchName}</h:column><h:column><f:facet name="header">#{langMB.tr('Register for the exam by')}</f:facet><b>#{classPublicMB.deadline(c) == null ? langMB.tr('Ask an advisor') : langMB.time(classPublicMB.deadline(c))}</b></h:column><h:column><f:facet name="header">#{langMB.tr('Start date')}</f:facet>#{c.startDate}</h:column>
-<h:column><f:facet name="header">#{langMB.tr('End')}</f:facet>#{c.endDate}</h:column><h:column><f:facet name="header">#{langMB.tr('Tuition (USD)')}</f:facet>#{langMB.money(courseMB.levelOf(c).tuitionFee)}</h:column></h:dataTable></div>
+<h:column><f:facet name="header">#{langMB.tr('End')}</f:facet>#{c.endDate}</h:column><h:column><f:facet name="header">#{langMB.tr('Tuition (USD)')}</f:facet>#{langMB.money(courseMB.levelOf(c).tuitionFee)}</h:column>
+ </h:dataTable></div>
 </h:panelGroup>
 </ui:define></ui:composition></html>

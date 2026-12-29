@@ -3,6 +3,7 @@
 <html xmlns:pt="jakarta.faces.passthrough" xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="title">#{langMB.tr('Manage exams')}</ui:define><ui:define name="content">
 <h1>#{langMB.tr('Manage exams')}</h1>
+<p class="hint">#{langMB.tr('Link an entrance or practice exam to a class to show its registration or practice action on the class details page.')}</p>
 <div class="tools">
 <h:form id="fs" styleClass="card search-bar"><h:inputText value="#{examMB.keyword}" pt:placeholder="#{langMB.tr('Search')}"/> <h:commandButton value="#{langMB.tr('Search')}" action="#{examMB.reload}" styleClass="btn sec"/></h:form>
 <details class="editor" open="open" data-open="#{examMB.formOpen}"><summary>#{examMB.editing ? langMB.tr('Edit') : langMB.tr('Add new')}</summary>

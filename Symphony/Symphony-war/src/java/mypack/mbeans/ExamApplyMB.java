@@ -31,6 +31,7 @@ import mypack.util.FileStore;
 @ViewScoped
 public class ExamApplyMB implements Serializable {
     @EJB private ExamFacade exams;
+    @EJB private ExamClassFacade examClasses;
     @EJB private ExamSessionFacade sessions;
     @EJB private ExamApplicationFacade apps;
     @EJB private PaymentFacade payments;
@@ -69,6 +70,16 @@ public class ExamApplyMB implements Serializable {
                 || now.isBefore(e.getRegistrationStart()) || now.isAfter(e.getRegistrationEnd())) { msg(false, Lang.t("This exam is outside its registration period")); return null; }
         List<ExamApplication> old = apps.findBy("student", s).stream().filter(a -> a.getExam().equals(e)).toList();
         if (old.stream().anyMatch(ExamApplyMB::live)) { msg(false, Lang.t("You have already registered for this exam")); return null; }
+        // A class may have several registration rounds. A live application in any linked
+        // round reserves this student's place in that class and must not be duplicated.
+        Set<Integer> linkedClasses = examClasses.findBy("examID", e.getExamID()).stream()
+                .map(ExamClass::getClassID).collect(Collectors.toSet());
+        boolean alreadyAppliedToClass = apps.findBy("student", s).stream().filter(ExamApplyMB::live)
+                .anyMatch(a -> examClasses.findBy("examID", a.getExam().getExamID()).stream()
+                        .anyMatch(link -> linkedClasses.contains(link.getClassID())));
+        if (!linkedClasses.isEmpty() && alreadyAppliedToClass) {
+            msg(false, Lang.t("You have already registered for this class")); return null;
+        }
         if ("Offline".equals(e.getMode()) && session == null) { msg(false, Lang.t("Please select an exam session")); return null; }
         if ("Offline".equals(e.getMode())) {
             ExamSession selectedSession = session == null || session.getExamSessionID() == null ? null : sessions.find(session.getExamSessionID());

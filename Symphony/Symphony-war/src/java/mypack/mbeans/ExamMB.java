@@ -63,8 +63,14 @@ public class ExamMB extends CrudBase<Exam> {
     private Clazz linkClass;
     public Clazz getLinkClass() { return linkClass; } public void setLinkClass(Clazz c) { linkClass = c; }
     @Override protected void beforeSave(Exam e) {
-        if (e.getRegistrationStart() == null || e.getRegistrationEnd() == null) throw new IllegalArgumentException(Lang.t("The registration start and end times are required"));
-        if (!e.getRegistrationEnd().isAfter(e.getRegistrationStart())) throw new IllegalArgumentException(Lang.t("The registration end time must be after the start time"));
+        boolean practice = e.getExamType() != null && "Practice".equalsIgnoreCase(e.getExamType().getTypeName());
+        if (practice) {
+            e.setMode("Online"); e.setRegistrationStart(null); e.setRegistrationEnd(null);
+            e.setStatus("Open"); e.setResultsPublished(false);
+        } else {
+            if (e.getRegistrationStart() == null || e.getRegistrationEnd() == null) throw new IllegalArgumentException(Lang.t("The registration start and end times are required"));
+            if (!e.getRegistrationEnd().isAfter(e.getRegistrationStart())) throw new IllegalArgumentException(Lang.t("The registration end time must be after the start time"));
+        }
         boolean adaptive = "adaptive".equals(kind), random = "random".equals(kind);
         if (adaptive || random) { if (subject == null) throw new IllegalArgumentException(Lang.t("Please select: course")); }
         else if (paper == null) throw new IllegalArgumentException(Lang.t("Please select: exam paper"));
@@ -81,8 +87,10 @@ public class ExamMB extends CrudBase<Exam> {
             if (has < e.getMaxItems()) throw new IllegalArgumentException(Lang.t("The maximum number of questions is too high. Questions of this course that can be used: ") + has);
         }
         if (random) { String problem = paperService.problem(subject, need()); if (problem != null) throw new IllegalArgumentException(problem); }
-        if (linkClass != null && !"Entrance".equals(e.getExamType().getTypeName())) throw new IllegalArgumentException(Lang.t("Only an entrance exam can be linked to a class"));
-        checkInterval(e, adaptive || random ? subject : paper.getSubject());
+        if (linkClass != null && !"Entrance".equals(e.getExamType().getTypeName()) && !practice) throw new IllegalArgumentException(Lang.t("Only entrance or practice exams can be linked to a class"));
+        if (practice && linkClass != null && !linkClass.getSubject().equals(adaptive || random ? subject : paper.getSubject()))
+            throw new IllegalArgumentException(Lang.t("The practice exam course must match the linked class"));
+        if (!practice) checkInterval(e, adaptive || random ? subject : paper.getSubject());
         // Everything is checked, so the paper can be made now.
         made = random ? nEasy + nMedium + nHard : 0;
         e.setIsAdaptive(adaptive);
@@ -139,7 +147,8 @@ public class ExamMB extends CrudBase<Exam> {
         Exam e = facade.find(i.getExamID());
         if ("Open".equals(e.getStatus())) e.setStatus("Closed");
         else {
-            if (!e.getRegistrationEnd().isAfter(java.time.LocalDateTime.now())) { msg(false, Lang.t("The registration end time has passed, please update it before opening")); return null; }
+            boolean practice = "Practice".equalsIgnoreCase(e.getExamType().getTypeName());
+            if (!practice && (e.getRegistrationEnd() == null || !e.getRegistrationEnd().isAfter(java.time.LocalDateTime.now()))) { msg(false, Lang.t("The registration end time has passed, please update it before opening")); return null; }
             if ("Offline".equals(e.getMode()) && sessionFacade.findBy("exam", e).isEmpty()) { msg(false, Lang.t("An offline exam needs at least one exam session")); return null; }
             e.setStatus("Open");
         }

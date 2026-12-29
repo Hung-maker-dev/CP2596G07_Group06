@@ -21,6 +21,7 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+import jakarta.annotation.PostConstruct;
 import mypack.ebeans.*;
 import mypack.sbeans.*;
 import mypack.util.AdaptiveEngine;
@@ -31,6 +32,8 @@ import mypack.util.AdaptiveEngine;
 public class ExamTakeMB implements Serializable {
     @EJB private StudentFacade students;
     @EJB private ExamApplicationFacade apps;
+    @EJB private ExamFacade exams;
+    @EJB private ExamClassFacade examClasses;
     @EJB private ExamAnswerFacade answers;
     @EJB private ExamResultFacade results;
     @EJB private ExamPaperQuestionFacade paperQs;
@@ -44,12 +47,64 @@ public class ExamTakeMB implements Serializable {
     private Integer choice;
     private Integer[] picked = new Integer[0];
     private int number;
+    private Integer classId;
+    @PostConstruct public void init() {
+        Map<String, String> params = FacesContext.getCurrentInstance().getExternalContext().getRequestParameterMap();
+        String raw = params.get("classId");
+        if (raw != null && raw.matches("\\d{1,9}")) classId = Integer.valueOf(raw);
+        String practiceId = params.get("practiceId");
+        boolean examPage = FacesContext.getCurrentInstance().getViewRoot() != null
+                && "/student/exam.xhtml".equals(FacesContext.getCurrentInstance().getViewRoot().getViewId());
+        if (examPage && practiceId != null && practiceId.matches("\\d{1,9}")) beginPractice(exams.find(Integer.valueOf(practiceId)));
+    }
     private void msg(boolean ok, String m) { FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(ok ? FacesMessage.SEVERITY_INFO : FacesMessage.SEVERITY_ERROR, m, null)); }
 
     private Student me() { return students.findBy("user", auth.getUser()).stream().findFirst().orElse(null); }
     public List<ExamApplication> getMine() {
         Student s = me(); if (s == null) return List.of();
         return apps.findBy("student", s).stream().filter(a -> "Accepted".equals(a.getStatus()) && "Online".equals(a.getExam().getMode())).toList();
+    }
+    public List<Exam> getPracticeExams() {
+        Student s = me(); if (s == null) return List.of();
+        Set<Integer> completed = apps.findBy("student", s).stream()
+                .filter(a -> a.getSubmittedAt() != null && "Practice".equalsIgnoreCase(a.getExam().getExamType().getTypeName()))
+                .map(a -> a.getExam().getExamID()).collect(Collectors.toSet());
+        Set<Integer> linkedPracticeIds = classId == null ? null : examClasses.findBy("classID", classId).stream()
+                .map(ExamClass::getExamID).collect(Collectors.toSet());
+        return exams.findBy("status", "Open").stream()
+                .filter(e -> "Online".equals(e.getMode()) && "Practice".equalsIgnoreCase(e.getExamType().getTypeName())
+                        && !completed.contains(e.getExamID())
+                        && (linkedPracticeIds == null || linkedPracticeIds.contains(e.getExamID())))
+                .sorted(Comparator.comparing(Exam::getTitle)).toList();
+    }
+    public String beginPractice(Exam selected) {
+        Student s = me();
+        Exam e = selected == null || selected.getExamID() == null ? null : exams.find(selected.getExamID());
+        if (s == null || e == null || !"Open".equals(e.getStatus()) || !"Online".equals(e.getMode())
+                || !"Practice".equalsIgnoreCase(e.getExamType().getTypeName())) {
+            msg(false, Lang.t("This practice exam is not available")); return null;
+        }
+        ExamApplication prior = apps.findBy("student", s).stream()
+                .filter(a -> e.equals(a.getExam())).findFirst().orElse(null);
+        if (prior != null) {
+            if (prior.getSubmittedAt() != null) { msg(false, Lang.t("You have already completed this practice exam")); return null; }
+            if (prior.getStartedAt() != null) return start(prior);
+            app = prior;
+        } else {
+            ExamApplication a = new ExamApplication(); a.setExam(e); a.setStudent(s); a.setStatus("Accepted");
+            a.setCreatedAt(LocalDateTime.now()); apps.createWithId(a); app = a;
+        }
+        if (app.getStartedAt() == null) { app.setStartedAt(LocalDateTime.now()); app = apps.edit(app); }
+        return next();
+    }
+    public String openPractice(Exam selected) {
+        Student s = me();
+        Exam e = selected == null || selected.getExamID() == null ? null : exams.find(selected.getExamID());
+        if (s == null || e == null || !"Open".equals(e.getStatus()) || !"Online".equals(e.getMode())
+                || !"Practice".equalsIgnoreCase(e.getExamType().getTypeName())) {
+            msg(false, Lang.t("This practice exam is not available")); return null;
+        }
+        return "/student/exam?faces-redirect=true&practiceId=" + e.getExamID();
     }
     public boolean canStart(ExamApplication a) { return a.getSubmittedAt() == null && "Open".equals(a.getExam().getStatus()) && results.findBy("application", a).isEmpty(); }
 
@@ -65,6 +120,13 @@ public class ExamTakeMB implements Serializable {
 
     private LocalDateTime deadline() { return app.getStartedAt().plusMinutes(app.getExam().getExamType().getDurationMinutes()); }
     public long getMinutesLeft() { return app == null ? 0 : Math.max(0, java.time.Duration.between(LocalDateTime.now(), deadline()).toMinutes()); }
+    public long getSecondsLeft() { return app == null ? 0 : Math.max(0, java.time.Duration.between(LocalDateTime.now(), deadline()).getSeconds()); }
+    public long getSecondsPart() { return getSecondsLeft() % 60; }
+    public String expire() {
+        if (app == null || current == null) return null;
+        if (LocalDateTime.now().isBefore(deadline())) return null;
+        msg(false, Lang.t("The exam time is over")); return finish();
+    }
     private List<ExamAnswer> given() { return answers.findBy("applicationID", app.getApplicationID()).stream().sorted(Comparator.comparing(ExamAnswer::getSortOrder)).toList(); }
     private AdaptiveEngine.Item item(Question q) { return new AdaptiveEngine.Item(q.getQuestionID(), q.getIrtA().doubleValue(), q.getIrtB().doubleValue(), q.getIrtC().doubleValue()); }
     private double theta() { return app.getTheta() == null ? 0 : app.getTheta().doubleValue(); }
@@ -72,7 +134,7 @@ public class ExamTakeMB implements Serializable {
     private List<ExamPaperQuestion> paper() { return paperQs.findBy("paperID", app.getExam().getPaper().getPaperID()); }
 
     private String next() {
-        if (LocalDateTime.now().isAfter(deadline())) { msg(false, Lang.t("The exam time is over")); return finish(); }
+        if (!LocalDateTime.now().isBefore(deadline())) { msg(false, Lang.t("The exam time is over")); return finish(); }
         List<ExamAnswer> g = given(); Exam ex = app.getExam();
         Set<Integer> used = g.stream().map(ExamAnswer::getQuestionID).collect(Collectors.toSet());
         List<ExamPaperQuestion> left = paper().stream().filter(p -> !used.contains(p.getQuestionID())).sorted(Comparator.comparing(ExamPaperQuestion::getSortOrder)).toList();
@@ -91,10 +153,10 @@ public class ExamTakeMB implements Serializable {
 
     public String submit() {
         if (current == null) return null;
+        if (!LocalDateTime.now().isBefore(deadline())) { msg(false, Lang.t("The exam time is over")); return finish(); }
         Set<Integer> chosen = new TreeSet<>();
         if (isMulti()) { if (picked != null) chosen.addAll(Arrays.asList(picked)); } else if (choice != null) chosen.add(choice);
         if (chosen.isEmpty()) { msg(false, Lang.t("Please choose an answer")); return null; }
-        if (LocalDateTime.now().isAfter(deadline())) { msg(false, Lang.t("The exam time is over")); return finish(); }
         List<QuestionOption> all = getChoices();
         if (!all.stream().map(QuestionOption::getOptionID).collect(Collectors.toSet()).containsAll(chosen)) { msg(false, Lang.t("The answer is not valid")); return null; }
         boolean ok = all.stream().filter(o -> Boolean.TRUE.equals(o.getIsCorrect())).map(QuestionOption::getOptionID).collect(Collectors.toSet()).equals(chosen);   // every correct option and no other
@@ -127,8 +189,10 @@ public class ExamTakeMB implements Serializable {
                 ? sc.compareTo(ex.getExamType().getPassMark()) >= 0 : null;
         submissionWorkflow.submit(app.getApplicationID(), sc, suggestedLevel, passed);
         boolean entranceOnline = "Online".equals(ex.getMode()) && "Entrance".equals(ex.getExamType().getTypeName());
+        boolean practiceOnline = "Online".equals(ex.getMode()) && "Practice".equalsIgnoreCase(ex.getExamType().getTypeName());
         current = null; app = null;
         msg(true, entranceOnline ? Lang.t("Exam submitted. Your score and recommended level are ready in Enrollment.")
+                : practiceOnline ? Lang.t("Practice exam submitted. Your score and assessment are ready in Enrollment.")
                 : Lang.t("Exam submitted. Your result will appear when it is published."));
         return null;
     }

@@ -42,6 +42,7 @@ a { color:var(--primary); text-decoration:none; }
 .user-name { color:var(--ink); font-size:13px; }
 .logout { margin-left:4px; }
 .workspace { display:flex; min-height:calc(100vh - 72px); }
+.exam-in-progress .topbar,.exam-in-progress .side,.exam-in-progress .site-foot { pointer-events:none; user-select:none; opacity:.55; }
 .side {
   width:248px; flex:0 0 248px; height:calc(100vh - 72px); position:sticky; top:72px;
   overflow-y:auto; background:var(--surface); border-right:1px solid var(--outline-variant);

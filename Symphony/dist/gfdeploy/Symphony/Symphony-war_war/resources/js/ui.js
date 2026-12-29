@@ -58,8 +58,33 @@
     d.addEventListener('click', function (e) { if (e.target === d) close(false); });
     // Mistakes are explained by the page, not by the bubbles of the browser.
     document.querySelectorAll('form').forEach(function (f) { f.noValidate = true; });
-    messages(main); files(main); passwords(main); bankFields(main); session();
+    messages(main); files(main); passwords(main); bankFields(main); session(); examTimer(); lockExamNavigation();
   });
+
+  // Exam timer uses wall-clock time so background-tab throttling cannot pause the countdown.
+  function examTimer() {
+    var output = document.querySelector('#fx [data-exam-seconds]');
+    if (!output) return;
+    var seconds = Number(output.getAttribute('data-exam-seconds')) || 0;
+    var deadline = Date.now() + seconds * 1000, submitted = false;
+    function tick() {
+      var left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      output.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+      if (left === 0 && !submitted) {
+        submitted = true;
+        var expire = document.querySelector('#fx [id$=":expire"]');
+        if (expire) expire.click();
+      }
+    }
+    tick(); window.setInterval(tick, 250); document.addEventListener('visibilitychange', tick);
+  }
+
+  // Keep Symphony navigation unavailable while an online attempt is active.
+  function lockExamNavigation() {
+    if (!document.querySelector('form.exam-active')) return;
+    document.body.classList.add('exam-in-progress');
+    document.querySelectorAll('.topbar, .side, .site-foot').forEach(function (nav) { nav.setAttribute('inert', ''); });
+  }
 
   // ---- Messages --------------------------------------------------------------------------------------------
   // A mistake in a field is written under that field and the first one gets the focus. The result of an action is a
